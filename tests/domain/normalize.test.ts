@@ -9,7 +9,8 @@ describe('normalizeLoose', () => {
     expect(normalizeLoose('Học   thuyết giá trị')).toBe('học thuyết giá trị');
   });
   it('coi dạng dựng sẵn và dạng tổ hợp của dấu tiếng Việt là một', () => {
-    expect(normalizeLoose('é')).toBe(normalizeLoose('é'));
+    expect(normalizeLoose('e\u0301')).toBe(normalizeLoose('\u00e9'));
+    expect(normalizeLoose('e\u0301')).toBe('\u00e9');
   });
   it('thay dấu câu giữa chuỗi bằng khoảng trắng', () => {
     expect(normalizeLoose('Mác – Lênin, C.Mác')).toBe('mác lênin c mác');
