@@ -12,7 +12,7 @@ export interface Schedule {
 export type FlashcardRating = 'remember' | 'vague' | 'forget';
 
 function schedule(box: number, today: string): Schedule {
-  return { box, dueDate: addDays(today, INTERVAL_DAYS[box - 1]) };
+  return { box, dueDate: addDays(today, INTERVAL_DAYS[Math.min(MAX_BOX, Math.max(1, box)) - 1]) };
 }
 
 export function nextAfterAnswer(box: number, correct: boolean, today: string): Schedule {

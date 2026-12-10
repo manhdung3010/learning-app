@@ -134,3 +134,17 @@ describe('attempts', () => {
     expect((await listAttempts(db)).map((a) => a.id)).toEqual(['new', 'old']);
   });
 });
+
+describe('addQuestions không làm mất tiến độ', () => {
+  it('thêm lại cùng id câu hỏi giữ nguyên tiến độ đã có', async () => {
+    await addQuestions(db, [item('q1', null)], TODAY);
+    await recordAnswer(db, 'q1', true, 1000, TODAY, 1);
+    await recordAnswer(db, 'q1', true, 1000, TODAY, 2);
+    const before = (await getProgressMap(db)).get('q1');
+    expect(before).toMatchObject({ box: 2, answered: 2 });
+    await addQuestions(db, [item('q1', 'wrong'), item('q2', null)], TODAY);
+    const after = await getProgressMap(db);
+    expect(after.get('q1')).toEqual(before);
+    expect(after.has('q2')).toBe(true);
+  });
+});

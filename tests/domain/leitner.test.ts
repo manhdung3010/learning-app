@@ -62,3 +62,10 @@ describe('statusOf và isDue', () => {
     expect(isDue(null, '2026-12-10')).toBe(false);
   });
 });
+
+describe('nextAfterFlashcard với hộp ngoài phạm vi', () => {
+  it('không ném lỗi khi hộp lớn hơn MAX_BOX (dữ liệu hỏng)', () => {
+    expect(() => nextAfterFlashcard(6, 'vague', '2026-12-10')).not.toThrow();
+    expect(nextAfterFlashcard(6, 'vague', '2026-12-10').dueDate).toBe('2027-01-09');
+  });
+});

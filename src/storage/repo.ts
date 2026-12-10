@@ -22,8 +22,11 @@ export async function addQuestions(
 ): Promise<number> {
   await db.transaction('rw', db.questions, db.progress, async () => {
     await db.questions.bulkPut(items.map((i) => i.question));
-    await db.progress.bulkPut(
-      items.map((i) => initialProgress(i.question.id, i.previousResult, today)),
+    const existing = await db.progress.bulkGet(items.map((i) => i.question.id));
+    await db.progress.bulkAdd(
+      items
+        .filter((_, idx) => !existing[idx])
+        .map((i) => initialProgress(i.question.id, i.previousResult, today)),
     );
   });
   return items.length;

@@ -1,3 +1,4 @@
+import { newId } from '../domain/ids';
 import { questionFingerprint } from '../domain/normalize';
 import type { ImportItem, Question } from '../domain/types';
 import type { ParsedQuestion } from './lmsParser';
@@ -10,7 +11,7 @@ export interface ImportPlan {
 
 function toQuestion(p: ParsedQuestion): Question {
   return {
-    id: crypto.randomUUID(),
+    id: newId(),
     type: p.type,
     text: p.text,
     choices: p.choices,

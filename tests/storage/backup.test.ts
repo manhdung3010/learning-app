@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { QuizDB } from '../../src/storage/db';
 import {
   BackupError,
+  type BackupFile,
   exportBackup,
   importBackup,
   parseBackup,
@@ -15,7 +16,8 @@ import {
   recordAnswer,
   updateSettings,
 } from '../../src/storage/repo';
-import type { ImportItem, Question } from '../../src/domain/types';
+import { initialProgress } from '../../src/domain/progress';
+import type { ImportItem, ProgressRecord, Question } from '../../src/domain/types';
 
 const TODAY = '2026-12-10';
 
@@ -98,9 +100,92 @@ describe('parseBackup từ chối file không hợp lệ', () => {
     const json = JSON.stringify({ format: 'quiz-study-backup', version: 1, exportedAt: 1 });
     expect(() => parseBackup(json)).toThrow(BackupError);
   });
-  it('file lỗi không làm mất dữ liệu đang có', async () => {
-    await addQuestions(db, [item('q1')], TODAY);
-    expect(() => parseBackup('{"format":"quiz-study-backup","version":1}')).toThrow();
-    expect(await listQuestions(db)).toHaveLength(1);
+});
+
+function validBackupObject(): Record<string, unknown> {
+  const q = item('q1').question;
+  return {
+    format: 'quiz-study-backup',
+    version: 1,
+    exportedAt: 1,
+    questions: [q],
+    progress: [initialProgress('q1', null, TODAY)],
+    attempts: [],
+    settings: null,
+  };
+}
+
+function mutated(fn: (b: Record<string, any>) => void): string {
+  const b = validBackupObject();
+  fn(b);
+  return JSON.stringify(b);
+}
+
+describe('parseBackup kiểm tra sâu từng dòng', () => {
+  it('chấp nhận bản sao lưu hợp lệ', () => {
+    expect(() => parseBackup(JSON.stringify(validBackupObject()))).not.toThrow();
+  });
+  const bad: [string, (b: Record<string, any>) => void][] = [
+    ['câu hỏi thiếu fingerprint', (b) => delete b.questions[0].fingerprint],
+    ['câu hỏi có type lạ', (b) => (b.questions[0].type = 'xyz')],
+    ['choices không phải mảng', (b) => (b.questions[0].choices = 'ab')],
+    ['choice thiếu text', (b) => (b.questions[0].choices[0] = { id: 'a' })],
+    ['correctIds không phải mảng', (b) => (b.questions[0].correctIds = 'a')],
+    ['acceptedAnswers thiếu', (b) => delete b.questions[0].acceptedAnswers],
+    ['tiến độ thiếu questionId', (b) => delete b.progress[0].questionId],
+    ['tiến độ box = 6', (b) => (b.progress[0].box = 6)],
+    ['tiến độ box không nguyên', (b) => (b.progress[0].box = 1.5)],
+    ['tiến độ dueDate sai định dạng', (b) => (b.progress[0].dueDate = '10/12/2026')],
+    ['tiến độ flagged không phải boolean', (b) => (b.progress[0].flagged = 'yes')],
+    ['tiến độ note không phải chuỗi', (b) => (b.progress[0].note = 5)],
+    ['tiến độ correct không phải số', (b) => (b.progress[0].correct = '1')],
+    ['attempt thiếu id', (b) => b.attempts.push({ items: [], score: 0, total: 0, startedAt: 1 })],
+    ['attempt items không phải mảng', (b) =>
+      b.attempts.push({ id: 'x', items: 1, score: 0, total: 0, startedAt: 1 })],
+  ];
+  for (const [name, fn] of bad) {
+    it(`từ chối: ${name}`, () => {
+      expect(() => parseBackup(mutated(fn))).toThrow(BackupError);
+    });
+  }
+});
+
+describe('importBackup an toàn dữ liệu', () => {
+  async function seeded() {
+    await addQuestions(other, [item('old')], TODAY);
+    await recordAnswer(other, 'old', true, 100, TODAY, 1);
+    await updateSettings(other, { dailyGoal: 77 });
+  }
+  async function expectIntact() {
+    expect((await listQuestions(other)).map((q) => q.id)).toEqual(['old']);
+    expect((await getProgressMap(other)).get('old')).toMatchObject({ box: 1, answered: 1 });
+    expect(await other.settings.get('main')).toMatchObject({ dailyGoal: 77 });
+  }
+  function base(): BackupFile {
+    return parseBackup(JSON.stringify(validBackupObject()));
+  }
+
+  it('id câu hỏi trùng: từ chối và giữ nguyên dữ liệu cũ', async () => {
+    await seeded();
+    const b = base();
+    b.questions = [item('q1').question, item('q1').question];
+    await expect(importBackup(other, b)).rejects.toThrow();
+    await expectIntact();
+  });
+  it('tiến độ thiếu questionId: từ chối và giữ nguyên dữ liệu cũ', async () => {
+    await seeded();
+    const b = base();
+    b.progress = [{ ...b.progress[0], questionId: undefined } as unknown as ProgressRecord];
+    await expect(importBackup(other, b)).rejects.toThrow();
+    await expectIntact();
+  });
+  it('bỏ tiến độ mồ côi và tạo tiến độ cho câu thiếu', async () => {
+    const b = base();
+    b.questions = [item('q1').question, item('q2').question];
+    b.progress = [initialProgress('ghost', null, TODAY)];
+    await importBackup(other, b, TODAY);
+    const map = await getProgressMap(other);
+    expect([...map.keys()].sort()).toEqual(['q1', 'q2']);
+    await expect(recordAnswer(other, 'q1', true, 10, TODAY, 1)).resolves.toMatchObject({ box: 1 });
   });
 });
