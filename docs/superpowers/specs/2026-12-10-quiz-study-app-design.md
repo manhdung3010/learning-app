@@ -78,7 +78,7 @@ Quy trình:
 - Demo theo dõi tiến độ chạy bằng dữ liệu mẫu cho đến khi nhập đề thật, rồi chuyển sang dữ liệu thật.
 - Thẻ thành tích thật (chuỗi ngày, số câu đã thuộc, điểm thi thử cao nhất) kèm lời nhắn động lực do linh vật nói. Không có lời chứng thực của người khác.
 
-**Linh vật:** dàn nhân vật **gốc** dạng SVG theo phong cách tinh nghịch (một cậu bé nghịch ngợm và vài người bạn), không dùng hay tái tạo nhân vật có bản quyền. Hoạt ảnh theo ngữ cảnh: nhảy mừng khi đúng, ôm đầu khi sai, vỗ tay khi hoàn thành mục tiêu ngày, ngủ gật khi lâu không học, kèm lời thoại vui. Mỗi trạng thái là một vị trí ảnh/GIF thay được trong `assets/mascot/`; việc người dùng tự thay bằng hình riêng là quyết định của họ.
+**Linh vật:** dàn nhân vật **gốc** dạng SVG theo phong cách tinh nghịch (một cậu bé nghịch ngợm và vài người bạn), không dùng hay tái tạo nhân vật có bản quyền. Hoạt ảnh theo ngữ cảnh: nhảy mừng khi đúng, ôm đầu khi sai, vỗ tay khi hoàn thành mục tiêu ngày, ngủ gật khi lâu không học, kèm lời thoại vui. Mỗi trạng thái (đúng, sai, hoàn thành, ngủ gật, chào…) là một vị trí ảnh/GIF thay được trong `assets/mascot/<trạng thái>/`; thư mục có thể chứa **nhiều ảnh** (PNG, WebP, GIF, SVG) và app chọn ngẫu nhiên một ảnh mỗi lần để đỡ nhàm. Việc người dùng tự thay bằng hình riêng là quyết định của họ (dùng cá nhân, không đăng công khai).
 
 ## 7. Kiến trúc code
 
