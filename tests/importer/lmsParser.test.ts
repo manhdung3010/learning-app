@@ -99,3 +99,48 @@ describe('parseLmsText - lỗi và biên', () => {
     expect(parseLmsText('')).toEqual([]);
   });
 });
+
+describe('parseLmsText - chi phí tách văn bản dính liền và lựa chọn không tách được', () => {
+  it('chặn thời gian chạy với 60 ứng viên giả cho mỗi nhãn a. b. c. d.', () => {
+    const noise = 'a.x b.x c.x d.x '.repeat(60);
+    const text =
+      `Câu hỏi 1ĐúngĐoạn văn câu hỏiHỏi gì ${noise}?` +
+      'a.Mộtb.Haic.Bad.BốnPhản hồiĐáp án đúng là: Ba';
+    const t0 = performance.now();
+    const [q] = parseLmsText(text);
+    const ms = performance.now() - t0;
+    expect(ms).toBeLessThan(500);
+    // Nhiều cách tách ngang điểm: chỉ cần tách được 4 lựa chọn, đáp án khớp đúng
+    // lựa chọn "Ba" và có cảnh báo cần kiểm tra lại.
+    expect(q.choices).toHaveLength(4);
+    expect(q.correctIds).toHaveLength(1);
+    expect(q.choices.find((c) => c.id === q.correctIds[0])!.text).toBe('Ba');
+    expect(q.issues).toEqual([]);
+    expect(q.warnings.join(' ')).toContain('tách tự động');
+  });
+  it('câu đúng/sai dính liền không bị coi là điền khuyết sạch lỗi', () => {
+    const [q] = parseLmsText(
+      'Câu hỏi 1ĐúngĐoạn văn câu hỏiQuy luật tồn tại khách quan.a.Đúngb.SaiPhản hồiĐáp án đúng là: Đúng',
+    );
+    expect(q.issues.length).toBeGreaterThan(0);
+    expect(q.issues.join(' ')).toContain('lựa chọn');
+  });
+  it('câu dính liền chỉ có 3 lựa chọn bị báo lỗi', () => {
+    const [q] = parseLmsText(
+      'Câu hỏi 1ĐúngĐoạn văn câu hỏiChọn đúng?a.Mộtb.Haic.BaPhản hồiĐáp án đúng là: Hai',
+    );
+    expect(q.issues.length).toBeGreaterThan(0);
+  });
+  it('câu điền khuyết thật dính liền vẫn không có lỗi', () => {
+    const [q] = parseLmsText(
+      'Câu hỏi 1ĐúngĐoạn văn câu hỏiHọc thuyết nào vạch rõ nguồn gốc lợi nhuận?Phản hồiĐáp án đúng là: giá trị thặng dư',
+    );
+    expect(q).toMatchObject({ type: 'fill', issues: [] });
+  });
+  it('vẫn cảnh báo khi có nhiều cách tách ngang điểm', () => {
+    const [q] = parseLmsText(
+      'Câu hỏi 1ĐúngĐoạn văn câu hỏiHỏi?a.Xb.Yc.Zd.Wa.Xb.Yc.Zd.WPhản hồiĐáp án đúng là: Q',
+    );
+    expect(q.warnings.join(' ')).toContain('tách tự động');
+  });
+});

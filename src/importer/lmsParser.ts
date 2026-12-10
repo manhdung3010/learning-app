@@ -69,6 +69,8 @@ function extractByLines(main: string): Extracted | null {
 /**
  * Dạng dính liền: "…đây?a.Sản xuấtb.Dịch vục.Lưu thông…". Thử mọi vị trí hợp lệ
  * của "a." "b." "c." "d." và chọn cách tách làm cho đáp án đúng khớp một lựa chọn.
+ * Dùng quy hoạch động có nhớ (đếm số cách tách thay vì duyệt từng cách) nên chi phí
+ * là đa thức nhỏ theo số ứng viên, không còn là tích của 4 vòng lặp lồng nhau.
  */
 function extractCollapsed(main: string, answers: string[]): Extracted | null {
   const cands = ['a', 'b', 'c', 'd'].map((l) =>
@@ -76,37 +78,84 @@ function extractCollapsed(main: string, answers: string[]): Extracted | null {
   );
   if (cands.some((c) => c.length === 0)) return null;
 
-  let best: { stem: string; options: string[]; score: number } | null = null;
-  let ties = 0;
-  for (const pa of cands[0]) {
-    for (const pb of cands[1]) {
-      if (pb <= pa) continue;
-      for (const pc of cands[2]) {
-        if (pc <= pb) continue;
-        for (const pd of cands[3]) {
-          if (pd <= pc) continue;
-          const pos = [pa, pb, pc, pd];
-          const options = pos.map((p, i) =>
-            collapseSpaces(main.slice(p + 2, i < 3 ? pos[i + 1] : main.length)),
-          );
-          if (options.some((o) => o === '')) continue;
-          const norm = options.map(normalizeLoose);
-          const score =
-            answers.length > 0 && answers.every((a) => norm.includes(normalizeLoose(a)))
-              ? 1
-              : 0;
-          if (!best || score > best.score) {
-            best = { stem: collapseSpaces(main.slice(0, pa)), options, score };
-            ties = 1;
-          } else if (score === best.score) {
-            ties++;
-          }
-        }
+  const wanted = answers.map(normalizeLoose);
+  const trackable = wanted.length > 0 && wanted.length <= 4;
+  const full = (1 << wanted.length) - 1;
+
+  // Văn bản chuẩn hoá của từng đoạn [p+2, q), nhớ lại để không tính lặp.
+  const segCache = new Map<number, { text: string; mask: number }>();
+  const seg = (p: number, q: number) => {
+    const key = p * (main.length + 1) + q;
+    let v = segCache.get(key);
+    if (!v) {
+      const text = collapseSpaces(main.slice(p + 2, q));
+      const norm = normalizeLoose(text);
+      let mask = 0;
+      wanted.forEach((w, j) => {
+        if (w === norm) mask |= 1 << j;
+      });
+      v = { text, mask };
+      segCache.set(key, v);
+    }
+    return v;
+  };
+
+  // Số cách tách hợp lệ (mọi lựa chọn không rỗng) từ ứng viên k của nhãn i trở đi.
+  // track=true: chỉ đếm cách tách mà mọi đáp án đều khớp một lựa chọn (điểm 1).
+  const memo = new Map<string, number>();
+  const count = (i: number, k: number, mask: number, track: boolean): number => {
+    const key = `${track ? 1 : 0}|${i}|${k}|${track ? mask : 0}`;
+    const hit = memo.get(key);
+    if (hit !== undefined) return hit;
+    const p = cands[i][k];
+    let total = 0;
+    if (i === 3) {
+      const s = seg(p, main.length);
+      if (s.text !== '') total = track ? ((mask | s.mask) === full ? 1 : 0) : 1;
+    } else {
+      cands[i + 1].forEach((q, k2) => {
+        if (q <= p) return;
+        const s = seg(p, q);
+        if (s.text === '') return;
+        total += count(i + 1, k2, track ? mask | s.mask : 0, track);
+      });
+    }
+    memo.set(key, total);
+    return total;
+  };
+
+  const sum = (track: boolean) =>
+    cands[0].reduce((acc, _p, k) => acc + count(0, k, 0, track), 0);
+
+  const scored = trackable ? sum(true) : 0;
+  const track = scored > 0;
+  const ties = track ? scored : sum(false);
+  if (ties === 0) return null;
+
+  // Dựng lại cách tách đầu tiên (theo thứ tự vị trí) đạt điểm tốt nhất.
+  const pos: number[] = [];
+  let mask = 0;
+  let k = cands[0].findIndex((_p, kk) => count(0, kk, 0, track) > 0);
+  for (let i = 0; i < 4; i++) {
+    const p = cands[i][k];
+    pos.push(p);
+    if (i === 3) break;
+    let next = -1;
+    for (let k2 = 0; k2 < cands[i + 1].length; k2++) {
+      const q = cands[i + 1][k2];
+      if (q <= p) continue;
+      const s = seg(p, q);
+      if (s.text === '') continue;
+      if (count(i + 1, k2, track ? mask | s.mask : 0, track) > 0) {
+        next = k2;
+        mask |= s.mask;
+        break;
       }
     }
+    k = next;
   }
-  if (!best) return null;
-  return { stem: best.stem, options: best.options, ambiguous: ties > 1 };
+  const options = pos.map((p, i) => seg(p, i < 3 ? pos[i + 1] : main.length).text);
+  return { stem: collapseSpaces(main.slice(0, pos[0])), options, ambiguous: ties > 1 };
 }
 
 function parseBlock(number: number, rawBody: string): ParsedQuestion {
@@ -139,7 +188,12 @@ function parseBlock(number: number, rawBody: string): ParsedQuestion {
   const extracted = extractByLines(main) ?? extractCollapsed(main, answers);
 
   if (!extracted) {
-    if (answerRaw) {
+    const looksLikeOptions = /(?<![\p{L}\d])a\.[\s\S]*b\./u.test(main);
+    if (looksLikeOptions) {
+      issues.push(
+        'Có vẻ có lựa chọn nhưng không tách được tự động (dạng dính liền chỉ hỗ trợ đúng 4 lựa chọn a–d); hãy sửa tay trong bản xem trước',
+      );
+    } else if (answerRaw) {
       warnings.push('Không thấy lựa chọn nào, nhận dạng là câu điền khuyết');
     }
     return {
