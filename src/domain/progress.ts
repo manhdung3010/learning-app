@@ -47,6 +47,7 @@ export function applyAnswer(
 ): ProgressRecord {
   const next = nextAfterAnswer(p.box, correct, today);
   const answered = p.answered + 1;
+  const safeMs = Number.isFinite(ms) ? ms : 0;
   return {
     ...p,
     correct: p.correct + (correct ? 1 : 0),
@@ -55,7 +56,7 @@ export function applyAnswer(
     box: next.box,
     dueDate: next.dueDate,
     answered,
-    avgMs: Math.round((p.avgMs * p.answered + ms) / answered),
+    avgMs: Math.round((p.avgMs * p.answered + safeMs) / answered),
     lastAnswerAt: now,
   };
 }

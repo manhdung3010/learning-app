@@ -68,3 +68,11 @@ describe('nextStreak', () => {
     expect(nextStreak(null, 0, '2026-12-10')).toBe(1);
   });
 });
+
+describe('applyAnswer - thời gian không hợp lệ (N6)', () => {
+  it('ms NaN được xem như 0, avgMs luôn hữu hạn', () => {
+    const p = applyAnswer(initialProgress('q1', null, TODAY), true, NaN, TODAY, 1);
+    expect(p.avgMs).toBe(0);
+    expect(p.answered).toBe(1);
+  });
+});

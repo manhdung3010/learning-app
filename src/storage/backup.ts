@@ -86,7 +86,6 @@ function validProgress(p: unknown): boolean {
     num(p.wrong) &&
     num(p.streak) &&
     num(p.answered) &&
-    num(p.avgMs) &&
     Number.isInteger(p.box) &&
     (p.box as number) >= 0 &&
     (p.box as number) <= 5 &&
@@ -132,6 +131,10 @@ export function parseBackup(json: string): BackupFile {
   }
   if (!(data.questions as unknown[]).every(validQuestion)) {
     throw new BackupError('Dữ liệu câu hỏi trong bản sao lưu bị hỏng');
+  }
+  // avgMs có thể thành null khi NaN bị JSON hoá; coi như 0 thay vì từ chối.
+  for (const p of data.progress as unknown[]) {
+    if (isRecord(p) && !num(p.avgMs)) p.avgMs = 0;
   }
   if (!(data.progress as unknown[]).every(validProgress)) {
     throw new BackupError('Dữ liệu tiến độ trong bản sao lưu bị hỏng');

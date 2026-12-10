@@ -188,4 +188,12 @@ describe('importBackup an toàn dữ liệu', () => {
     expect([...map.keys()].sort()).toEqual(['q1', 'q2']);
     await expect(recordAnswer(other, 'q1', true, 10, TODAY, 1)).resolves.toMatchObject({ box: 1 });
   });
+
+  it('N6: avgMs null (do NaN khi xuất JSON) vẫn khôi phục được, coi như 0', async () => {
+    await addQuestions(db, [item('q1')], TODAY);
+    const exported = JSON.parse(JSON.stringify(await exportBackup(db)));
+    exported.progress[0].avgMs = null;
+    const backup = parseBackup(JSON.stringify(exported));
+    expect(backup.progress[0].avgMs).toBe(0);
+  });
 });

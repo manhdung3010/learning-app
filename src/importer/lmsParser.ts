@@ -25,13 +25,14 @@ interface Extracted {
   lines?: boolean;
 }
 
-const STATUS_RE = /^\s*(Đúng một phần|Đúng|Sai|Chưa trả lời)/;
+const STATUS_RE = /^\s*(Đúng một phần|Đúng|Sai|Chưa trả lời|Chưa hoàn thành|Hoàn thành|Đã trả lời)/;
 const FLAG_RE =
-  /^\s*(?:Không gắn cờ|Đã gắn cờ)?\s*(?:Đặt cờ|Bỏ cờ)?\s*(?:Đoạn văn câu hỏi)?\s*/;
+  /^\s*(?:Đạt điểm\s*[\d.,]+(?:\s*trên\s*[\d.,]+)?)?\s*(?:Không gắn cờ|Đã gắn cờ)?\s*(?:Đặt cờ|Bỏ cờ)?\s*(?:Đoạn văn câu hỏi)?\s*/;
 const ANSWER_RE = /(Các )?đáp án đúng là\s*:?\s*([\s\S]*)$/i;
 const HEADER_MARK = 'Đoạn văn câu hỏi';
 const MARKER_RE = new RegExp(
-  'Câu hỏi\\s*(\\d+)(?=\\s*(?:Đúng một phần|Đúng|Sai|Chưa trả lời|Không gắn cờ|Đã gắn cờ|Đặt cờ|Đoạn văn câu hỏi))',
+  // Dấu "Câu hỏi N" thật: (trạng thái tuỳ chọn) rồi bắt buộc một từ khoá tiêu đề.
+  'Câu hỏi\\s*(\\d+)(?=\\s*(?:(?:Đúng một phần|Đúng|Sai|Chưa trả lời|Chưa hoàn thành|Hoàn thành|Đã trả lời)\\s*)?(?:Đạt điểm|Điểm|Không gắn cờ|Đã gắn cờ|Đặt cờ|Bỏ cờ|Đoạn văn câu hỏi))',
   'g',
 );
 const QUOTES_RE = /^["'“”‘’]+|["'“”‘’]+$/g;
@@ -182,6 +183,12 @@ function parseBlock(number: number, rawBody: string): ParsedQuestion {
           : null;
     body = body.slice(status[0].length);
   }
+  if (
+    (body.match(/đáp án đúng là/gi) ?? []).length > 1 ||
+    /^\s*Câu hỏi\s*\d+\s*$/m.test(body)
+  ) {
+    issues.push('Khối này có thể chứa nhiều câu hỏi (bị gộp), hãy kiểm tra và tách lại văn bản gốc');
+  }
   const answerAt = ANSWER_RE.exec(body)?.index ?? body.length;
   const markAt = body.indexOf(HEADER_MARK);
   if (markAt >= 0 && markAt < answerAt && markAt < 200) {
@@ -210,10 +217,12 @@ function parseBlock(number: number, rawBody: string): ParsedQuestion {
     if (!multiLabel && answerRaw && (tfAnswer === 'đúng' || tfAnswer === 'sai') && collapseSpaces(main)) {
       const looks = /(?<![\p{L}\d])a\.[\s\S]*b\./u.test(main);
       if (!looks) {
+        const tfStem = collapseSpaces(main).replace(/(Chọn một( hoặc nhiều)?:)?\s*Đúng\s*Sai\s*$/, '').trim();
+        if (!tfStem) issues.push('Thiếu nội dung câu hỏi');
         return {
           number,
           type: 'truefalse',
-          text: collapseSpaces(main),
+          text: tfStem,
           choices: [
             { id: 'a', text: 'Đúng' },
             { id: 'b', text: 'Sai' },
@@ -292,9 +301,15 @@ function parseBlock(number: number, rawBody: string): ParsedQuestion {
     !lastIsAnswer &&
     /(?<![\p{L}\d])e\.\s*\S|\p{L}e\.\S/u.test(last)
   ) {
-    issues.push(
-      'Có thể có lựa chọn e (dạng dính liền chỉ hỗ trợ a–d); hãy kiểm tra và sửa tay trong bản xem trước',
-    );
+    // Quy tắc: tên miền (vd. "google.com") khớp mẫu "le.c" nhưng không phải lựa chọn e,
+    // nên chỉ cảnh báo khi đã có đáp án khớp; các trường hợp khác vẫn chặn bằng issue.
+    const msg =
+      'Có thể có lựa chọn e (dạng dính liền chỉ hỗ trợ a–d); hãy kiểm tra và sửa tay trong bản xem trước';
+    if (correctIds.length > 0 && /^\S+\.(com|net|org|vn|io|edu|gov|info|app|dev|co|uk)$/i.test(last.trim())) {
+      warnings.push(msg);
+    } else {
+      issues.push(msg);
+    }
   }
 
   const norms = choices.map((c) => normalizeLoose(c.text));

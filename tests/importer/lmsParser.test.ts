@@ -218,3 +218,61 @@ describe('parseLmsText - vòng sửa cuối (I1, I2, I3, I6, M2, M3)', () => {
     expect(q.text).toBe('Hỏi gì?');
   });
 });
+
+describe('parseLmsText - vòng sửa cuối 2 (N1-N5)', () => {
+  const block4 =
+    'Câu hỏi 4\nĐúng\nĐoạn văn câu hỏi\nQ4?\na. x1\nb. x2\nc. x3\nd. x4\nPhản hồi\nĐáp án đúng là: x1\n';
+  const tail5 = (head: string) =>
+    `${head}\nĐạt điểm 1,00 trên 1,00\nĐặt cờ\nĐoạn văn câu hỏi\nQ5?\na. y1\nb. y2\nc. y3\nd. y4\nPhản hồi\nĐáp án đúng là: y3`;
+
+  it('N1: tiêu đề bắt đầu bằng từ trạng thái mới vẫn tách thành câu riêng', () => {
+    for (const head of ['Câu hỏi 5', 'Câu hỏi 5\nHoàn thành']) {
+      const parsed = parseLmsText(block4 + tail5(head));
+      expect(parsed.map((q) => q.number)).toEqual([4, 5]);
+      expect(parsed[1].text).toBe('Q5?');
+      expect(parsed[1].correctIds).toEqual(['c']);
+    }
+  });
+  it('N1: lưới an toàn báo lỗi khi một khối có thể chứa nhiều câu', () => {
+    const parsed = parseLmsText(block4 + tail5('Câu hỏi 5\nMới'));
+    expect(parsed.map((q) => q.number)).toEqual([4]);
+    expect(parsed[0].issues.join(' ')).toContain('nhiều câu hỏi');
+  });
+  it('N2: "Câu hỏi 2 Đúng hay Sai?" trong nội dung không tạo câu giả', () => {
+    const parsed = parseLmsText(
+      'Câu hỏi 1ĐúngĐoạn văn câu hỏiNhận định ở Câu hỏi 2 Đúng hay Sai?a.Xb.Yc.Zd.WPhản hồiĐáp án đúng là: X',
+    );
+    expect(parsed.map((q) => q.number)).toEqual([1]);
+    expect(parsed[0].text).toContain('Câu hỏi 2 Đúng hay Sai?');
+  });
+  it('N2: đầu khối thật vẫn tách (dính liền, không trạng thái)', () => {
+    const b = (n: number, mid: string) =>
+      `Câu hỏi ${n}${mid}Đoạn văn câu hỏiHỏi?a.Xb.Yc.Zd.WPhản hồiĐáp án đúng là: X`;
+    const parsed = parseLmsText(b(1, 'ĐúngKhông gắn cờ') + b(2, 'Không gắn cờ') + b(3, 'Sai'));
+    expect(parsed.map((q) => q.number)).toEqual([1, 2, 3]);
+  });
+  it('N3: URL dính liền có "le.c" chỉ cảnh báo, không chặn', () => {
+    const [q] = parseLmsText(
+      'Câu hỏi 1ĐúngĐoạn văn câu hỏiCông cụ tìm kiếm?a.bing.comb.yahoo.comc.duckduckgo.comd.google.comPhản hồiĐáp án đúng là: bing.com',
+    );
+    expect(q.correctIds).toEqual(['a']);
+    expect(q.issues).toEqual([]);
+  });
+  it('N4: bỏ "Đạt điểm ... Đặt cờ" khi không có "Đoạn văn câu hỏi"', () => {
+    const [q] = parseLmsText(
+      'Câu hỏi 1\nĐúng\nĐạt điểm 1,00 trên 1,00\nĐặt cờ\nThủ đô VN là?\na. Hà Nội\nb. Huế\nPhản hồi\nĐáp án đúng là: Hà Nội',
+    );
+    expect(q.text).toBe('Thủ đô VN là?');
+  });
+  it('N5: câu đúng/sai Moodle bỏ "Chọn một: Đúng Sai" khỏi nội dung', () => {
+    const [a] = parseLmsText(
+      'Câu hỏi 1\nĐúng\nĐoạn văn câu hỏi\nTrái đất tròn.\nChọn một:\nĐúng\nSai\nPhản hồi\nĐáp án đúng là \'Đúng\'.',
+    );
+    expect(a.text).toBe('Trái đất tròn.');
+    const [b] = parseLmsText(
+      "Câu hỏi 1ĐúngĐoạn văn câu hỏiTrái đất tròn.Chọn một:ĐúngSaiPhản hồiĐáp án đúng là 'Đúng'.",
+    );
+    expect(b.text).toBe('Trái đất tròn.');
+    expect(b.type).toBe('truefalse');
+  });
+});
