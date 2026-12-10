@@ -21,12 +21,19 @@ interface Extracted {
   options: string[];
   /** Có nhiều cách tách hợp lệ ngang điểm nhau. */
   ambiguous: boolean;
+  /** Tách theo dòng (không phải dạng dính liền). */
+  lines?: boolean;
 }
 
 const STATUS_RE = /^\s*(Đúng một phần|Đúng|Sai|Chưa trả lời)/;
 const FLAG_RE =
   /^\s*(?:Không gắn cờ|Đã gắn cờ)?\s*(?:Đặt cờ|Bỏ cờ)?\s*(?:Đoạn văn câu hỏi)?\s*/;
 const ANSWER_RE = /(Các )?đáp án đúng là\s*:?\s*([\s\S]*)$/i;
+const HEADER_MARK = 'Đoạn văn câu hỏi';
+const MARKER_RE = new RegExp(
+  'Câu hỏi\\s*(\\d+)(?=\\s*(?:Đúng một phần|Đúng|Sai|Chưa trả lời|Không gắn cờ|Đã gắn cờ|Đặt cờ|Đoạn văn câu hỏi))',
+  'g',
+);
 const QUOTES_RE = /^["'“”‘’]+|["'“”‘’]+$/g;
 
 function collapseSpaces(s: string): string {
@@ -34,7 +41,7 @@ function collapseSpaces(s: string): string {
 }
 
 function splitBlocks(text: string): { number: number; body: string }[] {
-  const marks = [...text.matchAll(/Câu hỏi\s*(\d+)/g)].map((m) => ({
+  const marks = [...text.matchAll(MARKER_RE)].map((m) => ({
     n: Number(m[1]),
     start: m.index!,
     end: m.index! + m[0].length,
@@ -61,6 +68,7 @@ function extractByLines(main: string): Extracted | null {
       stem: collapseSpaces(lines.slice(0, first).join(' ')),
       options: options.map(collapseSpaces),
       ambiguous: false,
+      lines: true,
     };
   }
   return null;
@@ -167,10 +175,20 @@ function parseBlock(number: number, rawBody: string): ParsedQuestion {
   const status = STATUS_RE.exec(body);
   if (status) {
     previousResult =
-      status[1] === 'Đúng' ? 'correct' : status[1] === 'Sai' ? 'wrong' : null;
+      status[1] === 'Đúng'
+        ? 'correct'
+        : status[1] === 'Sai' || status[1] === 'Đúng một phần'
+          ? 'wrong'
+          : null;
     body = body.slice(status[0].length);
   }
-  body = body.replace(FLAG_RE, '');
+  const answerAt = ANSWER_RE.exec(body)?.index ?? body.length;
+  const markAt = body.indexOf(HEADER_MARK);
+  if (markAt >= 0 && markAt < answerAt && markAt < 200) {
+    body = body.slice(markAt + HEADER_MARK.length);
+  } else {
+    body = body.replace(FLAG_RE, '');
+  }
 
   const answerMatch = ANSWER_RE.exec(body);
   const feedbackIdx = body.lastIndexOf('Phản hồi');
@@ -178,7 +196,7 @@ function parseBlock(number: number, rawBody: string): ParsedQuestion {
   const main = body.slice(0, mainEnd).trim();
 
   const multiLabel = Boolean(answerMatch && answerMatch[1]);
-  const answerRaw = answerMatch ? answerMatch[2].trim().replace(QUOTES_RE, '').trim() : '';
+  const answerRaw = answerMatch ? answerMatch[2].trim().replace(/\.$/, '').replace(QUOTES_RE, '').trim() : '';
   if (!answerRaw) issues.push('Thiếu dòng "Đáp án đúng là"');
 
   const wholeAnswer = collapseSpaces(answerRaw);
@@ -188,6 +206,27 @@ function parseBlock(number: number, rawBody: string): ParsedQuestion {
   const extracted = extractByLines(main) ?? extractCollapsed(main, answers);
 
   if (!extracted) {
+    const tfAnswer = normalizeLoose(wholeAnswer);
+    if (!multiLabel && answerRaw && (tfAnswer === 'đúng' || tfAnswer === 'sai') && collapseSpaces(main)) {
+      const looks = /(?<![\p{L}\d])a\.[\s\S]*b\./u.test(main);
+      if (!looks) {
+        return {
+          number,
+          type: 'truefalse',
+          text: collapseSpaces(main),
+          choices: [
+            { id: 'a', text: 'Đúng' },
+            { id: 'b', text: 'Sai' },
+          ],
+          correctIds: [tfAnswer === 'đúng' ? 'a' : 'b'],
+          acceptedAnswers: [],
+          explanation: '',
+          previousResult,
+          issues,
+          warnings,
+        };
+      }
+    }
     const looksLikeOptions = /(?<![\p{L}\d])a\.[\s\S]*b\./u.test(main);
     if (looksLikeOptions) {
       issues.push(
@@ -222,13 +261,40 @@ function parseBlock(number: number, rawBody: string): ParsedQuestion {
   let correctIds: string[] = [];
   if (answerRaw) {
     if (multiLabel) {
-      const norm = normalizeLoose(answerRaw);
-      correctIds = choices.filter((c) => norm.includes(normalizeLoose(c.text))).map((c) => c.id);
+      // Khớp lựa chọn dài nhất trước và cắt đoạn đã khớp khỏi đáp án, tránh khớp nhầm chuỗi con.
+      let rest = ` ${normalizeLoose(answerRaw)} `;
+      const hit = new Set<string>();
+      [...choices]
+        .map((c) => ({ c, n: normalizeLoose(c.text) }))
+        .filter((x) => x.n !== '')
+        .sort((x, y) => y.n.length - x.n.length)
+        .forEach(({ c, n }) => {
+          const at = rest.indexOf(` ${n} `);
+          if (at < 0) return;
+          hit.add(c.id);
+          rest = `${rest.slice(0, at)} ${rest.slice(at + n.length + 2)}`;
+        });
+      correctIds = choices.filter((c) => hit.has(c.id)).map((c) => c.id);
+      if (correctIds.length > 0 && rest.trim() !== '') {
+        issues.push(`Đáp án có phần không khớp lựa chọn nào: "${rest.trim()}"`);
+      }
     } else {
       const wanted = new Set(answers.map(normalizeLoose));
       correctIds = choices.filter((c) => wanted.has(normalizeLoose(c.text))).map((c) => c.id);
     }
     if (correctIds.length === 0) issues.push('Đáp án đúng không khớp với lựa chọn nào');
+  }
+
+  const last = extracted.options[extracted.options.length - 1] ?? '';
+  const lastIsAnswer = answers.map(normalizeLoose).includes(normalizeLoose(last));
+  if (
+    !extracted.lines &&
+    !lastIsAnswer &&
+    /(?<![\p{L}\d])e\.\s*\S|\p{L}e\.\S/u.test(last)
+  ) {
+    issues.push(
+      'Có thể có lựa chọn e (dạng dính liền chỉ hỗ trợ a–d); hãy kiểm tra và sửa tay trong bản xem trước',
+    );
   }
 
   const norms = choices.map((c) => normalizeLoose(c.text));
@@ -253,5 +319,17 @@ function parseBlock(number: number, rawBody: string): ParsedQuestion {
 
 export function parseLmsText(raw: string): ParsedQuestion[] {
   const text = raw.replace(/\r\n?/g, '\n');
-  return splitBlocks(text).map((b) => parseBlock(b.number, b.body));
+  let prev = 0;
+  const seen = new Set<number>();
+  return splitBlocks(text).map((b) => {
+    const q = parseBlock(b.number, b.body);
+    if (seen.has(b.number)) {
+      q.issues.push(`Số câu ${b.number} bị trùng trong lần dán này`);
+    } else if (b.number < prev) {
+      q.issues.push(`Số câu ${b.number} sai thứ tự (đi lùi so với câu ${prev})`);
+    }
+    seen.add(b.number);
+    prev = Math.max(prev, b.number);
+    return q;
+  });
 }

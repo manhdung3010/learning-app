@@ -144,3 +144,77 @@ describe('parseLmsText - chi phí tách văn bản dính liền và lựa chọn
     expect(q.warnings.join(' ')).toContain('tách tự động');
   });
 });
+
+describe('parseLmsText - vòng sửa cuối (I1, I2, I3, I6, M2, M3)', () => {
+  it('I1: "Câu hỏi N" nằm trong nội dung câu không tạo câu giả', () => {
+    const parsed = parseLmsText(
+      'Câu hỏi 1ĐúngĐoạn văn câu hỏiXem lại Câu hỏi 2 ở trên, chọn?a.Xb.Yc.Zd.WPhản hồiĐáp án đúng là: X',
+    );
+    expect(parsed.map((q) => q.number)).toEqual([1]);
+    expect(parsed[0].text).toContain('Câu hỏi 2');
+    expect(parsed[0].correctIds).toEqual(['a']);
+  });
+  it('I1: báo lỗi khi số câu trùng hoặc đi lùi trong một lần dán', () => {
+    const block = (n: number) =>
+      `Câu hỏi ${n}ĐúngĐoạn văn câu hỏiHỏi gì?a.Xb.Yc.Zd.WPhản hồiĐáp án đúng là: X`;
+    const dup = parseLmsText(block(1) + block(1));
+    expect(dup[0].issues).toEqual([]);
+    expect(dup[1].issues.join(' ')).toContain('trùng');
+    const back = parseLmsText(block(3) + block(2));
+    expect(back[1].issues.join(' ')).toContain('thứ tự');
+  });
+  it('I2: đáp án nhiều lựa chọn không khớp nhầm theo chuỗi con', () => {
+    const [q] = parseLmsText(
+      'Câu hỏi 1\nĐúng\nĐoạn văn câu hỏi\nChọn?\na. Lao động\nb. Lao động sống\nc. Đất đai\nPhản hồi\nCác đáp án đúng là: Lao động sống, Đất đai',
+    );
+    expect(q.correctIds).toEqual(['b', 'c']);
+    expect(q.issues).toEqual([]);
+  });
+  it('I2: phần đáp án không khớp lựa chọn nào bị báo lỗi', () => {
+    const [q] = parseLmsText(
+      'Câu hỏi 1\nĐúng\nĐoạn văn câu hỏi\nChọn?\na. Một\nb. Hai\nc. Ba\nPhản hồi\nCác đáp án đúng là: Một, Bốn',
+    );
+    expect(q.issues.join(' ')).toContain('không khớp');
+  });
+  it('I3: câu dính liền có lựa chọn e bị báo lỗi', () => {
+    const [q] = parseLmsText(
+      'Câu hỏi 1ĐúngĐoạn văn câu hỏiChọn?a.Mộtb.Haic.Bad.Bốne.NămPhản hồiĐáp án đúng là: Một',
+    );
+    expect(q.issues.join(' ')).toContain('lựa chọn e');
+  });
+  it('I6: "Đúng một phần" tính là sai', () => {
+    const [q] = parseLmsText(
+      'Câu hỏi 1Đúng một phầnĐoạn văn câu hỏiHỏi?a.Xb.Yc.Zd.WPhản hồiĐáp án đúng là: X',
+    );
+    expect(q.previousResult).toBe('wrong');
+    const [n] = parseLmsText(
+      'Câu hỏi 1Chưa trả lờiĐoạn văn câu hỏiHỏi?a.Xb.Yc.Zd.WPhản hồiĐáp án đúng là: X',
+    );
+    expect(n.previousResult).toBeNull();
+  });
+  it('M2: câu đúng/sai kiểu Moodle không có nhãn a./b.', () => {
+    const [q] = parseLmsText(
+      "Câu hỏi 1\nSai\nĐoạn văn câu hỏi\nTrái đất quay quanh mặt trời.\nPhản hồi\nĐáp án đúng là 'Đúng'.",
+    );
+    expect(q).toMatchObject({
+      type: 'truefalse',
+      choices: [
+        { id: 'a', text: 'Đúng' },
+        { id: 'b', text: 'Sai' },
+      ],
+      correctIds: ['a'],
+      issues: [],
+      warnings: [],
+    });
+    const [s] = parseLmsText(
+      "Câu hỏi 1\nĐúng\nĐoạn văn câu hỏi\nMặt trời quay quanh trái đất.\nPhản hồi\nĐáp án đúng là 'Sai'.",
+    );
+    expect(s.correctIds).toEqual(['b']);
+  });
+  it('M3: dòng Moodle thừa không lọt vào nội dung câu hỏi', () => {
+    const [q] = parseLmsText(
+      'Câu hỏi 1\nĐúng\nĐạt điểm 1,00 trên 1,00\nKhông gắn cờ\nĐặt cờ\nĐoạn văn câu hỏi\nHỏi gì?\na. X\nb. Y\nPhản hồi\nĐáp án đúng là: X',
+    );
+    expect(q.text).toBe('Hỏi gì?');
+  });
+});
