@@ -95,7 +95,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
       <main
         id="main"
         tabIndex={-1}
-        className={cx('flex-1 px-4 focus:outline-none', fullscreen ? 'pb-6 pt-[max(1rem,env(safe-area-inset-top))]' : 'pb-32 pt-2')}
+        className={cx('flex-1 px-4 focus:outline-none', fullscreen ? 'pb-6 pt-[max(1rem,env(safe-area-inset-top))]' : 'pb-32 pt-7')}
       >
         {!fullscreen && !pwa.online && (
           <p
