@@ -15,6 +15,10 @@ const TYPES: Array<{ type: Editable['type']; label: string }> = [
 
 const FIELD = 'clay-inset w-full bg-surface px-4 py-3 text-base font-semibold text-ink';
 
+/**
+ * Trình sửa câu hỏi (controlled). Giữ state cục bộ cho ô đáp án chấp nhận, nên nơi gọi
+ * PHẢI truyền `key` (vd. id câu) để reset khi câu đang sửa thay đổi.
+ */
 export function QuestionEditor<T extends Editable>({
   value,
   onChange,

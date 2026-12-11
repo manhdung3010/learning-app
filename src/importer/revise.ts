@@ -6,20 +6,30 @@ export type Editable = Pick<
   'type' | 'text' | 'choices' | 'correctIds' | 'acceptedAnswers' | 'explanation'
 >;
 
+export const VALIDATION_MESSAGES = {
+  noText: 'Thiếu nội dung câu hỏi',
+  noAccepted: 'Chưa có đáp án chấp nhận được',
+  fewChoices: 'Cần ít nhất 2 lựa chọn',
+  emptyChoice: 'Có lựa chọn bị trống',
+  noCorrect: 'Chưa chọn đáp án đúng',
+  oneOnly: 'Dạng này chỉ có một đáp án đúng',
+  badCorrect: 'Đáp án đúng không thuộc danh sách lựa chọn',
+} as const;
+const M = VALIDATION_MESSAGES;
+const VALIDATION_SET: ReadonlySet<string> = new Set(Object.values(M));
+
 export function validateEditable(p: Editable): string[] {
   const issues: string[] = [];
-  if (p.text.trim() === '') issues.push('Thiếu nội dung câu hỏi');
+  if (p.text.trim() === '') issues.push(M.noText);
   if (p.type === 'fill') {
-    if (!p.acceptedAnswers.some((a) => a.trim() !== '')) issues.push('Chưa có đáp án chấp nhận được');
+    if (!p.acceptedAnswers.some((a) => a.trim() !== '')) issues.push(M.noAccepted);
     return issues;
   }
-  if (p.choices.length < 2) issues.push('Cần ít nhất 2 lựa chọn');
-  if (p.choices.some((c) => c.text.trim() === '')) issues.push('Có lựa chọn bị trống');
-  if (p.correctIds.length === 0) issues.push('Chưa chọn đáp án đúng');
-  if (p.type !== 'multiple' && p.correctIds.length > 1) issues.push('Dạng này chỉ có một đáp án đúng');
-  if (p.correctIds.some((id) => !p.choices.some((c) => c.id === id))) {
-    issues.push('Đáp án đúng không thuộc danh sách lựa chọn');
-  }
+  if (p.choices.length < 2) issues.push(M.fewChoices);
+  if (p.choices.some((c) => c.text.trim() === '')) issues.push(M.emptyChoice);
+  if (p.correctIds.length === 0) issues.push(M.noCorrect);
+  if (p.type !== 'multiple' && p.correctIds.length > 1) issues.push(M.oneOnly);
+  if (p.correctIds.some((id) => !p.choices.some((c) => c.id === id))) issues.push(M.badCorrect);
   return issues;
 }
 
@@ -71,7 +81,7 @@ export function removeChoice<T extends Editable>(p: T, choiceId: string): T {
 
 /**
  * Áp dụng bản sửa của người dùng: `issues` tính lại bằng validateEditable;
- * lỗi cũ của parser mà validateEditable không tạo lại được chuyển sang `warnings`
+ * lỗi cũ chỉ parser mới tạo ra (validateEditable không thể sinh lại) chuyển sang `warnings`
  * để người dùng vẫn thấy (không trùng lặp).
  */
 export function reviseParsed<T extends Editable & { issues: string[]; warnings: string[] }>(
@@ -80,7 +90,7 @@ export function reviseParsed<T extends Editable & { issues: string[]; warnings: 
 ): T {
   const issues = validateEditable(next);
   const warnings: string[] = [];
-  for (const m of [...next.warnings, ...prev.issues]) {
+  for (const m of [...next.warnings, ...prev.issues.filter((i) => !VALIDATION_SET.has(i))]) {
     if (!issues.includes(m) && !warnings.includes(m)) warnings.push(m);
   }
   return { ...next, issues, warnings };

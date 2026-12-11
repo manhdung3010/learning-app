@@ -117,4 +117,19 @@ describe('ImportScreen', () => {
     const due = questions.filter((q) => progress.get(q.id)?.dueDate === todayString());
     expect(due.length).toBe(wrongCount);
   });
+
+  it('xoá rồi gõ lại lựa chọn: không còn cảnh báo và câu không nằm trong bộ lọc cần chú ý', async () => {
+    setup();
+    await analyse(LINES_SAMPLE.split('Câu hỏi 3')[0]);
+    await userEvent.click(await screen.findByRole('button', { name: 'Sửa câu 1' }));
+    const input = screen.getByLabelText('Nội dung lựa chọn 1');
+    fireEvent.change(input, { target: { value: '' } });
+    await screen.findByText('Có lựa chọn bị trống');
+    fireEvent.change(input, { target: { value: 'Sản xuất' } });
+    await screen.findByText('1 câu sẽ nhập');
+    expect(screen.queryByText('Có lựa chọn bị trống')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Đóng câu 1' }));
+    await userEvent.click(screen.getByText('Chỉ hiện câu cần chú ý'));
+    expect(screen.queryByText(/Đối tượng nghiên cứu/)).toBeNull();
+  });
 });

@@ -96,4 +96,24 @@ describe('reviseParsed', () => {
     const same = reviseParsed({ ...base(), warnings: ['Chưa chọn đáp án đúng'] }, { ...base(), correctIds: [], warnings: ['Chưa chọn đáp án đúng'] });
     expect(same.warnings).toEqual([]);
   });
+
+  it('lỗi do validateEditable sinh ra, khi hết thì không để lại cảnh báo cũ', () => {
+    const broken = reviseParsed(base(), { ...base(), correctIds: [] });
+    expect(broken.issues).toEqual(['Chưa chọn đáp án đúng']);
+    const fixed = reviseParsed(broken, { ...broken, correctIds: ['a'] });
+    expect(fixed.issues).toEqual([]);
+    expect(fixed.warnings).toEqual([]);
+    const emptied = reviseParsed(base(), { ...base(), choices: [{ id: 'a', text: '' }, { id: 'b', text: 'B' }] });
+    expect(emptied.issues).toEqual(['Có lựa chọn bị trống']);
+    const retyped = reviseParsed(emptied, { ...emptied, choices: [{ id: 'a', text: 'A' }, { id: 'b', text: 'B' }] });
+    expect(retyped.issues).toEqual([]);
+    expect(retyped.warnings).toEqual([]);
+  });
+
+  it('lỗi chỉ parser sinh ra vẫn được giữ làm cảnh báo sau khi sửa', () => {
+    const prev = { ...base(), issues: ['Đáp án đúng không khớp với lựa chọn nào'] };
+    const out = reviseParsed(prev, { ...prev, correctIds: ['b'] });
+    expect(out.issues).toEqual([]);
+    expect(out.warnings).toEqual(['Đáp án đúng không khớp với lựa chọn nào']);
+  });
 });
