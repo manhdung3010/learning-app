@@ -5,6 +5,7 @@ import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { AppDataProvider } from '../../src/app/AppData';
+import { Mascot } from '../../src/ui/Mascot';
 import { QuestionView } from '../../src/features/shared/QuestionView';
 import { FlashcardScreen } from '../../src/features/flashcard/FlashcardScreen';
 import { ImportScreen } from '../../src/features/import/ImportScreen';
@@ -110,5 +111,18 @@ describe('axe: không có vi phạm trợ năng', () => {
       expect(await violations(container)).toEqual([]);
       unmount();
     }
+  });
+
+  it('linh vật cặp Shin + mèo (mèo là ảnh trang trí)', async () => {
+    const empty = { greet: [], correct: [], wrong: [], goal: [], sleepy: [] };
+    const { container } = render(
+      <Mascot
+        state="goal"
+        assets={{ ...empty, goal: ['/shin/clap.gif'] }}
+        catAssets={{ ...empty, goal: ['/cat/yay.gif'] }}
+        rng={() => 0}
+      />,
+    );
+    expect(await violations(container)).toEqual([]);
   });
 });
