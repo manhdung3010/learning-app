@@ -31,6 +31,9 @@
   --heat-2: #ec4899;
   --heat-3: #be185d;
   --heat-4: #831843;
+  --fx-a: rgb(255 168 205 / 0.45);
+  --fx-b: rgb(255 207 160 / 0.4);
+  --fx-c: rgb(205 180 255 / 0.4);
   --font-scale: 1;
   --nav-h: calc(4.75rem + max(0.5rem, env(safe-area-inset-bottom)));
 }
@@ -60,6 +63,9 @@
   --heat-2: #be4a8a;
   --heat-3: #f472b6;
   --heat-4: #fbcfe8;
+  --fx-a: rgb(190 74 138 / 0.28);
+  --fx-b: rgb(255 138 31 / 0.14);
+  --fx-c: rgb(124 92 220 / 0.22);
 }
 
 @theme inline {
@@ -169,6 +175,36 @@ body {
 
 .anim-nod {
   animation: mascot-nod 2.4s ease-in-out infinite;
+}
+
+.fx-blob {
+  animation: fx-drift var(--dur, 40s) ease-in-out infinite alternate;
+  will-change: transform;
+}
+.fx-shape {
+  bottom: -10vh;
+  opacity: 0;
+  animation: fx-rise var(--dur, 30s) linear var(--delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+@keyframes fx-drift {
+  to {
+    transform: translate3d(var(--dx, 6vmax), var(--dy, 4vmax), 0) scale(1.15);
+  }
+}
+@keyframes fx-rise {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  8%,
+  88% {
+    opacity: var(--o, 0.3);
+  }
+  100% {
+    transform: translate3d(var(--sway, 20px), -115vh, 0) rotate(var(--rot, 30deg));
+    opacity: 0;
+  }
 }
 
 .reduce-motion *,
