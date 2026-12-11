@@ -1,0 +1,200 @@
+import { useEffect, useReducer, useRef, useState } from 'react';
+import { useAppData } from '../../app/AppData';
+import { todayString } from '../../domain/dates';
+import { gradeQuestion } from '../../domain/grading';
+import { newId } from '../../domain/ids';
+import { formatClock } from '../../domain/session';
+import type { AttemptRecord, Question, UserAnswer } from '../../domain/types';
+import { recordAnswer, saveAttempt, setFlag, setNote } from '../../storage/repo';
+import { Button, ProgressBar } from '../../ui/Clay';
+import { Icon } from '../../ui/Icon';
+import { useNow } from '../../ui/useNow';
+import { FeedbackPanel } from '../shared/FeedbackPanel';
+import { QuestionView } from '../shared/QuestionView';
+import { useQuestionKeys } from '../shared/useQuestionKeys';
+import { RunSummary } from './RunSummary';
+import { initialRunState, runReducer } from './runState';
+
+export function QuizRunner({
+  questions,
+  mode,
+  title,
+  onExit,
+  onRetryWrong,
+}: {
+  questions: Question[];
+  mode: 'practice' | 'review';
+  title: string;
+  onExit: () => void;
+  onRetryWrong: (wrong: Question[]) => void;
+}) {
+  const { db, progress, refresh } = useAppData();
+  const total = questions.length;
+  const [state, dispatch] = useReducer(runReducer, undefined, initialRunState);
+  const [flags, setFlags] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(questions.map((q) => [q.id, progress.get(q.id)?.flagged ?? false])),
+  );
+  const [notes] = useState<Record<string, string>>(() =>
+    Object.fromEntries(questions.map((q) => [q.id, progress.get(q.id)?.note ?? ''])),
+  );
+  const [error, setError] = useState<string | null>(null);
+  const attemptId = useRef(newId());
+  const startedAt = useRef(Date.now());
+  const questionStart = useRef(Date.now());
+  const nextRef = useRef<HTMLButtonElement>(null);
+  const now = useNow(1000);
+
+  const q = questions[state.index];
+  const revealed = state.phase === 'revealed';
+  const lastItem = state.items[state.items.length - 1];
+
+  useEffect(() => {
+    questionStart.current = Date.now();
+  }, [state.index]);
+
+  useEffect(() => {
+    if (revealed) nextRef.current?.focus();
+  }, [revealed]);
+
+  useEffect(() => () => void refresh(), [refresh]);
+
+  useEffect(() => {
+    if (!state.finished) return;
+    const finishedAt = Date.now();
+    const attempt: AttemptRecord = {
+      id: attemptId.current,
+      mode,
+      startedAt: startedAt.current,
+      finishedAt,
+      durationMs: finishedAt - startedAt.current,
+      score: state.items.filter((i) => i.correct).length,
+      total: state.items.length,
+      items: state.items,
+      inProgress: false,
+    };
+    saveAttempt(db, attempt)
+      .then(() => refresh())
+      .catch(() => setError('Không lưu được lượt làm bài, nhưng tiến độ từng câu đã được ghi.'));
+  }, [state.finished, state.items, db, mode, refresh]);
+
+  function commit(answer: UserAnswer) {
+    if (!q || revealed) return;
+    const correct = gradeQuestion(q, answer);
+    const ms = Date.now() - questionStart.current;
+    dispatch({ type: 'commit', item: { questionId: q.id, answer, correct, ms } });
+    recordAnswer(db, q.id, correct, ms, todayString(), Date.now()).catch(() =>
+      setError('Không ghi được kết quả câu này. Hãy kiểm tra dung lượng lưu trữ của trình duyệt.'),
+    );
+  }
+
+  function toggleFlag() {
+    if (!q) return;
+    const next = !flags[q.id];
+    setFlags((f) => ({ ...f, [q.id]: next }));
+    setFlag(db, q.id, next).catch(() => setError('Không lưu được cờ.'));
+  }
+
+  function pickByIndex(i: number) {
+    const c = q?.choices[i];
+    if (!q || !c || revealed) return;
+    if (q.type === 'multiple') {
+      const cur = Array.isArray(state.answer) ? state.answer : [];
+      dispatch({ type: 'change', answer: cur.includes(c.id) ? cur.filter((x) => x !== c.id) : [...cur, c.id] });
+    } else {
+      commit([c.id]);
+    }
+  }
+
+  function enter() {
+    if (revealed) dispatch({ type: 'next', total });
+    else if (q?.type === 'multiple' && Array.isArray(state.answer) && state.answer.length > 0) commit(state.answer);
+  }
+
+  useQuestionKeys({
+    enabled: !state.finished && !!q,
+    canPick: !revealed && !!q && q.type !== 'fill',
+    choiceCount: q?.choices.length ?? 0,
+    onPick: pickByIndex,
+    onEnter: enter,
+    onFlag: toggleFlag,
+  });
+
+  if (state.finished) {
+    return (
+      <RunSummary
+        title={title}
+        items={state.items}
+        questions={questions}
+        durationMs={Date.now() - startedAt.current}
+        onDone={onExit}
+        onRetryWrong={onRetryWrong}
+      />
+    );
+  }
+  if (!q) return null;
+
+  const isLast = state.index + 1 >= total;
+  return (
+    <div className="space-y-4 pb-28">
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={onExit}
+          aria-label="Thoát"
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-surface-2"
+        >
+          <Icon name="x" />
+        </button>
+        <ProgressBar value={state.index + (revealed ? 1 : 0)} max={total} label="Tiến độ làm bài" className="flex-1" />
+        <span className="text-sm font-extrabold tabular-nums">{state.index + 1}/{total}</span>
+        <span className="flex items-center gap-1 text-sm font-extrabold tabular-nums text-ink-soft">
+          <Icon name="timer" className="size-4" />
+          {formatClock(now - startedAt.current)}
+        </span>
+        <button
+          type="button"
+          onClick={toggleFlag}
+          aria-pressed={!!flags[q.id]}
+          aria-label="Gắn cờ câu này"
+          className={`grid size-11 shrink-0 place-items-center rounded-full ${flags[q.id] ? 'bg-yellow text-night' : 'bg-surface-2'}`}
+        >
+          <Icon name="flag" />
+        </button>
+      </div>
+
+      <QuestionView
+        question={q}
+        answer={state.answer}
+        revealed={revealed}
+        instant
+        onChange={(a) => dispatch({ type: 'change', answer: a })}
+        onCommit={commit}
+      />
+
+      {revealed && lastItem && (
+        <FeedbackPanel
+          key={q.id}
+          question={q}
+          correct={lastItem.correct}
+          note={notes[q.id] ?? ''}
+          onNoteSave={(text) => setNote(db, q.id, text).catch(() => setError('Không lưu được ghi chú.'))}
+        />
+      )}
+      {error && <p role="alert" className="rounded-2xl bg-bad-bg p-3 font-bold">{error}</p>}
+
+      {revealed && (
+        <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-xl bg-bg/90 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:max-w-3xl">
+          <Button
+            ref={nextRef}
+            size="lg"
+            className="w-full"
+            variant={lastItem?.correct ? 'green' : 'orange'}
+            onClick={() => dispatch({ type: 'next', total })}
+          >
+            {isLast ? 'Xem kết quả' : 'Câu tiếp'}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { HomeScreen } from '../features/home/HomeScreen';
 import { ImportScreen } from '../features/import/ImportScreen';
+import { PracticeRun } from '../features/practice/PracticeRun';
+import { PracticeScreen } from '../features/practice/PracticeScreen';
 import { StatsScreen } from '../features/stats/StatsScreen';
 import { EmptyState } from '../ui/EmptyState';
 import type { Route } from './route';
@@ -21,8 +23,9 @@ export function renderRoute(route: Route): ReactNode {
     case '/library':
       return <ComingSoon name="Thư viện" />;
     case '/practice':
+      return <PracticeScreen />;
     case '/practice/run':
-      return <ComingSoon name="Luyện tập" />;
+      return <PracticeRun params={route.params} />;
     case '/exam':
     case '/exam/run':
     case '/exam/result':
