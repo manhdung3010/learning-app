@@ -1,4 +1,7 @@
 import type { ReactNode } from 'react';
+import { ExamResult } from '../features/exam/ExamResult';
+import { ExamRun } from '../features/exam/ExamRun';
+import { ExamScreen } from '../features/exam/ExamScreen';
 import { HomeScreen } from '../features/home/HomeScreen';
 import { ImportScreen } from '../features/import/ImportScreen';
 import { PracticeRun } from '../features/practice/PracticeRun';
@@ -27,9 +30,11 @@ export function renderRoute(route: Route): ReactNode {
     case '/practice/run':
       return <PracticeRun params={route.params} />;
     case '/exam':
+      return <ExamScreen />;
     case '/exam/run':
+      return <ExamRun id={route.params.get('id')} />;
     case '/exam/result':
-      return <ComingSoon name="Thi thử" />;
+      return <ExamResult id={route.params.get('id')} />;
     case '/review':
     case '/review/run':
       return <ComingSoon name="Ôn tập" />;
