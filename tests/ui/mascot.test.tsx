@@ -123,6 +123,21 @@ describe('Mascot cặp Shin + mèo', () => {
       await db.delete();
     }
   });
+
+  it('showCat=true trong AppData thì hiện cả Shin và mèo sau khi tải xong', async () => {
+    const db = new QuizDB('mascot-cat-setting-on');
+    try {
+      await updateSettings(db, { showCat: true });
+      const { container } = render(
+        <AppDataProvider db={db}>
+          <Mascot state="wrong" assets={shinWrong} catAssets={catWrong} rng={() => 0} />
+        </AppDataProvider>,
+      );
+      await waitFor(() => expect(container.querySelectorAll('img')).toHaveLength(2));
+    } finally {
+      await db.delete();
+    }
+  });
 });
 
 describe('pickGreetingLine', () => {
