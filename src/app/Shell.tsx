@@ -8,6 +8,7 @@ import { NAV_ITEMS, activeTab, isFullscreen } from './nav';
 import { hrefFor, type Route } from './route';
 import { usePwa } from './pwa';
 import { applyTheme, cacheThemePrefs } from './theme';
+import { BackgroundFX } from '../ui/BackgroundFX';
 
 const DARK_QUERY = '(prefers-color-scheme: dark)';
 
@@ -22,7 +23,6 @@ function usePrefersDark(): boolean {
   }, []);
   return dark;
 }
-
 export function Shell({ route, children }: { route: Route; children: ReactNode }) {
   const { db, settings, refresh } = useAppData();
   const prefersDark = usePrefersDark();
@@ -62,6 +62,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col md:max-w-3xl">
+      <BackgroundFX />
       {!fullscreen && (
         <header className="flex items-center justify-between px-4 pb-2 pt-[max(1rem,env(safe-area-inset-top))]">
           <a href={hrefFor('/')} className="inline-flex min-h-11 items-center text-xl font-black text-primary">
