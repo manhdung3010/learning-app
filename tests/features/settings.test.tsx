@@ -77,7 +77,7 @@ describe('SettingsScreen', () => {
     await waitFor(async () => {
       expect((await getSettings(db)).showCat).toBe(false);
     });
-    expect(screen.getByRole('button', { name: /Mèo đang ẩn/ }).getAttribute('aria-pressed')).toBe('false');
+    expect((await screen.findByRole('button', { name: /Mèo đang ẩn/ })).getAttribute('aria-pressed')).toBe('false');
   });
 
   it('xuất sao lưu cập nhật lastBackupAt; file lỗi báo lỗi không ghi đè; file hợp lệ mở hộp xác nhận kèm xem trước rồi khôi phục', async () => {
