@@ -13,7 +13,7 @@ const COUNT = 44;
  */
 export function Confetti({ show, rng = Math.random }: { show?: boolean; rng?: () => number }) {
   const appData = useOptionalAppData();
-  const enabled = show ?? (appData ? !appData.loading && appData.settings.showDecor !== false : true);
+  const enabled = show ?? (appData ? !appData.loading && appData.settings.showDecor !== false && appData.settings.showFx !== false : true);
   const [done, setDone] = useState(false);
   const allowed = useMemo(() => motionAllowed(), []);
   const pieces = useMemo(

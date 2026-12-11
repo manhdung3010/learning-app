@@ -30,7 +30,7 @@ export function WanderingPal({
   delayFn?: (first: boolean) => number;
 }) {
   const appData = useOptionalAppData();
-  const enabled = show ?? (appData ? !appData.loading && appData.settings.showDecor !== false : true);
+  const enabled = show ?? (appData ? !appData.loading && appData.settings.showDecor !== false && appData.settings.showFx !== false : true);
   const [plan, setPlan] = useState<PalPlan | null>(null);
 
   useEffect(() => {

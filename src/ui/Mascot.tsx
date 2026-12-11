@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useOptionalAppData } from '../app/AppData';
 import { BUNDLED_DECOR } from './DecorSticker';
 import { cx } from './cx';
+import { motionAllowed } from './motion';
+import { useStillSrc } from './stillFrame';
 import {
   MASCOT_ALT,
   groupCatUrls,
@@ -197,6 +199,8 @@ export function Mascot({
   const catEnabled = showCat ?? (appData ? !appData.loading && appData.settings.showCat !== false : true);
   const guestsEnabled = appData ? !appData.loading && appData.settings.showDecor !== false : true;
   const tick = useRotationTick(rotateMs);
+  // Giảm chuyển động (cài đặt app hoặc hệ điều hành): ảnh GIF đứng yên ở khung đầu.
+  const still = !motionAllowed();
   const cast = useMemo(
     () =>
       pickCast({
@@ -229,12 +233,12 @@ export function Mascot({
             >
               {m.kind === 'shin' ? (
                 m.src ? (
-                  <img src={m.src} alt={alt} className="size-full rounded-2xl object-contain" />
+                  <CastImg src={m.src} alt={alt} still={still} className="size-full rounded-2xl object-contain" />
                 ) : (
                   <OriginalMascotSvg state={state} className="size-full" />
                 )
               ) : m.src ? (
-                <img src={m.src} alt={alt} className="size-full rounded-2xl object-contain dark:bg-white/85" />
+                <CastImg src={m.src} alt={alt} still={still} className="size-full rounded-2xl object-contain dark:bg-white/85" />
               ) : null}
             </div>
           );
@@ -245,4 +249,9 @@ export function Mascot({
       </div>
     </div>
   );
+}
+
+function CastImg({ src, alt, still, className }: { src: string; alt: string; still: boolean; className: string }) {
+  const shown = useStillSrc(src, still) ?? src;
+  return <img src={shown} alt={alt} className={className} />;
 }

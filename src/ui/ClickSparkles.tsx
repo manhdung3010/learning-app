@@ -20,7 +20,7 @@ interface Burst {
  */
 export function ClickSparkles({ show, rng = Math.random }: { show?: boolean; rng?: () => number }) {
   const appData = useOptionalAppData();
-  const enabled = show ?? (appData ? !appData.loading && appData.settings.showDecor !== false : true);
+  const enabled = show ?? (appData ? !appData.loading && appData.settings.showDecor !== false && appData.settings.showFx !== false : true);
   const [bursts, setBursts] = useState<Burst[]>([]);
   const nextId = useRef(0);
   const rngRef = useRef(rng);

@@ -96,6 +96,22 @@ describe('SettingsScreen', () => {
     expect(await screen.findByRole('button', { name: /Trang trí đang ẩn/ })).toBeTruthy();
   });
 
+  it('công tắc "Hiệu ứng động" mặc định bật và lưu showFx khi bấm', async () => {
+    render(
+      <AppDataProvider db={db}>
+        <SettingsScreen />
+      </AppDataProvider>,
+    );
+    await screen.findByRole('heading', { name: 'Cài đặt' });
+    const btn = screen.getByRole('button', { name: /Hiệu ứng đang bật/ });
+    expect(btn.getAttribute('aria-pressed')).toBe('true');
+    await userEvent.click(btn);
+    await waitFor(async () => {
+      expect((await getSettings(db)).showFx).toBe(false);
+    });
+    expect(await screen.findByRole('button', { name: /Hiệu ứng đang tắt/ })).toBeTruthy();
+  });
+
   it('xuất sao lưu cập nhật lastBackupAt; file lỗi báo lỗi không ghi đè; file hợp lệ mở hộp xác nhận kèm xem trước rồi khôi phục', async () => {
     await addQuestions(db, [makeItem('old1')], TODAY);
     const otherDb = new QuizDB(`settings-src-${n++}`);
