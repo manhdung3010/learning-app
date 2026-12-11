@@ -91,6 +91,8 @@ export interface SettingsRecord {
   streak: number;
   lastStudyDate: string | null;
   lastBackupAt: number | null;
+  /** Tắt hiệu ứng chuyển động theo lựa chọn người dùng (ngoài cài đặt thiết bị). */
+  reducedMotion?: boolean;
 }
 
 export const DEFAULT_SETTINGS: SettingsRecord = {
@@ -102,4 +104,5 @@ export const DEFAULT_SETTINGS: SettingsRecord = {
   streak: 0,
   lastStudyDate: null,
   lastBackupAt: null,
+  reducedMotion: false,
 };

@@ -1,4 +1,10 @@
-import { afterEach } from 'vitest';
+import { afterEach, beforeAll } from 'vitest';
+
+beforeAll(() => {
+  if (typeof window !== 'undefined') {
+    window.scrollTo = () => {};
+  }
+});
 
 afterEach(async () => {
   if (typeof document === 'undefined') return;

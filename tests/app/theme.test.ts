@@ -28,4 +28,11 @@ describe('applyTheme', () => {
     applyTheme(root, { theme: 'light', fontScale: Number.NaN }, false);
     expect(root.style.getPropertyValue('--font-scale')).toBe('1');
   });
+  it('bật tắt lớp reduce-motion theo reducedMotion', () => {
+    const root = document.createElement('html');
+    applyTheme(root, { theme: 'light', fontScale: 1, reducedMotion: true }, false);
+    expect(root.classList.contains('reduce-motion')).toBe(true);
+    applyTheme(root, { theme: 'light', fontScale: 1, reducedMotion: false }, false);
+    expect(root.classList.contains('reduce-motion')).toBe(false);
+  });
 });

@@ -5,7 +5,7 @@ import { Icon } from '../ui/Icon';
 import { useAppData } from './AppData';
 import { NAV_ITEMS, activeTab, isFullscreen } from './nav';
 import { hrefFor, type Route } from './route';
-import { applyTheme } from './theme';
+import { applyTheme, cacheThemePrefs } from './theme';
 
 const DARK_QUERY = '(prefers-color-scheme: dark)';
 
@@ -37,6 +37,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
 
   useEffect(() => {
     applyTheme(document.documentElement, settings, prefersDark);
+    cacheThemePrefs(settings);
   }, [settings, prefersDark]);
 
   async function toggleTheme() {

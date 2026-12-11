@@ -46,13 +46,51 @@ export async function listQuestions(db: QuizDB): Promise<Question[]> {
 export async function loadAll(db: QuizDB): Promise<{
   questions: Question[];
   progress: Map<string, ProgressRecord>;
+  attempts: AttemptRecord[];
   settings: SettingsRecord;
 }> {
-  return db.transaction('r', db.questions, db.progress, db.settings, async () => ({
+  return db.transaction('r', db.questions, db.progress, db.attempts, db.settings, async () => ({
     questions: await listQuestions(db),
     progress: await getProgressMap(db),
+    attempts: await listAttempts(db),
     settings: await getSettings(db),
   }));
+}
+
+/**
+ * Gộp các câu trùng (khớp fingerprint): cập nhật nội dung/đáp án/giải thích mới
+ * nhưng giữ nguyên id, seq và toàn bộ tiến độ học đã có.
+ */
+export async function mergeDuplicateQuestions(db: QuizDB, incoming: Question[]): Promise<number> {
+  if (incoming.length === 0) return 0;
+  let merged = 0;
+  await db.transaction('rw', db.questions, async () => {
+    const existing = await db.questions.toArray();
+    const byFp = new Map(existing.map((q) => [q.fingerprint, q]));
+    const updates: Question[] = [];
+    for (const next of incoming) {
+      const fp = questionFingerprint(next.text, next.choices.map((c) => c.text));
+      const old = byFp.get(fp);
+      if (!old) continue;
+      const mergedQ: Question = {
+        ...old,
+        type: next.type,
+        text: next.text,
+        choices: next.choices,
+        correctIds: next.correctIds,
+        acceptedAnswers: next.acceptedAnswers,
+        explanation: next.explanation || old.explanation,
+        group: next.group ?? old.group,
+        image: next.image ?? old.image,
+        fingerprint: fp,
+      };
+      byFp.set(fp, mergedQ);
+      updates.push(mergedQ);
+      merged++;
+    }
+    if (updates.length > 0) await db.questions.bulkPut(updates);
+  });
+  return merged;
 }
 
 export async function updateQuestion(db: QuizDB, q: Question): Promise<Question> {
@@ -97,7 +135,8 @@ export async function getProgressMap(db: QuizDB): Promise<Map<string, ProgressRe
 }
 
 export async function getSettings(db: QuizDB): Promise<SettingsRecord> {
-  return (await db.settings.get('main')) ?? { ...DEFAULT_SETTINGS };
+  const saved = await db.settings.get('main');
+  return saved ? { ...DEFAULT_SETTINGS, ...saved } : { ...DEFAULT_SETTINGS };
 }
 
 export async function updateSettings(

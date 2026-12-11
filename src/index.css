@@ -128,6 +128,47 @@ body {
   100% { transform: scale(1); }
 }
 
+@keyframes mascot-bounce {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-8px) scale(1.03); }
+}
+
+@keyframes mascot-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px) rotate(-2deg); }
+  75% { transform: translateX(5px) rotate(2deg); }
+}
+
+@keyframes mascot-nod {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-6deg) translateY(2px); }
+}
+
+.anim-bounce {
+  animation: mascot-bounce 0.55s ease-in-out 2;
+}
+
+.anim-shake {
+  animation: mascot-shake 0.4s ease-in-out 1;
+}
+
+.anim-nod {
+  animation: mascot-nod 2.4s ease-in-out infinite;
+}
+
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+.reduce-motion .clay-press:active:not(:disabled) {
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

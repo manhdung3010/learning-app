@@ -2,7 +2,7 @@ import {
   createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode,
 } from 'react';
 import { todayString } from '../domain/dates';
-import { DEFAULT_SETTINGS, type ProgressRecord, type Question, type SettingsRecord } from '../domain/types';
+import { DEFAULT_SETTINGS, type AttemptRecord, type ProgressRecord, type Question, type SettingsRecord } from '../domain/types';
 import { getDb, type QuizDB } from '../storage/db';
 import { loadAll } from '../storage/repo';
 
@@ -10,6 +10,7 @@ export interface AppData {
   db: QuizDB;
   questions: Question[];
   progress: Map<string, ProgressRecord>;
+  attempts: AttemptRecord[];
   settings: SettingsRecord;
   today: string;
   loading: boolean;
@@ -26,6 +27,7 @@ export function AppDataProvider({ db, children }: { db?: QuizDB; children: React
   const [state, setState] = useState<Loaded>({
     questions: [],
     progress: new Map(),
+    attempts: [],
     settings: { ...DEFAULT_SETTINGS },
     today: todayString(),
     loading: true,
@@ -45,9 +47,9 @@ export function AppDataProvider({ db, children }: { db?: QuizDB; children: React
   const refresh = useCallback(async () => {
     const id = ++requestId.current;
     try {
-      const { questions, progress, settings } = await loadAll(database);
+      const { questions, progress, attempts, settings } = await loadAll(database);
       if (!mounted.current || id !== requestId.current) return;
-      setState({ questions, progress, settings, today: todayString(), loading: false, error: null });
+      setState({ questions, progress, attempts, settings, today: todayString(), loading: false, error: null });
     } catch (e) {
       if (!mounted.current || id !== requestId.current) return;
       setState((s) => ({
@@ -61,6 +63,19 @@ export function AppDataProvider({ db, children }: { db?: QuizDB; children: React
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  useEffect(() => {
+    const syncToday = () => {
+      const now = todayString();
+      setState((s) => (s.today === now ? s : { ...s, today: now }));
+    };
+    window.addEventListener('focus', syncToday);
+    document.addEventListener('visibilitychange', syncToday);
+    return () => {
+      window.removeEventListener('focus', syncToday);
+      document.removeEventListener('visibilitychange', syncToday);
+    };
+  }, []);
 
   const value = useMemo<AppData>(() => ({ db: database, ...state, refresh }), [database, state, refresh]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

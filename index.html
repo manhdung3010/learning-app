@@ -7,6 +7,19 @@
     <title>Ôn luyện trắc nghiệm</title>
   </head>
   <body>
+    <script>
+      try {
+        var raw = localStorage.getItem('quiz-study-ui-prefs');
+        if (raw) {
+          var p = JSON.parse(raw);
+          var dark = p.theme === 'dark' || (p.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('dark', !!dark);
+          document.documentElement.classList.toggle('reduce-motion', !!p.reducedMotion);
+          var sc = Number.isFinite(p.fontScale) ? Math.min(1.4, Math.max(0.85, p.fontScale)) : 1;
+          document.documentElement.style.setProperty('--font-scale', String(sc));
+        }
+      } catch (e) {}
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
