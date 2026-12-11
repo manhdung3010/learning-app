@@ -100,6 +100,7 @@ function validAttempt(a: unknown): boolean {
     isRecord(a) &&
     str(a.id) &&
     Array.isArray(a.items) &&
+    a.items.every((it) => isRecord(it) && typeof it.correct === 'boolean') &&
     num(a.score) &&
     num(a.total) &&
     num(a.startedAt)
