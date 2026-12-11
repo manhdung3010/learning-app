@@ -43,18 +43,26 @@ export function emptyMascotAssets(): MascotAssetMap {
   return { greet: [], correct: [], wrong: [], goal: [], sleepy: [] };
 }
 
-export function groupMascotUrls(globMap: Record<string, string>): MascotAssetMap {
+export function groupAssetUrls(globMap: Record<string, string>, folder: string): MascotAssetMap {
   const out = emptyMascotAssets();
   const valid = new Set<string>(MASCOT_STATES);
+  const re = new RegExp(`assets/${folder}/([^/]+)/`, 'i');
   for (const [path, url] of Object.entries(globMap)) {
-    const m = path.match(/assets\/mascot\/([^/]+)\//i);
-    const state = m?.[1]?.toLowerCase();
+    const state = path.match(re)?.[1]?.toLowerCase();
     if (state && valid.has(state)) {
       out[state as MascotState].push(url);
     }
   }
   for (const state of MASCOT_STATES) out[state].sort();
   return out;
+}
+
+export function groupMascotUrls(globMap: Record<string, string>): MascotAssetMap {
+  return groupAssetUrls(globMap, 'mascot');
+}
+
+export function groupCatUrls(globMap: Record<string, string>): MascotAssetMap {
+  return groupAssetUrls(globMap, 'cat');
 }
 
 export function pickMascotAsset(

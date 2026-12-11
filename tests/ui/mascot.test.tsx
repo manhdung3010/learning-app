@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { groupMascotUrls, pickMascotAsset, pickMascotLine } from '../../src/ui/mascotAssets';
+import { groupCatUrls, groupMascotUrls, pickMascotAsset, pickMascotLine } from '../../src/ui/mascotAssets';
 import { Mascot } from '../../src/ui/Mascot';
 
 describe('mascotAssets', () => {
@@ -31,6 +31,19 @@ describe('mascotAssets', () => {
     for (const s of ['greet', 'correct', 'wrong', 'goal', 'sleepy'] as const) {
       expect(pickMascotLine(s, () => 0).length).toBeGreaterThan(5);
     }
+  });
+
+  it('gom ảnh mèo theo thư mục assets/cat và không lẫn với ảnh Shin', () => {
+    const cats = groupCatUrls({
+      '/assets/cat/greet/hi.gif': '/c1.gif',
+      '/assets/cat/sleepy/zzz.webp': '/c2.webp',
+      '/assets/cat/unknown/x.png': '/bad.png',
+      '/assets/mascot/greet/shin.gif': '/shin.gif',
+    });
+    expect(cats.greet).toEqual(['/c1.gif']);
+    expect(cats.sleepy).toEqual(['/c2.webp']);
+    expect(cats.correct).toEqual([]);
+    expect(groupMascotUrls({ '/assets/cat/greet/hi.gif': '/c1.gif' }).greet).toEqual([]);
   });
 });
 
