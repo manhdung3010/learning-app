@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useOptionalAppData } from '../app/AppData';
 import { BUNDLED_DECOR } from './DecorSticker';
 import { cx } from './cx';
@@ -149,6 +149,23 @@ function OriginalMascotSvg({ state, className }: { state: MascotState; className
   );
 }
 
+/** Mỗi `ms` mili giây tăng một nhịp; không chạy khi ms <= 0, khi tab ẩn, hoặc khi người dùng bật giảm chuyển động. */
+function useRotationTick(ms: number): number {
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (!(ms > 0)) return;
+    const reduce =
+      typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
+    const id = window.setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      setTick((t) => t + 1);
+    }, ms);
+    return () => window.clearInterval(id);
+  }, [ms]);
+  return tick;
+}
+
 export function Mascot({
   state,
   message,
@@ -157,6 +174,7 @@ export function Mascot({
   catAssets = BUNDLED_CAT_ASSETS,
   guestAssets = BUNDLED_DECOR,
   showCat,
+  rotateMs = 20000,
   rng = Math.random,
   className,
 }: {
@@ -168,6 +186,8 @@ export function Mascot({
   /** Kho ảnh khách mời (mặc định là `assets/decor`), thỉnh thoảng xuất hiện cạnh Shin. */
   guestAssets?: readonly string[];
   showCat?: boolean;
+  /** Chu kỳ (ms) tự đổi bố cục dàn nhân vật; 0 để tắt. Mặc định 20 giây. */
+  rotateMs?: number;
   rng?: () => number;
   className?: string;
 }) {
@@ -176,6 +196,7 @@ export function Mascot({
   // để người đã tắt mèo không thấy nó nháy lên rồi biến mất. Không có provider thì mặc định hiện.
   const catEnabled = showCat ?? (appData ? !appData.loading && appData.settings.showCat !== false : true);
   const guestsEnabled = appData ? !appData.loading && appData.settings.showDecor !== false : true;
+  const tick = useRotationTick(rotateMs);
   const cast = useMemo(
     () =>
       pickCast({
@@ -185,7 +206,9 @@ export function Mascot({
         catEnabled,
         rng,
       }),
-    [assets, catAssets, guestAssets, guestsEnabled, catEnabled, state, rng],
+    // `tick` buộc chọn lại dàn nhân vật mỗi chu kỳ.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [assets, catAssets, guestAssets, guestsEnabled, catEnabled, state, rng, tick],
   );
   const line = useMemo(() => message ?? pickMascotLine(state, rng), [message, state, rng]);
 
@@ -201,7 +224,7 @@ export function Mascot({
           return (
             <div
               key={`${m.kind}-${i}-${m.src ?? 'svg'}`}
-              className={cx(i > 0 && '-ml-2', sizeClass, ANIM_BY_STATE[state])}
+              className={cx(i > 0 && '-ml-2', sizeClass, ANIM_BY_STATE[state] || (tick > 0 && 'anim-pop'))}
               style={i > 0 ? { animationDelay: `${i * 140}ms` } : undefined}
             >
               {m.kind === 'shin' ? (

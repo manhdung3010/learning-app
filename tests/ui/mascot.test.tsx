@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto';
-import { describe, expect, it } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { AppDataProvider } from '../../src/app/AppData';
 import { QuizDB } from '../../src/storage/db';
 import { updateSettings } from '../../src/storage/repo';
@@ -189,5 +189,73 @@ describe('Mascot dàn nhân vật đa dạng', () => {
       <Mascot state="greet" assets={shin} catAssets={{ ...cats, greet: [] }} guestAssets={['/d/a.gif']} rng={() => 0.9} />,
     );
     expect([...container.querySelectorAll('img')].map((i) => i.getAttribute('src'))).toContain('/d/a.gif');
+  });
+});
+
+describe('Mascot tự đổi bố cục định kỳ', () => {
+  const mk = (n: number) => Array.from({ length: n }, (_, i) => `/c/${i}.gif`);
+  const shin = { greet: ['/s/a.gif'], correct: [], wrong: [], goal: [], sleepy: [] };
+  const cats = { greet: mk(4), correct: [], wrong: [], goal: [], sleepy: [] };
+
+  it('đổi dàn nhân vật sau mỗi chu kỳ, nhưng giữ nguyên lời thoại', () => {
+    vi.useFakeTimers();
+    try {
+      let phase = 0;
+      const rng = () => (phase === 0 ? 0 : 0.99);
+      const { container } = render(
+        <Mascot state="greet" message="Xin chào" assets={shin} catAssets={cats} guestAssets={[]} rng={rng} rotateMs={1000} />,
+      );
+      const srcs = () => [...container.querySelectorAll('img')].map((i) => i.getAttribute('src')).join(',');
+      const first = srcs();
+      phase = 1;
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+      expect(srcs()).not.toBe(first);
+      expect(screen.getByText('Xin chào')).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('rotateMs = 0 thì không đổi', () => {
+    vi.useFakeTimers();
+    try {
+      let phase = 0;
+      const rng = () => (phase === 0 ? 0 : 0.99);
+      const { container } = render(
+        <Mascot state="greet" assets={shin} catAssets={cats} guestAssets={[]} rng={rng} rotateMs={0} />,
+      );
+      const first = container.innerHTML;
+      phase = 1;
+      act(() => {
+        vi.advanceTimersByTime(60000);
+      });
+      expect(container.innerHTML).toBe(first);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('tôn trọng giảm chuyển động: không tự đổi', () => {
+    vi.useFakeTimers();
+    const original = window.matchMedia;
+    window.matchMedia = ((q: string) => ({ matches: /reduce/.test(q), media: q, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
+    try {
+      let phase = 0;
+      const rng = () => (phase === 0 ? 0 : 0.99);
+      const { container } = render(
+        <Mascot state="greet" assets={shin} catAssets={cats} guestAssets={[]} rng={rng} rotateMs={1000} />,
+      );
+      const first = container.innerHTML;
+      phase = 1;
+      act(() => {
+        vi.advanceTimersByTime(5000);
+      });
+      expect(container.innerHTML).toBe(first);
+    } finally {
+      window.matchMedia = original;
+      vi.useRealTimers();
+    }
   });
 });
