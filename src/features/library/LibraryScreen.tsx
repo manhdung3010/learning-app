@@ -5,6 +5,7 @@ import { statusOf } from '../../domain/leitner';
 import { Button, Chip } from '../../ui/Clay';
 import { Dialog } from '../../ui/Dialog';
 import { EmptyState } from '../../ui/EmptyState';
+import { ModalArt } from '../../ui/ModalArt';
 import { Icon } from '../../ui/Icon';
 import { TYPES } from '../shared/QuestionEditor';
 import { DEFAULT_FILTER, filterLibrary, type LibraryFilter } from './filter';
@@ -85,6 +86,7 @@ export function LibraryScreen() {
 
       {list.length === 0 && (
         <div className="clay space-y-3 bg-surface p-5 text-center">
+          <ModalArt keyword="sad" />
           <p className="text-lg font-black">Không có câu nào khớp</p>
           <Button
             variant="soft"

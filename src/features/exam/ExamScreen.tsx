@@ -7,6 +7,7 @@ import type { AttemptRecord } from '../../domain/types';
 import { deleteAttempt, listAttempts, saveAttempt } from '../../storage/repo';
 import { Button, Card, Chip } from '../../ui/Clay';
 import { Dialog } from '../../ui/Dialog';
+import { DecorSticker } from '../../ui/DecorSticker';
 import { EmptyState } from '../../ui/EmptyState';
 import { useNow } from '../../ui/useNow';
 
@@ -120,6 +121,7 @@ export function ExamScreen() {
       )}
 
       <Card className="space-y-4">
+        <DecorSticker />
         <div role="group" aria-label="Số câu" className="space-y-2">
           <h2 className="text-sm font-extrabold text-ink-soft">Số câu</h2>
           <div className="flex flex-wrap gap-2">
