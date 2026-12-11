@@ -23,11 +23,13 @@ export function useQuestionKeys(opts: QuestionKeyOptions): void {
   useEffect(() => {
     function handler(e: KeyboardEvent) {
       const o = ref.current;
-      if (!o.enabled || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!o.enabled || e.repeat || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
       const t = e.target as HTMLElement | null;
       const tag = t?.tagName ?? '';
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || t?.isContentEditable) return;
-      const onButton = tag === 'BUTTON' || tag === 'A';
+      const role = t?.getAttribute?.('role');
+      const onChoice = tag === 'BUTTON' && (role === 'radio' || role === 'checkbox');
+      const onButton = (tag === 'BUTTON' && !onChoice) || tag === 'A';
       const k = e.key.toLowerCase();
       if (o.canPick && k.length === 1) {
         const idx = /^[1-9]$/.test(k) ? Number(k) - 1 : o.digitsOnly ? -1 : 'abcd'.indexOf(k);

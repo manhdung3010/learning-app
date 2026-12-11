@@ -9,7 +9,7 @@ import { recordAnswer, saveAttempt, setFlag, setNote } from '../../storage/repo'
 import { Button, ProgressBar } from '../../ui/Clay';
 import { Icon } from '../../ui/Icon';
 import { useNow } from '../../ui/useNow';
-import { FeedbackPanel } from '../shared/FeedbackPanel';
+import { FeedbackBanner, FeedbackPanel } from '../shared/FeedbackPanel';
 import { QuestionView } from '../shared/QuestionView';
 import { useQuestionKeys } from '../shared/useQuestionKeys';
 import { RunSummary } from './RunSummary';
@@ -38,11 +38,12 @@ export function QuizRunner({
     Object.fromEntries(questions.map((q) => [q.id, progress.get(q.id)?.note ?? ''])),
   );
   const [error, setError] = useState<string | null>(null);
-  const attemptId = useRef(newId());
-  const startedAt = useRef(Date.now());
+  const [attemptId] = useState(() => newId());
+  const [startedAt] = useState(() => Date.now());
   const questionStart = useRef(Date.now());
+  const committedIndex = useRef(-1);
+  const finishedAt = useRef<number | null>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
-  const now = useNow(1000);
 
   const q = questions[state.index];
   const revealed = state.phase === 'revealed';
@@ -60,13 +61,13 @@ export function QuizRunner({
 
   useEffect(() => {
     if (!state.finished) return;
-    const finishedAt = Date.now();
+    const end = finishedAt.current ?? Date.now();
     const attempt: AttemptRecord = {
-      id: attemptId.current,
+      id: attemptId,
       mode,
-      startedAt: startedAt.current,
-      finishedAt,
-      durationMs: finishedAt - startedAt.current,
+      startedAt,
+      finishedAt: end,
+      durationMs: end - startedAt,
       score: state.items.filter((i) => i.correct).length,
       total: state.items.length,
       items: state.items,
@@ -75,15 +76,16 @@ export function QuizRunner({
     saveAttempt(db, attempt)
       .then(() => refresh())
       .catch(() => setError('Không lưu được lượt làm bài, nhưng tiến độ từng câu đã được ghi.'));
-  }, [state.finished, state.items, db, mode, refresh]);
+  }, [state.finished, state.items, db, mode, refresh, attemptId, startedAt]);
 
   function commit(answer: UserAnswer) {
-    if (!q || revealed) return;
+    if (!q || revealed || committedIndex.current === state.index) return;
+    committedIndex.current = state.index;
     const correct = gradeQuestion(q, answer);
     const ms = Date.now() - questionStart.current;
     dispatch({ type: 'commit', item: { questionId: q.id, answer, correct, ms } });
     recordAnswer(db, q.id, correct, ms, todayString(), Date.now()).catch(() =>
-      setError('Không ghi được kết quả câu này. Hãy kiểm tra dung lượng lưu trữ của trình duyệt.'),
+      setError('Không ghi được kết quả câu này.'),
     );
   }
 
@@ -108,6 +110,7 @@ export function QuizRunner({
   function enter() {
     if (revealed) dispatch({ type: 'next', total });
     else if (q?.type === 'multiple' && Array.isArray(state.answer) && state.answer.length > 0) commit(state.answer);
+    else if (q?.type === 'fill' && typeof state.answer === 'string' && state.answer.trim() !== '') commit(state.answer);
   }
 
   useQuestionKeys({
@@ -120,12 +123,13 @@ export function QuizRunner({
   });
 
   if (state.finished) {
+    finishedAt.current ??= Date.now();
     return (
       <RunSummary
         title={title}
         items={state.items}
         questions={questions}
-        durationMs={Date.now() - startedAt.current}
+        durationMs={finishedAt.current - startedAt}
         onDone={onExit}
         onRetryWrong={onRetryWrong}
       />
@@ -149,7 +153,7 @@ export function QuizRunner({
         <span className="text-sm font-extrabold tabular-nums">{state.index + 1}/{total}</span>
         <span className="flex items-center gap-1 text-sm font-extrabold tabular-nums text-ink-soft">
           <Icon name="timer" className="size-4" />
-          {formatClock(now - startedAt.current)}
+          <RunClock startedAt={startedAt} />
         </span>
         <button
           type="button"
@@ -171,11 +175,14 @@ export function QuizRunner({
         onCommit={commit}
       />
 
+      <div role="status">
+        {revealed && lastItem && <FeedbackBanner question={q} correct={lastItem.correct} />}
+      </div>
       {revealed && lastItem && (
         <FeedbackPanel
           key={q.id}
           question={q}
-          correct={lastItem.correct}
+          correct={null}
           note={notes[q.id] ?? ''}
           onNoteSave={(text) => setNote(db, q.id, text).catch(() => setError('Không lưu được ghi chú.'))}
         />
@@ -197,4 +204,10 @@ export function QuizRunner({
       )}
     </div>
   );
+}
+
+/** Đồng hồ tách riêng để chỉ nó render lại mỗi giây. */
+function RunClock({ startedAt }: { startedAt: number }) {
+  const now = useNow(1000);
+  return <>{formatClock(now - startedAt)}</>;
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { correctAnswerTexts } from '../../domain/session';
 import type { Question } from '../../domain/types';
 import { Icon } from '../../ui/Icon';
@@ -20,22 +20,12 @@ export function FeedbackPanel({
   showNote?: boolean;
 }) {
   const [draft, setDraft] = useState(note);
+  const saved = useRef(note);
   return (
     <div className="space-y-3">
       {correct !== null && (
-        <div
-          role="status"
-          className={cx(
-            'rounded-2xl p-4 text-lg font-black',
-            correct ? 'bg-ok-bg' : 'bg-bad-bg',
-          )}
-        >
-          {correct ? 'Chính xác!' : 'Chưa đúng'}
-          {!correct && q.type !== 'fill' && (
-            <span className="mt-1 block text-base font-bold">
-              Đáp án đúng: {correctAnswerTexts(q).join(' · ')}
-            </span>
-          )}
+        <div role="status">
+          <FeedbackBanner question={q} correct={correct} />
         </div>
       )}
       {q.explanation.trim() !== '' && (
@@ -51,10 +41,28 @@ export function FeedbackPanel({
             rows={2}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            onBlur={() => draft !== note && onNoteSave(draft)}
+            onBlur={() => {
+              if (draft === saved.current) return;
+              saved.current = draft;
+              onNoteSave(draft);
+            }}
             className="clay-inset w-full bg-surface px-4 py-3 text-base font-semibold text-ink"
           />
         </label>
+      )}
+    </div>
+  );
+}
+
+/** Biểu ngữ đúng/sai (không có role; nơi dùng tự đặt vùng live). */
+export function FeedbackBanner({ question: q, correct }: { question: Question; correct: boolean }) {
+  return (
+    <div className={cx('rounded-2xl p-4 text-lg font-black', correct ? 'bg-ok-bg' : 'bg-bad-bg')}>
+      {correct ? 'Chính xác!' : 'Chưa đúng'}
+      {!correct && q.type !== 'fill' && (
+        <span className="mt-1 block text-base font-bold">
+          Đáp án đúng: {correctAnswerTexts(q).join(' · ')}
+        </span>
       )}
     </div>
   );

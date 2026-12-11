@@ -42,9 +42,15 @@ export function QuestionView({
   const textId = `q-${uid}`;
   const fillId = `fill-${uid}`;
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    if (autoFocusHeading) headingRef.current?.focus({ preventScroll: true });
-  }, [q.id, autoFocusHeading]);
+    if (!autoFocusHeading) return;
+    if (q.type === 'fill' && inputRef.current && !inputRef.current.disabled) {
+      inputRef.current.focus({ preventScroll: true });
+    } else {
+      headingRef.current?.focus({ preventScroll: true });
+    }
+  }, [q.id, q.type, autoFocusHeading]);
 
   const locked = disabled || revealed;
   const multi = q.type === 'multiple';
@@ -71,6 +77,7 @@ export function QuestionView({
           </label>
           <input
             id={fillId}
+            ref={inputRef}
             type="text"
             autoComplete="off"
             autoCapitalize="off"
@@ -79,7 +86,7 @@ export function QuestionView({
             disabled={locked}
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && instant && !locked && typed.trim() !== '') {
+              if (e.key === 'Enter' && !e.nativeEvent.isComposing && !e.repeat && instant && !locked && typed.trim() !== '') {
                 e.preventDefault();
                 onCommit(typed);
               }
