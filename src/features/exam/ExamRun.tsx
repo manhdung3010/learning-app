@@ -19,16 +19,26 @@ export function ExamRun({ id }: { id: string | null }) {
   const { db, questions, loading, refresh } = useAppData();
   const [attempt, setAttempt] = useState<AttemptRecord | null | undefined>(undefined);
   const [info, setInfo] = useState<ExamInfo | null>(null);
-  const [index, setIndex] = useState(0);
+  const [rawIndex, setIndex] = useState(0);
   const [navOpen, setNavOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [submitFailed, setSubmitFailed] = useState(false);
+  const mounted = useRef(true);
+  const infoRef = useRef<ExamInfo | null>(null);
   const submitting = useRef(false);
   const frozenAt = useRef<number | null>(null);
   const tick = useNow(1000);
   // Sau khi bấm nộp, đồng hồ đứng yên để kết quả hiển thị không đổi.
   const now = frozenAt.current ?? tick;
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!id) {
@@ -39,7 +49,10 @@ export function ExamRun({ id }: { id: string | null }) {
     getAttempt(db, id).then((a) => {
       if (!alive) return;
       setAttempt(a ?? null);
-      if (a?.exam) setInfo(a.exam);
+      if (a?.exam) {
+        infoRef.current = a.exam;
+        setInfo(a.exam);
+      }
     });
     return () => {
       alive = false;
@@ -47,7 +60,7 @@ export function ExamRun({ id }: { id: string | null }) {
   }, [db, id]);
 
   useEffect(() => {
-    if (attempt && !attempt.inProgress) navigate('/exam/result', { id: attempt.id });
+    if (attempt && !attempt.inProgress) navigate('/exam/result', { id: attempt.id }, { replace: true });
   }, [attempt]);
 
   const byId = useMemo(() => new Map(questions.map((q) => [q.id, q])), [questions]);
@@ -55,10 +68,14 @@ export function ExamRun({ id }: { id: string | null }) {
     () => (info ? info.questionIds.map((qid) => byId.get(qid)).filter((q): q is NonNullable<typeof q> => !!q) : []),
     [info, byId],
   );
+  const index = Math.min(rawIndex, Math.max(0, ordered.length - 1));
   const q = ordered[index];
 
-  function update(next: ExamInfo) {
-    if (submitting.current) return;
+  function update(change: (cur: ExamInfo) => ExamInfo) {
+    const cur = infoRef.current;
+    if (!cur || submitting.current) return;
+    const next = change(cur);
+    infoRef.current = next;
     setInfo(next);
     if (attempt) {
       saveAttempt(db, { ...attempt, exam: next }).catch(() =>
@@ -68,20 +85,24 @@ export function ExamRun({ id }: { id: string | null }) {
   }
 
   function setAnswer(qid: string, a: UserAnswer) {
-    if (info) update({ ...info, answers: { ...info.answers, [qid]: a } });
+    update((c) => ({ ...c, answers: { ...c.answers, [qid]: a } }));
   }
 
   function toggleFlag() {
-    if (!info || !q) return;
-    const on = info.flagged.includes(q.id);
-    update({ ...info, flagged: on ? info.flagged.filter((x) => x !== q.id) : [...info.flagged, q.id] });
+    if (!q) return;
+    const qid = q.id;
+    update((c) => ({
+      ...c,
+      flagged: c.flagged.includes(qid) ? c.flagged.filter((x) => x !== qid) : [...c.flagged, qid],
+    }));
   }
 
   function pickByIndex(i: number) {
     const c = q?.choices[i];
-    if (!q || !c || !info) return;
+    const latest = infoRef.current;
+    if (!q || !c || !latest) return;
     if (q.type === 'multiple') {
-      const cur = Array.isArray(info.answers[q.id]) ? (info.answers[q.id] as string[]) : [];
+      const cur = Array.isArray(latest.answers[q.id]) ? (latest.answers[q.id] as string[]) : [];
       setAnswer(q.id, cur.includes(c.id) ? cur.filter((x) => x !== c.id) : [...cur, c.id]);
     } else {
       setAnswer(q.id, [c.id]);
@@ -89,8 +110,11 @@ export function ExamRun({ id }: { id: string | null }) {
   }
 
   async function submit() {
+    const info = infoRef.current;
     if (!attempt || !info || loading || submitting.current) return;
     submitting.current = true;
+    setSubmitFailed(false);
+    setError(null);
     setBusy(true);
     setConfirmOpen(false);
     setNavOpen(false);
@@ -106,8 +130,11 @@ export function ExamRun({ id }: { id: string | null }) {
     } catch {
       submitting.current = false;
       frozenAt.current = null;
-      setBusy(false);
-      setError('Không nộp được bài. Hãy thử lại.');
+      if (mounted.current) {
+        setBusy(false);
+        setError('Không nộp được bài. Hãy thử lại.');
+        setSubmitFailed(true);
+      }
       return;
     }
     for (const it of items) {
@@ -119,7 +146,7 @@ export function ExamRun({ id }: { id: string | null }) {
       }
     }
     await refresh();
-    navigate('/exam/result', { id: attempt.id });
+    if (mounted.current) navigate('/exam/result', { id: attempt.id }, { replace: true });
   }
 
   const submitRef = useRef(submit);
@@ -215,7 +242,12 @@ export function ExamRun({ id }: { id: string | null }) {
         <h2 className="mb-2 text-sm font-extrabold text-ink-soft">Danh sách câu</h2>
         <NavGrid ids={ordered.map((x) => x.id)} index={index} answers={info.answers} flagged={info.flagged} onGo={setIndex} />
       </div>
-      {error && <p role="alert" className="rounded-2xl bg-bad-bg p-3 font-bold">{error}</p>}
+      {error && (
+        <div role="alert" className="space-y-2 rounded-2xl bg-bad-bg p-3 font-bold">
+          <p>{error}</p>
+          {submitFailed && <Button onClick={() => void submit()}>Thử nộp lại</Button>}
+        </div>
+      )}
 
       <div className="fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-xl items-center gap-2 bg-bg/90 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:max-w-3xl">
         <Button variant="soft" aria-label="Câu trước" disabled={index === 0 || busy} onClick={() => setIndex(index - 1)}>

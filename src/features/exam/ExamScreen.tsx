@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAppData } from '../../app/AppData';
 import { hrefFor, navigate } from '../../app/route';
 import { newId } from '../../domain/ids';
@@ -6,6 +6,7 @@ import { buildExamQueue, formatClock, formatScore10, newExamInfo, remainingMs } 
 import type { AttemptRecord } from '../../domain/types';
 import { deleteAttempt, listAttempts, saveAttempt } from '../../storage/repo';
 import { Button, Card, Chip } from '../../ui/Clay';
+import { Dialog } from '../../ui/Dialog';
 import { EmptyState } from '../../ui/EmptyState';
 import { useNow } from '../../ui/useNow';
 
@@ -18,6 +19,8 @@ export function ExamScreen() {
   const [count, setCount] = useState<number | null>(20);
   const [minutes, setMinutes] = useState(30);
   const [error, setError] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState<'one' | 'stale' | null>(null);
+  const starting = useRef(false);
   const now = useNow(1000);
 
   const load = useCallback(() => listAttempts(db).then(setAttempts), [db]);
@@ -37,11 +40,16 @@ export function ExamScreen() {
   }
 
   const exams = (attempts ?? []).filter((a) => a.mode === 'exam');
-  const resumable = exams.find((a) => a.inProgress && a.exam);
+  const inProgress = exams.filter((a) => a.inProgress && a.exam);
+  // listAttempts trả về mới nhất trước: làm tiếp bài mới nhất, các bài dở dang cũ hơn là "cũ".
+  const resumable = inProgress[0];
+  const stale = inProgress.slice(1);
   const finished = exams.filter((a) => !a.inProgress).slice(0, 5);
   const total = count === null ? questions.length : Math.min(count, questions.length);
 
   async function start() {
+    if (starting.current) return;
+    starting.current = true;
     const picked = buildExamQueue(questions, total);
     const t = Date.now();
     const attempt: AttemptRecord = {
@@ -53,13 +61,9 @@ export function ExamScreen() {
       await saveAttempt(db, attempt);
       navigate('/exam/run', { id: attempt.id });
     } catch {
+      starting.current = false;
       setError('Không tạo được bài thi. Hãy kiểm tra dung lượng lưu trữ của trình duyệt.');
     }
-  }
-
-  async function discard(id: string) {
-    await deleteAttempt(db, id);
-    await load();
   }
 
   return (
@@ -78,7 +82,10 @@ export function ExamScreen() {
             <Button variant="primary" onClick={() => navigate('/exam/run', { id: resumable.id })}>
               Làm tiếp
             </Button>
-            <Button variant="soft" onClick={() => void discard(resumable.id)}>Bỏ bài này</Button>
+            <Button variant="soft" onClick={() => setConfirm('one')}>Bỏ bài này</Button>
+            {stale.length > 0 && (
+              <Button variant="soft" onClick={() => setConfirm('stale')}>Bỏ {stale.length} bài dở dang cũ</Button>
+            )}
           </div>
         </Card>
       )}
@@ -129,6 +136,27 @@ export function ExamScreen() {
           </ul>
         </section>
       )}
+      <Dialog open={confirm !== null} onClose={() => setConfirm(null)} title="Bỏ bài thi đang làm dở?">
+        <p className="font-bold">
+          {confirm === 'stale'
+            ? `${stale.length} bài dở dang cũ sẽ bị xoá cùng các đáp án đã chọn.`
+            : 'Bài thi và các đáp án đã chọn sẽ bị xoá, không thể khôi phục.'}
+        </p>
+        <div className="flex gap-3">
+          <Button variant="soft" className="flex-1" onClick={() => setConfirm(null)}>Giữ lại</Button>
+          <Button
+            variant="orange"
+            className="flex-1"
+            onClick={() => {
+              const ids = confirm === 'stale' ? stale.map((a) => a.id) : resumable ? [resumable.id] : [];
+              setConfirm(null);
+              void Promise.all(ids.map((x) => deleteAttempt(db, x))).then(load);
+            }}
+          >
+            Xoá bài
+          </Button>
+        </div>
+      </Dialog>
     </div>
   );
 }

@@ -35,7 +35,11 @@ export function NavGrid({
               )}
             >
               {i + 1}
-              {flag && <Icon name="flag" className="absolute -right-1 -top-1 size-4 text-orange" />}
+              {flag && (
+                <span aria-hidden="true" className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-yellow text-night">
+                  <Icon name="flag" className="size-3" />
+                </span>
+              )}
             </button>
           </li>
         );

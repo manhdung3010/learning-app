@@ -29,4 +29,29 @@ describe('Dialog', () => {
     screen.getByRole('dialog').dispatchEvent(new Event('close'));
     expect(onClose).toHaveBeenCalled();
   });
+
+  it('đóng xong trả tiêu điểm về nút đã mở hộp', () => {
+    const { rerender } = render(
+      <div>
+        <button>mở</button>
+        <Dialog open={false} onClose={() => {}} title="T"><p>x</p></Dialog>
+      </div>,
+    );
+    const opener = screen.getByRole('button', { name: 'mở' });
+    opener.focus();
+    rerender(
+      <div>
+        <button>mở</button>
+        <Dialog open onClose={() => {}} title="T"><p>x</p></Dialog>
+      </div>,
+    );
+    (document.body as HTMLElement).focus();
+    rerender(
+      <div>
+        <button>mở</button>
+        <Dialog open={false} onClose={() => {}} title="T"><p>x</p></Dialog>
+      </div>,
+    );
+    expect(document.activeElement).toBe(opener);
+  });
 });

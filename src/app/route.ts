@@ -16,6 +16,12 @@ export function hrefFor(path: string, params?: URLSearchParams | Record<string, 
   return `#${path}${q ? `?${q}` : ''}`;
 }
 
-export function navigate(path: string, params?: URLSearchParams | Record<string, string>): void {
-  window.location.hash = hrefFor(path, params);
+export function navigate(
+  path: string,
+  params?: URLSearchParams | Record<string, string>,
+  opts?: { replace?: boolean },
+): void {
+  const href = hrefFor(path, params);
+  if (opts?.replace) window.location.replace(href);
+  else window.location.hash = href;
 }

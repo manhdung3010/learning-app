@@ -14,15 +14,24 @@ export function Dialog({
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
+  const opener = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     if (open && !el.open) {
+      opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       if (typeof el.showModal === 'function') el.showModal();
       else el.setAttribute('open', '');
     } else if (!open && el.open) {
+      // Giữ tiêu điểm nếu nơi khác đã nhận (vd. tiêu đề câu hỏi mới), nếu không trả về nút đã mở hộp.
+      const before = document.activeElement;
+      const keep = before instanceof HTMLElement && before !== document.body && !el.contains(before) ? before : null;
       if (typeof el.close === 'function') el.close();
       else el.removeAttribute('open');
+      const target = keep ?? opener.current;
+      if (target?.isConnected) target.focus({ preventScroll: true });
+      opener.current = null;
     }
   }, [open]);
 
