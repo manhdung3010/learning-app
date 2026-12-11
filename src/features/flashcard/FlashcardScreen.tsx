@@ -19,7 +19,7 @@ const COUNTS: Array<{ label: string; value: number | null }> = [
 
 export function FlashcardScreen() {
   const { questions, progress, today } = useAppData();
-  const [scope, setScope] = useState<FlashScope>('due');
+  const [picked, setScope] = useState<FlashScope | null>(null);
   const [count, setCount] = useState<number | null>(20);
 
   if (questions.length === 0) {
@@ -35,6 +35,8 @@ export function FlashcardScreen() {
     new: countBySource(questions, progress).unseen,
     all: questions.length,
   };
+  // Mặc định: 'Đến hạn' nếu có thẻ, nếu không thì nguồn đầu tiên còn thẻ.
+  const scope: FlashScope = picked ?? SCOPES.find((s) => sizes[s.scope] > 0)?.scope ?? 'due';
   const available = count === null ? sizes[scope] : Math.min(count, sizes[scope]);
 
   return (

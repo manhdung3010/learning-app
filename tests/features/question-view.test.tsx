@@ -13,6 +13,19 @@ function base(over: Partial<Question>): Question {
   };
 }
 
+describe('QuestionView: cuộn khi đổi câu', () => {
+  it('cuộn lên đầu và đưa tiêu điểm vào tiêu đề khi đổi câu', () => {
+    const scroll = vi.fn();
+    window.scrollTo = scroll as unknown as typeof window.scrollTo;
+    const props = { answer: null, revealed: false, instant: true, onChange: () => {}, onCommit: () => {} };
+    const { rerender } = render(<QuestionView question={base({ id: 'q1' })} {...props} />);
+    scroll.mockClear();
+    rerender(<QuestionView question={base({ id: 'q2', text: 'Câu hai?' })} {...props} />);
+    expect(scroll).toHaveBeenCalledWith(expect.objectContaining({ top: 0 }));
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Câu hai?' }));
+  });
+});
+
 describe('QuestionView', () => {
   it('một đáp án + instant: bấm là chấm ngay với đúng id', async () => {
     const onCommit = vi.fn();

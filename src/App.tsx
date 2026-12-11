@@ -1,15 +1,24 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AppDataProvider, useAppData } from './app/AppData';
 import { Shell } from './app/Shell';
 import { renderRoute } from './app/routes';
 import { useRoute } from './app/useRoute';
 import { EmptyState } from './ui/EmptyState';
+import { scrollToTop } from './ui/scroll';
 
 function Screens() {
   const route = useRoute();
   const { loading, error } = useAppData();
   const everLoaded = useRef(false);
   if (!loading && error === null) everLoaded.current = true;
+  const routeKey = `${route.path}?${route.params.toString()}`;
+  const prevRouteKey = useRef(routeKey);
+  useEffect(() => {
+    if (prevRouteKey.current === routeKey) return;
+    prevRouteKey.current = routeKey;
+    scrollToTop();
+    document.getElementById('main')?.focus({ preventScroll: true });
+  }, [routeKey]);
   const [dismissed, setDismissed] = useState<string | null>(null);
   // Chỉ thay cả màn hình khi lần nạp đầu tiên thất bại.
   const firstLoadFailed = !loading && error !== null && !everLoaded.current;

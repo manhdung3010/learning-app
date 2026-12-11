@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { render, screen, waitFor } from '@testing-library/react';
 import { AppDataProvider } from '../../src/app/AppData';
 import { ReviewRun } from '../../src/features/review/ReviewRun';
 import { ReviewScreen } from '../../src/features/review/ReviewScreen';
@@ -64,5 +65,20 @@ describe('Review', () => {
       </AppDataProvider>,
     );
     await screen.findByText(a!.text);
+  });
+
+  it('xong lượt ôn thì tiêu điểm vào tiêu đề kết quả', async () => {
+    await addQuestions(db, [item('1')], todayString());
+    const [a] = await listQuestions(db);
+    await db.progress.update(a!.id, { box: 1, dueDate: '2000-01-01' });
+    render(
+      <AppDataProvider db={db}>
+        <ReviewRun />
+      </AppDataProvider>,
+    );
+    await userEvent.click(await screen.findByRole('radio', { name: /Đúng 1/ }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Xem kết quả' }));
+    const h = await screen.findByRole('heading', { name: /Kết quả/ });
+    await waitFor(() => expect(document.activeElement).toBe(h));
   });
 });

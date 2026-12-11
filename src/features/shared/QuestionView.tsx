@@ -4,6 +4,7 @@ import type { Question, UserAnswer } from '../../domain/types';
 import { Button } from '../../ui/Clay';
 import { Icon } from '../../ui/Icon';
 import { cx } from '../../ui/cx';
+import { scrollToTop } from '../../ui/scroll';
 
 const TYPE_LABEL: Record<Question['type'], string> = {
   single: 'Chọn một đáp án',
@@ -45,6 +46,7 @@ export function QuestionView({
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!autoFocusHeading) return;
+    scrollToTop();
     if (q.type === 'fill' && inputRef.current && !inputRef.current.disabled) {
       inputRef.current.focus({ preventScroll: true });
     } else {

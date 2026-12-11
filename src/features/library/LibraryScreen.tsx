@@ -130,7 +130,7 @@ export function LibraryScreen() {
       <Dialog
         open={!!current}
         onClose={() => setSelected(null)}
-        title={current ? `Câu #${current.seq ?? ''}` : 'Câu hỏi'}
+        title={current ? `Câu ${current.seq === undefined || current.seq === null ? '–' : `#${current.seq}`}` : 'Câu hỏi'}
       >
         {current && <QuestionDetail key={current.id} question={current} onClose={() => setSelected(null)} />}
       </Dialog>

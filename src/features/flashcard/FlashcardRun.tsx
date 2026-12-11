@@ -10,6 +10,7 @@ import { recordFlashcard, saveAttempt } from '../../storage/repo';
 import { Button, Card, ProgressBar } from '../../ui/Clay';
 import { EmptyState } from '../../ui/EmptyState';
 import { Icon } from '../../ui/Icon';
+import { scrollToTop } from '../../ui/scroll';
 import { letterOf } from '../shared/QuestionView';
 import { useQuestionKeys } from '../shared/useQuestionKeys';
 import { flashConfigFromParams } from './config';
@@ -85,6 +86,9 @@ function FlashRunner({
   /** Chỉ số thẻ đã chấm gần nhất: chặn bấm đúp / phím lặp ghi hai lần. */
   const ratedIndex = useRef(-1);
   const resultsRef = useRef<Result[]>([]);
+  /** Sau khi chấm, bỏ qua thao tác lật trong thời gian ngắn (chống bấm đúp lật nhầm thẻ kế). */
+  const flipBlockedUntil = useRef(0);
+  const summaryRef = useRef<HTMLHeadingElement>(null);
   const writes = useRef<Array<Promise<unknown>>>([]);
   const q = cards[index];
 
@@ -96,7 +100,16 @@ function FlashRunner({
   }, []);
   useEffect(() => {
     cardStart.current = Date.now();
+    scrollToTop();
   }, [index]);
+  useEffect(() => {
+    if (finished) summaryRef.current?.focus();
+  }, [finished]);
+
+  function flip() {
+    if (Date.now() < flipBlockedUntil.current) return;
+    setFlipped(true);
+  }
   useEffect(() => {
     if (flipped) backRef.current?.focus();
   }, [flipped]);
@@ -133,6 +146,7 @@ function FlashRunner({
   function rate(rating: FlashcardRating) {
     if (!q || !flipped || ratedIndex.current >= index) return;
     ratedIndex.current = index;
+    flipBlockedUntil.current = Date.now() + 350;
     const result: Result = { questionId: q.id, rating, ms: Date.now() - cardStart.current };
     const all = [...resultsRef.current, result];
     resultsRef.current = all;
@@ -157,7 +171,7 @@ function FlashRunner({
     digitsOnly: true,
     choiceCount: RATINGS.length,
     onPick: (i) => RATINGS[i] && rate(RATINGS[i].rating),
-    onSpace: () => setFlipped(true),
+    onSpace: flip,
   });
 
   if (finished) {
@@ -169,7 +183,7 @@ function FlashRunner({
     return (
       <div className="space-y-4">
         <Card className="space-y-2 text-center">
-          <h1 className="text-lg font-extrabold text-ink-soft">Flashcard · Hoàn thành</h1>
+          <h1 ref={summaryRef} tabIndex={-1} className="text-lg font-extrabold text-ink-soft focus:outline-none">Flashcard · Hoàn thành</h1>
           <p className="text-3xl font-black text-primary">Đã xem {results.length} thẻ</p>
           <p className="font-bold">Nhớ {count('remember')} · Mơ hồ {count('vague')} · Quên {count('forget')}</p>
         </Card>
@@ -237,7 +251,7 @@ function FlashRunner({
 
       <div className="fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-xl gap-2 bg-bg/90 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:max-w-3xl">
         {!flipped ? (
-          <Button size="lg" variant="pink" className="w-full" onClick={() => setFlipped(true)}>
+          <Button size="lg" variant="pink" className="w-full" onClick={flip}>
             <Icon name="flip" /> Lật thẻ (Space)
           </Button>
         ) : (

@@ -115,6 +115,15 @@ describe('LibraryScreen', () => {
     expect(screen.getByRole('button', { name: 'Lưu thay đổi' }).hasAttribute('disabled')).toBe(true);
   });
 
+  it('tiêu đề hộp thoại dùng "Câu –" khi câu chưa có seq, "Câu #n" khi có', async () => {
+    const [a] = (await listQuestions(db)).filter((q) => q.text === 'Tiền tệ');
+    await db.questions.update(a!.id, { seq: undefined });
+    setup();
+    await userEvent.click(await screen.findByRole('button', { name: /Tiền tệ/ }));
+    expect((await screen.findByRole('dialog')).textContent).toContain('Câu –');
+    expect(screen.queryByText('Câu #')).toBeNull();
+  });
+
   it('xoá câu (có xác nhận) xoá cả tiến độ, bấm đúp chỉ xoá một lần', async () => {
     setup();
     await userEvent.click(await screen.findByRole('button', { name: /Tiền tệ/ }));

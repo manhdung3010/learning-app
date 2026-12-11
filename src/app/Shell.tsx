@@ -57,7 +57,8 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
       )}
       <main
         id="main"
-        className={cx('flex-1 px-4', fullscreen ? 'pb-6 pt-[max(1rem,env(safe-area-inset-top))]' : 'pb-32 pt-2')}
+        tabIndex={-1}
+        className={cx('flex-1 px-4 focus:outline-none', fullscreen ? 'pb-6 pt-[max(1rem,env(safe-area-inset-top))]' : 'pb-32 pt-2')}
       >
         {children}
       </main>

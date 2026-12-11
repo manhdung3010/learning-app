@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { ExamResult } from '../features/exam/ExamResult';
 import { ExamRun } from '../features/exam/ExamRun';
 import { ExamScreen } from '../features/exam/ExamScreen';
@@ -17,6 +17,11 @@ import type { Route } from './route';
 
 /** Ánh xạ đường dẫn hash tới màn hình. */
 export function renderRoute(route: Route): ReactNode {
+  // key theo cả đường dẫn lẫn query: đổi ?id=A sang ?id=B sẽ dựng lại màn hình.
+  return <Fragment key={`${route.path}?${route.params.toString()}`}>{routeElement(route)}</Fragment>;
+}
+
+function routeElement(route: Route): ReactNode {
   switch (route.path) {
     case '/':
       return <HomeScreen />;

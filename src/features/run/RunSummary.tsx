@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { correctAnswerTexts, formatClock, summarizeItems } from '../../domain/session';
 import type { AttemptItem, Question } from '../../domain/types';
 import { Button, Card } from '../../ui/Clay';
@@ -17,6 +18,10 @@ export function RunSummary({
   onDone: () => void;
   onRetryWrong: (wrong: Question[]) => void;
 }) {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, []);
   const s = summarizeItems(items);
   const byId = new Map(questions.map((q) => [q.id, q]));
   const wrong = items.filter((i) => !i.correct).map((i) => byId.get(i.questionId)).filter((q): q is Question => !!q);
@@ -24,7 +29,7 @@ export function RunSummary({
   return (
     <div className="space-y-4">
       <Card className="space-y-2 text-center">
-        <h1 className="text-lg font-extrabold text-ink-soft">{title} · Kết quả</h1>
+        <h1 ref={headingRef} tabIndex={-1} className="text-lg font-extrabold text-ink-soft focus:outline-none">{title} · Kết quả</h1>
         <p className="text-6xl font-black text-primary">{s.correct}/{s.total}</p>
         <p className="font-bold">{pct}% đúng · {formatClock(durationMs)}</p>
       </Card>

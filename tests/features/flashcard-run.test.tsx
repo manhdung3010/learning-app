@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AppDataProvider } from '../../src/app/AppData';
 import { FlashcardRun } from '../../src/features/flashcard/FlashcardRun';
@@ -30,6 +30,9 @@ afterEach(async () => {
   await db.delete();
 });
 
+/** Chờ hết thời gian chặn lật thẻ sau khi chấm (chống bấm đúp). */
+const afterRatingGuard = () => new Promise<void>((r) => setTimeout(r, 380));
+
 async function setup(ids: string[]) {
   await addQuestions(db, ids.map(item), todayString());
   render(
@@ -45,6 +48,7 @@ describe('FlashcardRun', () => {
     await userEvent.click(await screen.findByRole('button', { name: /Lật thẻ/ }));
     await screen.findByText('Đáp án');
     await userEvent.click(screen.getByRole('button', { name: 'Nhớ' }));
+    await afterRatingGuard();
     await userEvent.click(await screen.findByRole('button', { name: /Lật thẻ/ }));
     await userEvent.click(await screen.findByRole('button', { name: 'Quên' }));
     await screen.findByText(/Đã xem 2 thẻ/);
@@ -75,6 +79,7 @@ describe('FlashcardRun', () => {
     await userEvent.dblClick(await screen.findByRole('button', { name: 'Nhớ' }));
     await screen.findByText('2/2');
     expect(screen.getByRole('button', { name: /Lật thẻ/ })).not.toBeNull();
+    await afterRatingGuard();
     await userEvent.click(screen.getByRole('button', { name: /Lật thẻ/ }));
     await userEvent.click(await screen.findByRole('button', { name: 'Mơ hồ' }));
     await screen.findByText(/Đã xem 2 thẻ/);
@@ -92,6 +97,7 @@ describe('FlashcardRun', () => {
       for (let i = 0; i < 2; i++) window.dispatchEvent(new KeyboardEvent('keydown', { key: '3', bubbles: true }));
     });
     await screen.findByText('2/2');
+    await afterRatingGuard();
     await userEvent.click(screen.getByRole('button', { name: /Lật thẻ/ }));
     await userEvent.click(await screen.findByRole('button', { name: 'Quên' }));
     await screen.findByText(/Đã xem 2 thẻ/);
@@ -113,6 +119,7 @@ describe('FlashcardRun', () => {
     await screen.findByText('Đáp án');
     await userEvent.keyboard('3');
     await screen.findByText('2/2');
+    await afterRatingGuard();
     await userEvent.keyboard(' ');
     await screen.findByText('Đáp án');
     await userEvent.keyboard('1');
@@ -120,5 +127,48 @@ describe('FlashcardRun', () => {
     await waitFor(async () => {
       expect((await listAttempts(db))[0]).toMatchObject({ total: 2, score: 1 });
     });
+  });
+});
+
+describe('FlashcardRun: chống bấm đúp lật thẻ, cuộn và tiêu điểm', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('lần bấm thứ hai ngay sau khi chấm không lật thẻ kế; sau ~350ms thì lật được', async () => {
+    await setup(['1', '2']);
+    await userEvent.click(await screen.findByRole('button', { name: /Lật thẻ/ }));
+    await screen.findByText('Đáp án');
+    vi.useFakeTimers({ toFake: ['Date'] });
+    fireEvent.click(screen.getByRole('button', { name: 'Nhớ' }));
+    const flipBtn = await screen.findByRole('button', { name: /Lật thẻ/ });
+    fireEvent.click(flipBtn);
+    expect(screen.queryByText('Đáp án')).toBeNull();
+    vi.advanceTimersByTime(400);
+    fireEvent.click(screen.getByRole('button', { name: /Lật thẻ/ }));
+    expect(screen.queryByText('Đáp án')).not.toBeNull();
+  });
+
+  it('cuộn lên đầu khi đổi thẻ và đưa tiêu điểm vào tiêu đề tổng kết khi xong', async () => {
+    const scroll = vi.fn();
+    window.scrollTo = scroll as unknown as typeof window.scrollTo;
+    await setup(['1']);
+    await userEvent.click(await screen.findByRole('button', { name: /Lật thẻ/ }));
+    scroll.mockClear();
+    await userEvent.click(await screen.findByRole('button', { name: 'Nhớ' }));
+    const h = await screen.findByRole('heading', { name: /Hoàn thành/ });
+    await waitFor(() => expect(document.activeElement).toBe(h));
+  });
+
+  it('đổi sang thẻ kế thì gọi window.scrollTo', async () => {
+    const scroll = vi.fn();
+    window.scrollTo = scroll as unknown as typeof window.scrollTo;
+    await setup(['1', '2']);
+    await userEvent.click(await screen.findByRole('button', { name: /Lật thẻ/ }));
+    scroll.mockClear();
+    await userEvent.click(await screen.findByRole('button', { name: 'Nhớ' }));
+    await screen.findByText('2/2');
+    expect(scroll).toHaveBeenCalledWith(expect.objectContaining({ top: 0 }));
   });
 });
