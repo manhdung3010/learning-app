@@ -6,6 +6,7 @@ import { Icon } from '../ui/Icon';
 import { useAppData } from './AppData';
 import { NAV_ITEMS, activeTab, isFullscreen } from './nav';
 import { hrefFor, type Route } from './route';
+import { usePwa } from './pwa';
 import { applyTheme, cacheThemePrefs } from './theme';
 
 const DARK_QUERY = '(prefers-color-scheme: dark)';
@@ -25,6 +26,7 @@ function usePrefersDark(): boolean {
 export function Shell({ route, children }: { route: Route; children: ReactNode }) {
   const { db, settings, refresh } = useAppData();
   const prefersDark = usePrefersDark();
+  const pwa = usePwa();
   const isDark = settings.theme === 'dark' || (settings.theme === 'system' && prefersDark);
   const [themeError, setThemeError] = useState<string | null>(null);
   const mounted = useRef(true);
@@ -90,6 +92,32 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
         tabIndex={-1}
         className={cx('flex-1 px-4 focus:outline-none', fullscreen ? 'pb-6 pt-[max(1rem,env(safe-area-inset-top))]' : 'pb-32 pt-2')}
       >
+        {!fullscreen && !pwa.online && (
+          <p
+            role="status"
+            className="mb-3 flex items-center gap-2 rounded-2xl bg-surface-2 px-3 py-2 text-xs font-extrabold text-ink-soft"
+          >
+            <Icon name="wifiOff" className="size-4" />
+            Đang ngoại tuyến — dữ liệu vẫn lưu trên máy.
+          </p>
+        )}
+        {!fullscreen && pwa.needRefresh && (
+          <div role="status" className="clay mb-3 flex items-center justify-between gap-2 bg-surface p-3 text-sm font-bold">
+            <span>Đã có phiên bản mới của ứng dụng.</span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void pwa.applyUpdate()}
+                className="min-h-11 rounded-full bg-primary px-4 font-extrabold text-on-primary"
+              >
+                Cập nhật
+              </button>
+              <button type="button" onClick={pwa.dismissUpdate} className="min-h-11 px-2 font-bold text-ink-soft">
+                Để sau
+              </button>
+            </div>
+          </div>
+        )}
         {!fullscreen && themeError && (
           <p role="alert" className="mb-3 rounded-2xl bg-bad-bg p-3 text-sm font-bold">
             {themeError}

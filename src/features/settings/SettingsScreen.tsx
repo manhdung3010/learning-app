@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { useAppData } from '../../app/AppData';
+import { usePwa } from '../../app/pwa';
 import { todayString } from '../../domain/dates';
 import { formatDateVi } from '../../domain/format';
 import { needsBackupReminder } from '../../domain/stats';
@@ -37,6 +38,7 @@ function clampScale(v: number): number {
 
 export function SettingsScreen() {
   const { db, settings, attempts, questions, refresh } = useAppData();
+  const pwa = usePwa();
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -328,6 +330,19 @@ export function SettingsScreen() {
           )}
         </div>
       </Card>
+
+      {pwa.canInstall && (
+        <Card className="space-y-3">
+          <h2 className="text-lg font-black">Cài ứng dụng</h2>
+          <p className="text-sm font-bold text-ink-soft">
+            Thêm lên màn hình chính để mở nhanh như ứng dụng và ôn tập hoàn toàn không cần mạng.
+          </p>
+          <Button variant="primary" onClick={() => void pwa.install()}>
+            <Icon name="sparkles" className="size-5" />
+            Cài lên màn hình chính
+          </Button>
+        </Card>
+      )}
 
       <Dialog
         open={!!pendingRestore}
