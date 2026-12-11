@@ -1,8 +1,12 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render } from '@testing-library/react';
 import { Confetti, CONFETTI_MS } from '../../src/ui/Confetti';
 import { ProgressBar } from '../../src/ui/Clay';
+
+beforeEach(() => {
+  document.documentElement.classList.remove('reduce-motion');
+});
 
 afterEach(() => {
   document.documentElement.classList.remove('reduce-motion');

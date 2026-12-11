@@ -12,6 +12,7 @@ import {
 } from '../../domain/stats';
 import { AccuracyChart, DailyTimeChart, StudyHeatmap } from '../../ui/Charts';
 import { Button, Card } from '../../ui/Clay';
+import { CountUp } from '../../ui/CountUp';
 import { EmptyState } from '../../ui/EmptyState';
 import { DecorSticker } from '../../ui/DecorSticker';
 
@@ -56,15 +57,15 @@ export function StatsScreen() {
 
       <div className="grid grid-cols-3 gap-2.5 text-center">
         <Card className="p-3.5">
-          <p className="text-2xl font-black tabular-nums text-primary">{acc.pct}%</p>
+          <p className="text-2xl font-black tabular-nums text-primary"><CountUp value={acc.pct} suffix="%" /></p>
           <p className="text-xs font-extrabold text-ink-soft">Tỉ lệ đúng ({acc.correct}/{acc.total})</p>
         </Card>
         <Card className="p-3.5">
-          <p className="text-2xl font-black tabular-nums text-ink">{streak}</p>
+          <p className="text-2xl font-black tabular-nums text-ink"><CountUp value={streak} /></p>
           <p className="text-xs font-extrabold text-ink-soft">Chuỗi ngày</p>
         </Card>
         <Card className="p-3.5">
-          <p className="text-2xl font-black tabular-nums text-ink">{weekMinutes}p</p>
+          <p className="text-2xl font-black tabular-nums text-ink"><CountUp value={weekMinutes} suffix="p" /></p>
           <p className="text-xs font-extrabold text-ink-soft">7 ngày qua</p>
         </Card>
       </div>

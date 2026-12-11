@@ -4,7 +4,7 @@ import { navigate } from '../../app/route';
 import {
   buildReviewQueue,
   countBySource,
-  formatScore10,
+  scoreOutOf10,
   practiceConfigToParams,
 } from '../../domain/session';
 import {
@@ -17,6 +17,7 @@ import {
   needsBackupReminder,
 } from '../../domain/stats';
 import { Button, Card, ProgressBar } from '../../ui/Clay';
+import { CountUp } from '../../ui/CountUp';
 import { Icon } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
 import { pickGreetingLine, type MascotState } from '../../ui/mascotAssets';
@@ -193,16 +194,16 @@ export function HomeScreen() {
         </div>
         <div className="grid grid-cols-3 gap-2 text-center">
           <div className="clay-inset bg-surface-2 p-3">
-            <p className="text-2xl font-black tabular-nums text-primary">{streak}</p>
+            <p className="text-2xl font-black tabular-nums text-primary"><CountUp value={streak} /></p>
             <p className="text-xs font-extrabold text-ink-soft">Chuỗi ngày</p>
           </div>
           <div className="clay-inset bg-surface-2 p-3">
-            <p className="text-2xl font-black tabular-nums text-ink">{breakdown.mastered}</p>
+            <p className="text-2xl font-black tabular-nums text-ink"><CountUp value={breakdown.mastered} /></p>
             <p className="text-xs font-extrabold text-ink-soft">Số câu thuộc</p>
           </div>
           <div className="clay-inset bg-surface-2 p-3">
             <p className="text-2xl font-black tabular-nums text-ink">
-              {bestExam ? formatScore10(bestExam.score, bestExam.total) : '—'}
+              {bestExam ? <CountUp value={scoreOutOf10(bestExam.score, bestExam.total)} decimals={1} /> : '—'}
             </p>
             <p className="text-xs font-extrabold text-ink-soft">Điểm thi cao nhất</p>
           </div>

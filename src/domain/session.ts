@@ -173,9 +173,13 @@ export function formatClock(ms: number): string {
   return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
 }
 
+/** Điểm thang 10, làm tròn 1 chữ số thập phân. */
+export function scoreOutOf10(correct: number, total: number): number {
+  return total === 0 ? 0 : Math.round((correct / total) * 100) / 10;
+}
+
 export function formatScore10(correct: number, total: number): string {
-  const v = total === 0 ? 0 : Math.round((correct / total) * 100) / 10;
-  return v.toFixed(1).replace('.', ',');
+  return scoreOutOf10(correct, total).toFixed(1).replace('.', ',');
 }
 
 export function correctAnswerTexts(q: Question): string[] {
