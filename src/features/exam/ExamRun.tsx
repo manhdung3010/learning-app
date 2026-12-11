@@ -302,7 +302,7 @@ export function ExamRun({ id }: { id: string | null }) {
         </Button>
       </Dialog>
 
-      <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)} title="Nộp bài?">
+      <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)} title="Nộp bài?" art="ok">
         <p className="font-bold">
           {unanswered > 0 ? `Còn ${unanswered} câu chưa làm.` : 'Bạn đã làm hết các câu.'}
         </p>

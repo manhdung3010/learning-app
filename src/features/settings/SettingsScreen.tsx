@@ -386,6 +386,7 @@ export function SettingsScreen() {
           if (!busy) setPendingRestore(null);
         }}
         title="Xác nhận khôi phục dữ liệu"
+        art="oops"
       >
         {summary && pendingRestore && (
           <div className="space-y-4">

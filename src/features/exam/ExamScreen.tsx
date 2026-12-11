@@ -165,7 +165,7 @@ export function ExamScreen() {
           </ul>
         </section>
       )}
-      <Dialog open={confirm !== null} onClose={() => setConfirm(null)} title="Bỏ bài thi đang làm dở?">
+      <Dialog open={confirm !== null} onClose={() => setConfirm(null)} title="Bỏ bài thi đang làm dở?" art="sad">
         <p className="font-bold">
           {confirm === 'stale'
             ? `${stale.length} bài dở dang cũ sẽ bị xoá cùng các đáp án đã chọn.`
