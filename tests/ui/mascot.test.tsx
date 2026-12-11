@@ -54,7 +54,7 @@ describe('mascotAssets', () => {
 describe('Mascot component', () => {
   it('hiển thị nhân vật SVG gốc kèm lời thoại khi chưa có ảnh tuỳ biến', () => {
     const { container } = render(
-      <Mascot state="correct" message="Quá đỉnh!" assets={{ greet: [], correct: [], wrong: [], goal: [], sleepy: [] }} />,
+      <Mascot state="correct" message="Quá đỉnh!" showCat={false} assets={{ greet: [], correct: [], wrong: [], goal: [], sleepy: [] }} />,
     );
     expect(container.querySelector('svg')).not.toBeNull();
     expect(container.querySelector('img')).toBeNull();
