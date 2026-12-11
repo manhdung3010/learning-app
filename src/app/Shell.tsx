@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { updateSettings } from '../storage/repo';
+import { requestPersistentStorage } from '../storage/persist';
 import { cx } from '../ui/cx';
 import { Icon } from '../ui/Icon';
 import { useAppData } from './AppData';
@@ -36,6 +37,10 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
   }, []);
 
   useEffect(() => {
+    void requestPersistentStorage();
+  }, []);
+
+  useEffect(() => {
     applyTheme(document.documentElement, settings, prefersDark);
     cacheThemePrefs(settings);
   }, [settings, prefersDark]);
@@ -60,14 +65,24 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
           <a href={hrefFor('/')} className="inline-flex min-h-11 items-center text-xl font-black text-primary">
             Ôn luyện trắc nghiệm
           </a>
-          <button
-            type="button"
-            onClick={() => void toggleTheme()}
-            aria-label={isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
-            className="clay clay-press grid size-11 place-items-center bg-surface text-ink"
-          >
-            <Icon name={isDark ? 'sun' : 'moon'} />
-          </button>
+          <div className="flex items-center gap-2">
+            <a
+              href={hrefFor('/settings')}
+              aria-label="Cài đặt"
+              aria-current={route.path === '/settings' ? 'page' : undefined}
+              className="clay clay-press grid size-11 place-items-center bg-surface text-ink"
+            >
+              <Icon name="settings" />
+            </a>
+            <button
+              type="button"
+              onClick={() => void toggleTheme()}
+              aria-label={isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+              className="clay clay-press grid size-11 place-items-center bg-surface text-ink"
+            >
+              <Icon name={isDark ? 'sun' : 'moon'} />
+            </button>
+          </div>
         </header>
       )}
       <main

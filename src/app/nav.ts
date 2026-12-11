@@ -18,6 +18,7 @@ const PRACTICE_GROUP = ['/practice', '/flashcard', '/library', '/import'];
 
 export function activeTab(path: string): string {
   const head = '/' + (path.split('/')[1] ?? '');
+  if (head === '/settings') return '';
   if (PRACTICE_GROUP.includes(head)) return '/practice';
   if (head === '/exam' || head === '/review' || head === '/stats') return head;
   return '/';

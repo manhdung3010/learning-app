@@ -11,6 +11,7 @@ import { PracticeRun } from '../features/practice/PracticeRun';
 import { PracticeScreen } from '../features/practice/PracticeScreen';
 import { ReviewRun } from '../features/review/ReviewRun';
 import { ReviewScreen } from '../features/review/ReviewScreen';
+import { SettingsScreen } from '../features/settings/SettingsScreen';
 import { StatsScreen } from '../features/stats/StatsScreen';
 import { EmptyState } from '../ui/EmptyState';
 import type { Route } from './route';
@@ -27,6 +28,8 @@ function routeElement(route: Route): ReactNode {
       return <HomeScreen />;
     case '/stats':
       return <StatsScreen />;
+    case '/settings':
+      return <SettingsScreen />;
     case '/import':
       return <ImportScreen />;
     case '/library':

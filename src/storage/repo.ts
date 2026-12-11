@@ -143,9 +143,12 @@ export async function updateSettings(
   db: QuizDB,
   patch: Partial<SettingsRecord>,
 ): Promise<SettingsRecord> {
-  const next: SettingsRecord = { ...(await getSettings(db)), ...patch, key: 'main' };
-  await db.settings.put(next);
-  return next;
+  // Đọc-sửa-ghi trong một giao dịch để các lần chỉnh liên tiếp không ghi đè lẫn nhau.
+  return db.transaction('rw', db.settings, async () => {
+    const next: SettingsRecord = { ...(await getSettings(db)), ...patch, key: 'main' };
+    await db.settings.put(next);
+    return next;
+  });
 }
 
 async function touchStudyDay(db: QuizDB, today: string): Promise<void> {

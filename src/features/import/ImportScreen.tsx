@@ -2,10 +2,12 @@ import { useMemo, useState } from 'react';
 import { useAppData } from '../../app/AppData';
 import { navigate } from '../../app/route';
 import { todayString } from '../../domain/dates';
+import { questionFingerprint } from '../../domain/normalize';
+import type { Question } from '../../domain/types';
 import { parseLmsText, type ParsedQuestion } from '../../importer/lmsParser';
 import { planImport } from '../../importer/plan';
 import { reviseParsed } from '../../importer/revise';
-import { addQuestions } from '../../storage/repo';
+import { addQuestions, mergeDuplicateQuestions } from '../../storage/repo';
 import { Button, Card, Chip } from '../../ui/Clay';
 import { Icon } from '../../ui/Icon';
 import { cx } from '../../ui/cx';
@@ -20,9 +22,10 @@ export function ImportScreen() {
   const [parsed, setParsed] = useState<ParsedQuestion[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState({ added: 0, wrong: 0 });
+  const [saved, setSaved] = useState({ added: 0, merged: 0, wrong: 0 });
   const [onlyIssues, setOnlyIssues] = useState(false);
   const [editing, setEditing] = useState<number | null>(null);
+  const [dupMode, setDupMode] = useState<'skip' | 'merge'>('skip');
 
   const existing = useMemo(() => new Set(questions.map((q) => q.fingerprint)), [questions]);
   const plan = useMemo(() => planImport(parsed, existing), [parsed, existing]);
@@ -36,6 +39,7 @@ export function ImportScreen() {
     setError(null);
     setParsed(result);
     setOnlyIssues(false);
+    setDupMode('skip');
     setEditing(null);
     setStage('preview');
   }
@@ -53,10 +57,26 @@ export function ImportScreen() {
     setSaving(true);
     setError(null);
     try {
-      await addQuestions(db, plan.toAdd, todayString());
+      const today = todayString();
+      if (plan.toAdd.length > 0) await addQuestions(db, plan.toAdd, today);
+      let merged = 0;
+      if (dupMode === 'merge' && plan.duplicates.length > 0) {
+        const incoming: Question[] = plan.duplicates.map((p) => ({
+          id: '',
+          type: p.type,
+          text: p.text,
+          choices: p.choices,
+          correctIds: p.correctIds,
+          acceptedAnswers: p.acceptedAnswers,
+          explanation: p.explanation,
+          fingerprint: questionFingerprint(p.text, p.choices.map((c) => c.text)),
+        }));
+        merged = await mergeDuplicateQuestions(db, incoming);
+      }
       await refresh();
       setSaved({
         added: plan.toAdd.length,
+        merged,
         wrong: plan.toAdd.filter((i) => i.previousResult === 'wrong').length,
       });
       setStage('done');
@@ -71,6 +91,7 @@ export function ImportScreen() {
     setRaw('');
     setParsed([]);
     setOnlyIssues(false);
+    setDupMode('skip');
     setEditing(null);
     setError(null);
     setStage('input');
@@ -82,6 +103,9 @@ export function ImportScreen() {
         <h1 className="text-2xl font-black">Đã nhập {saved.added} câu</h1>
         {saved.wrong > 0 && (
           <p className="text-ink-soft">{saved.wrong} câu bạn từng làm sai đã vào lịch ôn ngay hôm nay.</p>
+        )}
+        {saved.merged > 0 && (
+          <p className="text-ink-soft">Đã gộp cập nhật {saved.merged} câu trùng và giữ nguyên tiến độ cũ.</p>
         )}
         <div className="flex flex-wrap justify-center gap-3">
           <Button variant="orange" onClick={() => navigate('/practice')}>Luyện tập ngay</Button>
@@ -135,9 +159,21 @@ export function ImportScreen() {
           <span className="rounded-full bg-bad-bg px-3 py-1 text-sm font-extrabold">{issueCount} câu lỗi cần sửa</span>
         )}
         {plan.duplicates.length > 0 && (
-          <span className="rounded-full bg-surface-2 px-3 py-1 text-sm font-extrabold">{plan.duplicates.length} câu trùng (bỏ qua)</span>
+          <span className="rounded-full bg-surface-2 px-3 py-1 text-sm font-extrabold">
+            {plan.duplicates.length} câu trùng ({dupMode === 'merge' ? 'sẽ gộp' : 'bỏ qua'})
+          </span>
         )}
       </div>
+      {plan.duplicates.length > 0 && (
+        <div role="group" aria-label="Cách xử lý câu trùng" className="flex flex-wrap gap-2">
+          <Chip selected={dupMode === 'skip'} onClick={() => setDupMode('skip')}>
+            Bỏ qua câu trùng
+          </Chip>
+          <Chip selected={dupMode === 'merge'} onClick={() => setDupMode('merge')}>
+            Gộp câu trùng (giữ tiến độ)
+          </Chip>
+        </div>
+      )}
       <Chip selected={onlyIssues} onClick={() => setOnlyIssues((v) => !v)}>Chỉ hiện câu cần chú ý</Chip>
 
       <ul className="space-y-3">
@@ -195,10 +231,19 @@ export function ImportScreen() {
         <Button variant="soft" disabled={saving} onClick={() => setStage('input')}>Quay lại</Button>
         <Button
           className="flex-1"
-          disabled={saving || loading || !!dataError || plan.toAdd.length === 0}
+          disabled={
+            saving ||
+            loading ||
+            !!dataError ||
+            (plan.toAdd.length === 0 && (dupMode !== 'merge' || plan.duplicates.length === 0))
+          }
           onClick={() => void save()}
         >
-          Lưu {plan.toAdd.length} câu vào thư viện
+          {dupMode === 'merge' && plan.duplicates.length > 0
+            ? plan.toAdd.length > 0
+              ? `Lưu ${plan.toAdd.length} câu và gộp ${plan.duplicates.length} câu`
+              : `Gộp ${plan.duplicates.length} câu trùng`
+            : `Lưu ${plan.toAdd.length} câu vào thư viện`}
         </Button>
       </div>
     </div>
