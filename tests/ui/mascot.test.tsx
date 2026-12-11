@@ -149,6 +149,13 @@ describe('pickGreetingLine', () => {
     expect(GREETING_LINES.evening).toContain(pickGreetingLine(at(21), 2, () => 0));
   });
 
+  it('đổi khung giờ đúng tại 11h và 18h', () => {
+    expect(GREETING_LINES.morning).toContain(pickGreetingLine(at(10), 0, () => 0));
+    expect(GREETING_LINES.afternoon).toContain(pickGreetingLine(at(11), 0, () => 0));
+    expect(GREETING_LINES.afternoon).toContain(pickGreetingLine(at(17), 0, () => 0));
+    expect(GREETING_LINES.evening).toContain(pickGreetingLine(at(18), 0, () => 0));
+  });
+
   it('ưu tiên câu theo mốc chuỗi 3 và 7 ngày', () => {
     expect(GREETING_LINES.streak3).toContain(pickGreetingLine(at(8), 3, () => 0));
     expect(GREETING_LINES.streak3).toContain(pickGreetingLine(at(8), 6, () => 0));

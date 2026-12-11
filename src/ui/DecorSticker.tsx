@@ -29,11 +29,11 @@ export function DecorSticker({
     <div
       aria-hidden="true"
       className={cx(
-        'anim-pop pointer-events-none absolute -top-5 right-3 size-12 -rotate-6 select-none min-[400px]:size-14',
+        'anim-pop motion-reduce:hidden pointer-events-none absolute -top-3 right-3 size-12 -rotate-6 select-none min-[400px]:size-14',
         className,
       )}
     >
-      <img src={src} alt="" className="size-full rounded-2xl object-contain" />
+      <img src={src} alt="" className="size-full rounded-2xl object-contain dark:bg-white/85" />
     </div>
   );
 }
