@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, ComponentProps, HTMLAttributes } from 'react
 import { cx } from './cx';
 
 export function Card({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cx('clay bg-surface p-5', className)} {...rest} />;
+  return <div className={cx('clay relative bg-surface p-5', className)} {...rest} />;
 }
 
 type Variant = 'primary' | 'orange' | 'pink' | 'blue' | 'yellow' | 'green' | 'red' | 'soft';

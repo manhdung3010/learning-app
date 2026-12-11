@@ -892,7 +892,7 @@ Trong `tests/features/settings.test.tsx` thêm test:
     await waitFor(async () => {
       expect((await getSettings(db)).showDecor).toBe(false);
     });
-    expect(screen.getByRole('button', { name: /Trang trí đang ẩn/ })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /Trang trí đang ẩn/ })).toBeTruthy();
   });
 ```
 

@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
+import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { groupMascotUrls, pickMascotAsset, pickMascotLine } from '../../src/ui/mascotAssets';
+import { render, screen, waitFor } from '@testing-library/react';
+import { AppDataProvider } from '../../src/app/AppData';
+import { QuizDB } from '../../src/storage/db';
+import { updateSettings } from '../../src/storage/repo';
+import { GREETING_LINES, groupCatUrls, groupMascotUrls, pickGreetingLine, pickMascotAsset, pickMascotLine } from '../../src/ui/mascotAssets';
 import { Mascot } from '../../src/ui/Mascot';
 
 describe('mascotAssets', () => {
@@ -32,12 +36,25 @@ describe('mascotAssets', () => {
       expect(pickMascotLine(s, () => 0).length).toBeGreaterThan(5);
     }
   });
+
+  it('gom ảnh mèo theo thư mục assets/cat và không lẫn với ảnh Shin', () => {
+    const cats = groupCatUrls({
+      '/assets/cat/greet/hi.gif': '/c1.gif',
+      '/assets/cat/sleepy/zzz.webp': '/c2.webp',
+      '/assets/cat/unknown/x.png': '/bad.png',
+      '/assets/mascot/greet/shin.gif': '/shin.gif',
+    });
+    expect(cats.greet).toEqual(['/c1.gif']);
+    expect(cats.sleepy).toEqual(['/c2.webp']);
+    expect(cats.correct).toEqual([]);
+    expect(groupMascotUrls({ '/assets/cat/greet/hi.gif': '/c1.gif' }).greet).toEqual([]);
+  });
 });
 
 describe('Mascot component', () => {
   it('hiển thị nhân vật SVG gốc kèm lời thoại khi chưa có ảnh tuỳ biến', () => {
     const { container } = render(
-      <Mascot state="correct" message="Quá đỉnh!" assets={{ greet: [], correct: [], wrong: [], goal: [], sleepy: [] }} />,
+      <Mascot state="correct" message="Quá đỉnh!" showCat={false} assets={{ greet: [], correct: [], wrong: [], goal: [], sleepy: [] }} />,
     );
     expect(container.querySelector('svg')).not.toBeNull();
     expect(container.querySelector('img')).toBeNull();
@@ -57,5 +74,92 @@ describe('Mascot component', () => {
     expect(img.className).toContain('rounded-2xl');
     expect(img.className).toContain('object-contain');
     expect(img.className).not.toContain('rounded-full');
+  });
+});
+
+const EMPTY = { greet: [], correct: [], wrong: [], goal: [], sleepy: [] };
+
+describe('Mascot cặp Shin + mèo', () => {
+  const shinWrong = { ...EMPTY, wrong: ['/shin/oops.gif'] };
+  const catWrong = { ...EMPTY, wrong: ['/cat/sad.gif'] };
+
+  it('hiện Shin và mèo cùng trạng thái, ảnh mèo là trang trí (alt rỗng)', () => {
+    const { container } = render(
+      <Mascot state="wrong" assets={shinWrong} catAssets={catWrong} rng={() => 0} />,
+    );
+    const imgs = [...container.querySelectorAll('img')];
+    expect(imgs.map((i) => i.getAttribute('src'))).toEqual(['/shin/oops.gif', '/cat/sad.gif']);
+    expect(imgs[1]!.getAttribute('alt')).toBe('');
+    expect(imgs[1]!.className).toContain('rounded-2xl');
+    expect(imgs[1]!.className).toContain('object-contain');
+    expect(screen.getAllByRole('img', { name: /Linh vật/ })).toHaveLength(1);
+  });
+
+  it('không có ảnh mèo cho trạng thái thì chỉ hiện Shin', () => {
+    const { container } = render(
+      <Mascot state="wrong" assets={shinWrong} catAssets={EMPTY} rng={() => 0} />,
+    );
+    expect(container.querySelectorAll('img')).toHaveLength(1);
+  });
+
+  it('showCat=false thì ẩn mèo dù có ảnh', () => {
+    const { container } = render(
+      <Mascot state="wrong" assets={shinWrong} catAssets={catWrong} showCat={false} rng={() => 0} />,
+    );
+    expect(container.querySelectorAll('img')).toHaveLength(1);
+  });
+
+  it('mặc định theo cài đặt showCat trong AppData', async () => {
+    const db = new QuizDB('mascot-cat-setting');
+    try {
+      await updateSettings(db, { showCat: false });
+      const { container } = render(
+        <AppDataProvider db={db}>
+          <Mascot state="wrong" assets={shinWrong} catAssets={catWrong} rng={() => 0} />
+        </AppDataProvider>,
+      );
+      await waitFor(() => expect(container.querySelectorAll('img')).toHaveLength(1));
+    } finally {
+      await db.delete();
+    }
+  });
+
+  it('showCat=true trong AppData thì hiện cả Shin và mèo sau khi tải xong', async () => {
+    const db = new QuizDB('mascot-cat-setting-on');
+    try {
+      await updateSettings(db, { showCat: true });
+      const { container } = render(
+        <AppDataProvider db={db}>
+          <Mascot state="wrong" assets={shinWrong} catAssets={catWrong} rng={() => 0} />
+        </AppDataProvider>,
+      );
+      await waitFor(() => expect(container.querySelectorAll('img')).toHaveLength(2));
+    } finally {
+      await db.delete();
+    }
+  });
+});
+
+describe('pickGreetingLine', () => {
+  const at = (h: number) => new Date(2026, 11, 11, h, 0, 0);
+
+  it('chọn câu theo khung giờ khi chưa có chuỗi ngày dài', () => {
+    expect(GREETING_LINES.morning).toContain(pickGreetingLine(at(8), 0, () => 0));
+    expect(GREETING_LINES.afternoon).toContain(pickGreetingLine(at(14), 1, () => 0));
+    expect(GREETING_LINES.evening).toContain(pickGreetingLine(at(21), 2, () => 0));
+  });
+
+  it('ưu tiên câu theo mốc chuỗi 3 và 7 ngày', () => {
+    expect(GREETING_LINES.streak3).toContain(pickGreetingLine(at(8), 3, () => 0));
+    expect(GREETING_LINES.streak3).toContain(pickGreetingLine(at(8), 6, () => 0));
+    expect(GREETING_LINES.streak7).toContain(pickGreetingLine(at(8), 7, () => 0));
+    expect(GREETING_LINES.streak7).toContain(pickGreetingLine(at(20), 30, () => 0));
+  });
+
+  it('mọi tập câu đều có 2–3 câu tiếng Việt không rỗng', () => {
+    for (const list of Object.values(GREETING_LINES)) {
+      expect(list.length).toBeGreaterThanOrEqual(2);
+      for (const line of list) expect(line.trim().length).toBeGreaterThan(5);
+    }
   });
 });

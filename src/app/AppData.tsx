@@ -86,3 +86,8 @@ export function useAppData(): AppData {
   if (!v) throw new Error('useAppData phải nằm trong AppDataProvider');
   return v;
 }
+
+/** Giống useAppData nhưng trả null khi thiếu provider (dùng cho thành phần trang trí). */
+export function useOptionalAppData(): AppData | null {
+  return useContext(Ctx);
+}

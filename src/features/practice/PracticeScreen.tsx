@@ -8,6 +8,7 @@ import {
 import { Button, Card, Chip } from '../../ui/Clay';
 import { EmptyState } from '../../ui/EmptyState';
 import { Icon, type IconName } from '../../ui/Icon';
+import { DecorSticker } from '../../ui/DecorSticker';
 
 const COUNTS: Array<{ label: string; value: number | null }> = [
   { label: '10', value: 10 },
@@ -43,6 +44,7 @@ export function PracticeScreen() {
     <div className="space-y-5">
       <h1 className="text-2xl font-black">Luyện tập</h1>
       <Card className="space-y-4">
+        <DecorSticker />
         <div role="group" aria-label="Nguồn câu hỏi" className="space-y-2">
           <h2 className="text-sm font-extrabold text-ink-soft">Câu hỏi lấy từ</h2>
           <div className="flex flex-wrap gap-2">

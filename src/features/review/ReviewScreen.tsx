@@ -5,6 +5,7 @@ import { buildReviewQueue } from '../../domain/session';
 import { Button, Card } from '../../ui/Clay';
 import { EmptyState } from '../../ui/EmptyState';
 import { flashConfigToParams } from '../flashcard/config';
+import { DecorSticker } from '../../ui/DecorSticker';
 
 export function ReviewScreen() {
   const { questions, progress, today } = useAppData();
@@ -34,6 +35,7 @@ export function ReviewScreen() {
     <div className="space-y-4">
       <h1 className="text-2xl font-black">Ôn tập thông minh</h1>
       <Card className="space-y-3 text-center">
+        <DecorSticker />
         <p className="text-6xl font-black text-primary">{due}</p>
         <p className="text-lg font-bold">câu đến hạn ôn hôm nay</p>
         <p className="text-sm text-ink-soft">Đã thuộc: {mastered} câu</p>

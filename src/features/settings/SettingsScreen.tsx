@@ -22,6 +22,7 @@ import { updateSettings } from '../../storage/repo';
 import { Button, Card, Chip } from '../../ui/Clay';
 import { Dialog } from '../../ui/Dialog';
 import { Icon } from '../../ui/Icon';
+import { DecorSticker } from '../../ui/DecorSticker';
 
 const THEMES: Array<{ value: SettingsRecord['theme']; label: string }> = [
   { value: 'light', label: 'Sáng' },
@@ -170,6 +171,7 @@ export function SettingsScreen() {
       {status && <p role="status" className="rounded-2xl bg-ok-bg p-3 font-bold">{status}</p>}
 
       <Card className="space-y-4">
+        <DecorSticker />
         <h2 className="text-lg font-black">Hiển thị & Trợ năng</h2>
 
         <div role="group" aria-label="Chế độ màu" className="space-y-2">
@@ -237,6 +239,36 @@ export function SettingsScreen() {
             onClick={() => void patch({ reducedMotion: !settings.reducedMotion })}
           >
             {settings.reducedMotion ? 'Đang giảm hiệu ứng' : 'Giảm hiệu ứng'}
+          </Chip>
+        </div>
+
+        <div className="flex items-center justify-between gap-3 pt-1">
+          <div>
+            <p className="font-extrabold">Mèo bên cạnh Shin</p>
+            <p className="text-xs font-bold text-ink-soft">
+              Tắt nếu bạn muốn chỉ thấy Shin.
+            </p>
+          </div>
+          <Chip
+            selected={settings.showCat !== false}
+            onClick={() => void patch({ showCat: settings.showCat === false })}
+          >
+            {settings.showCat !== false ? 'Mèo đang hiện' : 'Mèo đang ẩn'}
+          </Chip>
+        </div>
+
+        <div className="flex items-center justify-between gap-3 pt-1">
+          <div>
+            <p className="font-extrabold">Hình trang trí</p>
+            <p className="text-xs font-bold text-ink-soft">
+              Nhân vật nhỏ rải trong giao diện cho vui mắt.
+            </p>
+          </div>
+          <Chip
+            selected={settings.showDecor !== false}
+            onClick={() => void patch({ showDecor: settings.showDecor === false })}
+          >
+            {settings.showDecor !== false ? 'Trang trí đang hiện' : 'Trang trí đang ẩn'}
           </Chip>
         </div>
       </Card>

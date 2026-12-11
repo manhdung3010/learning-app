@@ -43,18 +43,26 @@ export function emptyMascotAssets(): MascotAssetMap {
   return { greet: [], correct: [], wrong: [], goal: [], sleepy: [] };
 }
 
-export function groupMascotUrls(globMap: Record<string, string>): MascotAssetMap {
+export function groupAssetUrls(globMap: Record<string, string>, folder: string): MascotAssetMap {
   const out = emptyMascotAssets();
   const valid = new Set<string>(MASCOT_STATES);
+  const re = new RegExp(`assets/${folder}/([^/]+)/`, 'i');
   for (const [path, url] of Object.entries(globMap)) {
-    const m = path.match(/assets\/mascot\/([^/]+)\//i);
-    const state = m?.[1]?.toLowerCase();
+    const state = path.match(re)?.[1]?.toLowerCase();
     if (state && valid.has(state)) {
       out[state as MascotState].push(url);
     }
   }
   for (const state of MASCOT_STATES) out[state].sort();
   return out;
+}
+
+export function groupMascotUrls(globMap: Record<string, string>): MascotAssetMap {
+  return groupAssetUrls(globMap, 'mascot');
+}
+
+export function groupCatUrls(globMap: Record<string, string>): MascotAssetMap {
+  return groupAssetUrls(globMap, 'cat');
 }
 
 export function pickMascotAsset(
@@ -72,4 +80,48 @@ export function pickMascotLine(state: MascotState, rng: () => number = Math.rand
   const list = MASCOT_LINES[state];
   const idx = Math.min(list.length - 1, Math.max(0, Math.floor(rng() * list.length)));
   return list[idx]!;
+}
+
+export const GREETING_LINES = {
+  morning: [
+    'Chào buổi sáng! Khởi động vài câu cho tỉnh táo nào!',
+    'Sáng sớm đầu óc sáng nhất, học một chút nha!',
+  ],
+  afternoon: [
+    'Chiều rồi! Ôn vài câu rồi mới được ăn bánh nha!',
+    'Giờ này học là hết sảy luôn đó!',
+  ],
+  evening: [
+    'Tối rồi! Chốt vài câu cuối rồi đi ngủ ngon nhé!',
+    'Làm thêm chút xíu thôi, mai nhớ bài liền!',
+  ],
+  streak3: [
+    'Đã 3 ngày liền rồi! Đà này mà giữ thì đỉnh lắm!',
+    'Chuỗi ngày đang dài ra, đừng để đứt nha!',
+  ],
+  streak7: [
+    'Cả tuần liền luôn! Bạn bền bỉ thật sự đó!',
+    'Từ 7 ngày trở lên là chuyên nghiệp rồi nha!',
+  ],
+} as const;
+
+/** Chọn câu chào: ưu tiên mốc chuỗi ngày (≥7, ≥3), nếu không thì theo khung giờ. */
+export function pickGreetingLine(
+  now: Date,
+  streak: number,
+  rng: () => number = Math.random,
+): string {
+  const hour = now.getHours();
+  const pool: readonly string[] =
+    streak >= 7
+      ? GREETING_LINES.streak7
+      : streak >= 3
+        ? GREETING_LINES.streak3
+        : hour < 11
+          ? GREETING_LINES.morning
+          : hour < 18
+            ? GREETING_LINES.afternoon
+            : GREETING_LINES.evening;
+  const idx = Math.min(pool.length - 1, Math.max(0, Math.floor(rng() * pool.length)));
+  return pool[idx]!;
 }

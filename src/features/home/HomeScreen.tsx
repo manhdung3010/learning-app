@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useAppData } from '../../app/AppData';
 import { navigate } from '../../app/route';
 import {
@@ -19,18 +19,21 @@ import {
 import { Button, Card, ProgressBar } from '../../ui/Clay';
 import { Icon } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
-import type { MascotState } from '../../ui/mascotAssets';
+import { pickGreetingLine, type MascotState } from '../../ui/mascotAssets';
 import { WelcomeScreen } from '../welcome/WelcomeScreen';
+import { DecorSticker } from '../../ui/DecorSticker';
 
 export function HomeScreen() {
   const { questions, progress, attempts, settings, today } = useAppData();
   const [hideBackupHint, setHideBackupHint] = useState(false);
+  const streak = computeEffectiveStreak(settings.lastStudyDate, settings.streak, today);
+  // today: làm mới câu chào mỗi ngày
+  const greeting = useMemo(() => pickGreetingLine(new Date(), streak), [streak, today]);
 
   if (questions.length === 0) return <WelcomeScreen />;
 
   const due = buildReviewQueue(questions, progress, today).length;
   const breakdown = computeBreakdown(questions, progress);
-  const streak = computeEffectiveStreak(settings.lastStudyDate, settings.streak, today);
   const answeredToday = Math.max(
     countAnsweredToday(attempts, today),
     countQuestionsAnsweredToday(progress, today),
@@ -55,7 +58,7 @@ export function HomeScreen() {
       ? `Đã ${gapDays} ngày chưa ôn rồi đó! Làm nhanh vài câu để giữ nhịp nhé.`
       : due > 0
         ? `Hôm nay có ${due} câu đến hạn ôn — xử lý trước cho nhẹ đầu nào!`
-        : 'Đang rất đều tay! Tiếp tục chinh phục thêm câu mới nhé.';
+        : greeting;
 
   const masteredPct = breakdown.total === 0 ? 0 : Math.round((breakdown.mastered / breakdown.total) * 100);
   const learningPct = breakdown.total === 0 ? 0 : Math.round((breakdown.learning / breakdown.total) * 100);
@@ -113,6 +116,7 @@ export function HomeScreen() {
       )}
 
       <Card className="space-y-4">
+        <DecorSticker />
         <div className="flex items-center justify-between gap-2">
           <h1 className="text-2xl font-black">Hôm nay</h1>
           <span className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-3 py-1 text-sm font-extrabold text-primary">
