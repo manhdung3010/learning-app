@@ -6,7 +6,7 @@ import { Button, Chip } from '../../ui/Clay';
 import { Icon } from '../../ui/Icon';
 import { cx } from '../../ui/cx';
 
-const TYPES: Array<{ type: Editable['type']; label: string }> = [
+export const TYPES: Array<{ type: Editable['type']; label: string }> = [
   { type: 'single', label: 'Một đáp án' },
   { type: 'multiple', label: 'Nhiều đáp án' },
   { type: 'truefalse', label: 'Đúng/Sai' },

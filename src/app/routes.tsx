@@ -6,6 +6,7 @@ import { HomeScreen } from '../features/home/HomeScreen';
 import { ImportScreen } from '../features/import/ImportScreen';
 import { FlashcardRun } from '../features/flashcard/FlashcardRun';
 import { FlashcardScreen } from '../features/flashcard/FlashcardScreen';
+import { LibraryScreen } from '../features/library/LibraryScreen';
 import { PracticeRun } from '../features/practice/PracticeRun';
 import { PracticeScreen } from '../features/practice/PracticeScreen';
 import { ReviewRun } from '../features/review/ReviewRun';
@@ -14,11 +15,7 @@ import { StatsScreen } from '../features/stats/StatsScreen';
 import { EmptyState } from '../ui/EmptyState';
 import type { Route } from './route';
 
-function ComingSoon({ name }: { name: string }) {
-  return <EmptyState title={name} body="Màn hình này sẽ được làm trong các task kế tiếp." />;
-}
-
-/** Các task sau thay từng dòng ComingSoon bằng màn hình thật. */
+/** Ánh xạ đường dẫn hash tới màn hình. */
 export function renderRoute(route: Route): ReactNode {
   switch (route.path) {
     case '/':
@@ -28,7 +25,7 @@ export function renderRoute(route: Route): ReactNode {
     case '/import':
       return <ImportScreen />;
     case '/library':
-      return <ComingSoon name="Thư viện" />;
+      return <LibraryScreen />;
     case '/practice':
       return <PracticeScreen />;
     case '/practice/run':
