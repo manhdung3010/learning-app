@@ -187,7 +187,7 @@ export function Mascot({
         </div>
         {catSrc ? (
           <div className={cx('-ml-2', CAT_SIZE_CLASS[size], ANIM_BY_STATE[state])}>
-            <img src={catSrc} alt="" className="size-full rounded-2xl object-contain" />
+            <img src={catSrc} alt="" className="size-full rounded-2xl object-contain dark:bg-white/85" />
           </div>
         ) : null}
       </div>
