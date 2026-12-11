@@ -125,3 +125,67 @@ export function pickGreetingLine(
   const idx = Math.min(pool.length - 1, Math.max(0, Math.floor(rng() * pool.length)));
   return pool[idx]!;
 }
+
+export type CastKind = 'shin' | 'cat' | 'guest';
+export type CastMember = { kind: CastKind; src: string | null };
+
+/** Các bố cục có trọng số; rng = 0 luôn rơi vào bố cục đầu tiên còn dùng được (cặp Shin + mèo). */
+const CAST_LAYOUTS: ReadonlyArray<{ weight: number; kinds: readonly CastKind[] }> = [
+  { weight: 30, kinds: ['shin', 'cat'] },
+  { weight: 12, kinds: ['cat', 'shin'] },
+  { weight: 10, kinds: ['shin'] },
+  { weight: 10, kinds: ['cat'] },
+  { weight: 14, kinds: ['shin', 'cat', 'cat'] },
+  { weight: 10, kinds: ['cat', 'shin', 'cat'] },
+  { weight: 8, kinds: ['shin', 'guest'] },
+  { weight: 6, kinds: ['shin', 'cat', 'guest'] },
+];
+
+function pickFrom(list: readonly string[], used: Set<string>, rng: () => number): string | null {
+  const free = list.filter((u) => !used.has(u));
+  if (free.length === 0) return null;
+  const idx = Math.min(free.length - 1, Math.max(0, Math.floor(rng() * free.length)));
+  const src = free[idx] ?? null;
+  if (src) used.add(src);
+  return src;
+}
+
+/**
+ * Chọn "dàn nhân vật" cho linh vật: Shin, mèo và thỉnh thoảng một khách mời (hình trang trí),
+ * xếp theo bố cục ngẫu nhiên; không lặp một ảnh hai lần. Không có ảnh Shin thì `src` là null (vẽ SVG gốc).
+ */
+export function pickCast({
+  shin,
+  cats,
+  guests,
+  catEnabled,
+  rng = Math.random,
+}: {
+  shin: readonly string[];
+  cats: readonly string[];
+  guests: readonly string[];
+  catEnabled: boolean;
+  rng?: () => number;
+}): CastMember[] {
+  const usable = CAST_LAYOUTS.filter((l) => {
+    const catCount = l.kinds.filter((k) => k === 'cat').length;
+    if (catCount > 0 && (!catEnabled || cats.length < catCount)) return false;
+    if (l.kinds.includes('guest') && guests.length === 0) return false;
+    return true;
+  });
+  const total = usable.reduce((s, l) => s + l.weight, 0);
+  let r = Math.min(0.999999, Math.max(0, rng())) * total;
+  let layout = usable[0]!;
+  for (const l of usable) {
+    if (r < l.weight) {
+      layout = l;
+      break;
+    }
+    r -= l.weight;
+  }
+  const used = new Set<string>();
+  return layout.kinds.map((kind): CastMember => {
+    const pool = kind === 'shin' ? shin : kind === 'cat' ? cats : guests;
+    return { kind, src: pickFrom(pool, used, rng) };
+  });
+}
