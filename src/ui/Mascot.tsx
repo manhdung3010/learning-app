@@ -1,7 +1,9 @@
 import { useMemo } from 'react';
+import { useOptionalAppData } from '../app/AppData';
 import { cx } from './cx';
 import {
   MASCOT_ALT,
+  groupCatUrls,
   groupMascotUrls,
   pickMascotAsset,
   pickMascotLine,
@@ -14,6 +16,18 @@ const RAW_ASSETS = import.meta.glob<string>(
   { eager: true, import: 'default' },
 );
 const BUNDLED_ASSETS: MascotAssetMap = groupMascotUrls(RAW_ASSETS);
+const RAW_CAT_ASSETS = import.meta.glob<string>(
+  '/assets/cat/*/*.{png,webp,gif,svg,PNG,WEBP,GIF,SVG}',
+  { eager: true, import: 'default' },
+);
+const BUNDLED_CAT_ASSETS: MascotAssetMap = groupCatUrls(RAW_CAT_ASSETS);
+
+/** Mèo nhỏ hơn Shin ~50% trên màn hình hẹp (<400px), ~58% từ 400px trở lên. */
+const CAT_SIZE_CLASS = {
+  sm: 'size-8 min-[400px]:size-10',
+  md: 'size-12 min-[400px]:size-14',
+  lg: 'size-14 min-[400px]:size-16',
+} as const;
 
 const ANIM_BY_STATE: Record<MascotState, string> = {
   greet: '',
@@ -132,6 +146,8 @@ export function Mascot({
   message,
   size = 'md',
   assets = BUNDLED_ASSETS,
+  catAssets = BUNDLED_CAT_ASSETS,
+  showCat,
   rng = Math.random,
   className,
 }: {
@@ -139,24 +155,41 @@ export function Mascot({
   message?: string;
   size?: keyof typeof SIZE_CLASS;
   assets?: MascotAssetMap;
+  catAssets?: MascotAssetMap;
+  showCat?: boolean;
   rng?: () => number;
   className?: string;
 }) {
+  const appData = useOptionalAppData();
+  // Trong lúc AppData đang tải, settings là DEFAULT_SETTINGS (showCat = true): ẩn mèo
+  // để người đã tắt mèo không thấy nó nháy lên rồi biến mất. Không có provider thì mặc định hiện.
+  const catEnabled = showCat ?? (appData ? !appData.loading && appData.settings.showCat !== false : true);
   const customSrc = useMemo(() => pickMascotAsset(assets, state, rng), [assets, state, rng]);
+  const catSrc = useMemo(
+    () => (catEnabled ? pickMascotAsset(catAssets, state, rng) : null),
+    [catEnabled, catAssets, state, rng],
+  );
   const line = useMemo(() => message ?? pickMascotLine(state, rng), [message, state, rng]);
 
   return (
     <div className={cx('flex items-center gap-3', className)}>
-      <div className={cx('shrink-0', SIZE_CLASS[size], ANIM_BY_STATE[state])}>
-        {customSrc ? (
-          <img
-            src={customSrc}
-            alt={MASCOT_ALT[state]}
-            className="size-full rounded-2xl object-contain"
-          />
-        ) : (
-          <OriginalMascotSvg state={state} className="size-full" />
-        )}
+      <div className="flex shrink-0 items-end">
+        <div className={cx(SIZE_CLASS[size], ANIM_BY_STATE[state])}>
+          {customSrc ? (
+            <img
+              src={customSrc}
+              alt={MASCOT_ALT[state]}
+              className="size-full rounded-2xl object-contain"
+            />
+          ) : (
+            <OriginalMascotSvg state={state} className="size-full" />
+          )}
+        </div>
+        {catSrc ? (
+          <div className={cx('-ml-2', CAT_SIZE_CLASS[size], ANIM_BY_STATE[state])}>
+            <img src={catSrc} alt="" className="size-full rounded-2xl object-contain" />
+          </div>
+        ) : null}
       </div>
       <div className="clay-inset flex-1 bg-surface-2 px-4 py-2.5 text-sm font-bold text-ink">
         {line}

@@ -1,6 +1,10 @@
 // @vitest-environment jsdom
+import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import { AppDataProvider } from '../../src/app/AppData';
+import { QuizDB } from '../../src/storage/db';
+import { updateSettings } from '../../src/storage/repo';
 import { groupCatUrls, groupMascotUrls, pickMascotAsset, pickMascotLine } from '../../src/ui/mascotAssets';
 import { Mascot } from '../../src/ui/Mascot';
 
@@ -70,5 +74,53 @@ describe('Mascot component', () => {
     expect(img.className).toContain('rounded-2xl');
     expect(img.className).toContain('object-contain');
     expect(img.className).not.toContain('rounded-full');
+  });
+});
+
+const EMPTY = { greet: [], correct: [], wrong: [], goal: [], sleepy: [] };
+
+describe('Mascot cặp Shin + mèo', () => {
+  const shinWrong = { ...EMPTY, wrong: ['/shin/oops.gif'] };
+  const catWrong = { ...EMPTY, wrong: ['/cat/sad.gif'] };
+
+  it('hiện Shin và mèo cùng trạng thái, ảnh mèo là trang trí (alt rỗng)', () => {
+    const { container } = render(
+      <Mascot state="wrong" assets={shinWrong} catAssets={catWrong} rng={() => 0} />,
+    );
+    const imgs = [...container.querySelectorAll('img')];
+    expect(imgs.map((i) => i.getAttribute('src'))).toEqual(['/shin/oops.gif', '/cat/sad.gif']);
+    expect(imgs[1]!.getAttribute('alt')).toBe('');
+    expect(imgs[1]!.className).toContain('rounded-2xl');
+    expect(imgs[1]!.className).toContain('object-contain');
+    expect(screen.getAllByRole('img', { name: /Linh vật/ })).toHaveLength(1);
+  });
+
+  it('không có ảnh mèo cho trạng thái thì chỉ hiện Shin', () => {
+    const { container } = render(
+      <Mascot state="wrong" assets={shinWrong} catAssets={EMPTY} rng={() => 0} />,
+    );
+    expect(container.querySelectorAll('img')).toHaveLength(1);
+  });
+
+  it('showCat=false thì ẩn mèo dù có ảnh', () => {
+    const { container } = render(
+      <Mascot state="wrong" assets={shinWrong} catAssets={catWrong} showCat={false} rng={() => 0} />,
+    );
+    expect(container.querySelectorAll('img')).toHaveLength(1);
+  });
+
+  it('mặc định theo cài đặt showCat trong AppData', async () => {
+    const db = new QuizDB('mascot-cat-setting');
+    try {
+      await updateSettings(db, { showCat: false });
+      const { container } = render(
+        <AppDataProvider db={db}>
+          <Mascot state="wrong" assets={shinWrong} catAssets={catWrong} rng={() => 0} />
+        </AppDataProvider>,
+      );
+      await waitFor(() => expect(container.querySelectorAll('img')).toHaveLength(1));
+    } finally {
+      await db.delete();
+    }
   });
 });
