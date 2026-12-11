@@ -41,7 +41,7 @@ function Screens() {
       ) : firstLoadFailed ? (
         <EmptyState title="Không đọc được dữ liệu" body={error} />
       ) : (
-        renderRoute(route)
+        <div key={routeKey} className="page-enter">{renderRoute(route)}</div>
       )}
     </Shell>
   );

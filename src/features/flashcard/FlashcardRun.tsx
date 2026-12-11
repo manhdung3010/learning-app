@@ -245,7 +245,7 @@ function FlashRunner({
             )}
           </>
         ) : (
-          <div className="anim-pop space-y-3">
+          <div className="anim-flip space-y-3">
             <h2 ref={backRef} tabIndex={-1} className="text-xs font-extrabold uppercase tracking-wide text-primary focus:outline-none">
               Đáp án
             </h2>

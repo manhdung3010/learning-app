@@ -125,7 +125,7 @@ export function QuestionView({
               let tone = 'bg-surface';
               if (revealed) {
                 if (isRight) tone = 'bg-ok-bg ring-4 ring-green anim-pop';
-                else if (isPicked) tone = 'bg-bad-bg ring-4 ring-red';
+                else if (isPicked) tone = 'bg-bad-bg ring-4 ring-red anim-shake';
                 else tone = 'bg-surface';
               } else if (isPicked) {
                 tone = 'bg-surface-2 ring-4 ring-primary';

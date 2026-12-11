@@ -103,7 +103,7 @@ export function ProgressBar({
       className={cx('clay-inset h-3 w-full overflow-hidden bg-surface-2', className)}
     >
       <div
-        className={cx('h-full rounded-full transition-[width] duration-300', TONE[tone])}
+        className={cx('bar-grow h-full rounded-full transition-[width] duration-300', TONE[tone])}
         style={{ width: `${pct}%` }}
       />
     </div>

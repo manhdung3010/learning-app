@@ -7,6 +7,7 @@ import { getAttempt } from '../../storage/repo';
 import { Button, Card, Chip } from '../../ui/Clay';
 import { EmptyState } from '../../ui/EmptyState';
 import { Icon } from '../../ui/Icon';
+import { Confetti } from '../../ui/Confetti';
 import { Mascot } from '../../ui/Mascot';
 import { moodForScore } from '../../ui/mascotAssets';
 import { FeedbackPanel } from '../shared/FeedbackPanel';
@@ -87,6 +88,7 @@ export function ExamResult({ id }: { id: string | null }) {
 
   return (
     <div className="space-y-4">
+      {moodForScore(attempt.score, attempt.total) === 'goal' && <Confetti />}
       <Card className="space-y-2 text-center">
         <h1 className="text-lg font-extrabold text-ink-soft">Kết quả thi thử</h1>
         <p className="text-6xl font-black text-primary">{formatScore10(attempt.score, attempt.total)}</p>
