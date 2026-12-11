@@ -4,8 +4,12 @@ import { ExamRun } from '../features/exam/ExamRun';
 import { ExamScreen } from '../features/exam/ExamScreen';
 import { HomeScreen } from '../features/home/HomeScreen';
 import { ImportScreen } from '../features/import/ImportScreen';
+import { FlashcardRun } from '../features/flashcard/FlashcardRun';
+import { FlashcardScreen } from '../features/flashcard/FlashcardScreen';
 import { PracticeRun } from '../features/practice/PracticeRun';
 import { PracticeScreen } from '../features/practice/PracticeScreen';
+import { ReviewRun } from '../features/review/ReviewRun';
+import { ReviewScreen } from '../features/review/ReviewScreen';
 import { StatsScreen } from '../features/stats/StatsScreen';
 import { EmptyState } from '../ui/EmptyState';
 import type { Route } from './route';
@@ -36,11 +40,13 @@ export function renderRoute(route: Route): ReactNode {
     case '/exam/result':
       return <ExamResult id={route.params.get('id')} />;
     case '/review':
+      return <ReviewScreen />;
     case '/review/run':
-      return <ComingSoon name="Ôn tập" />;
+      return <ReviewRun />;
     case '/flashcard':
+      return <FlashcardScreen />;
     case '/flashcard/run':
-      return <ComingSoon name="Flashcard" />;
+      return <FlashcardRun params={route.params} />;
     default:
       return <EmptyState title="Không tìm thấy trang" />;
   }

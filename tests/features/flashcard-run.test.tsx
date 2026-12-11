@@ -1,0 +1,124 @@
+// @vitest-environment jsdom
+import 'fake-indexeddb/auto';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { AppDataProvider } from '../../src/app/AppData';
+import { FlashcardRun } from '../../src/features/flashcard/FlashcardRun';
+import { QuizDB } from '../../src/storage/db';
+import { addQuestions, getProgressMap, listAttempts } from '../../src/storage/repo';
+import { todayString } from '../../src/domain/dates';
+import type { ImportItem } from '../../src/domain/types';
+
+function item(id: string): ImportItem {
+  return {
+    previousResult: null,
+    question: {
+      id, type: 'single', text: `Câu số ${id}?`,
+      choices: [{ id: 'a', text: `Đúng ${id}` }, { id: 'b', text: `Sai ${id}` }],
+      correctIds: ['a'], acceptedAnswers: [], explanation: '', fingerprint: `fp-${id}`,
+    },
+  };
+}
+
+let db: QuizDB;
+let n = 0;
+beforeEach(() => {
+  db = new QuizDB(`flash-${n++}`);
+});
+afterEach(async () => {
+  await db.delete();
+});
+
+async function setup(ids: string[]) {
+  await addQuestions(db, ids.map(item), todayString());
+  render(
+    <AppDataProvider db={db}>
+      <FlashcardRun params={new URLSearchParams('scope=all&n=all')} />
+    </AppDataProvider>,
+  );
+}
+
+describe('FlashcardRun', () => {
+  it('lật thẻ → tự chấm → ghi vào lịch ôn → tổng kết và lưu lượt học', async () => {
+    await setup(['1', '2']);
+    await userEvent.click(await screen.findByRole('button', { name: /Lật thẻ/ }));
+    await screen.findByText('Đáp án');
+    await userEvent.click(screen.getByRole('button', { name: 'Nhớ' }));
+    await userEvent.click(await screen.findByRole('button', { name: /Lật thẻ/ }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Quên' }));
+    await screen.findByText(/Đã xem 2 thẻ/);
+
+    await waitFor(async () => {
+      const a = await listAttempts(db);
+      expect(a[0]).toMatchObject({ mode: 'flashcard', total: 2, score: 1 });
+    });
+    const values = [...(await getProgressMap(db)).values()];
+    expect(values.reduce((s, p) => s + p.correct, 0)).toBe(1);
+    expect(values.reduce((s, p) => s + p.wrong, 0)).toBe(1);
+  });
+
+  it('mặt trước không lộ đáp án đúng', async () => {
+    await setup(['1']);
+    await screen.findByText(/Câu số/);
+    expect(screen.getByText(/Đúng \d/)).not.toBeNull();
+    expect(screen.getByText(/Sai \d/)).not.toBeNull();
+    expect(screen.queryByText('Đáp án')).toBeNull();
+    expect(document.querySelector('.bg-ok-bg')).toBeNull();
+    expect(document.querySelector('.sr-only')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Nhớ' })).toBeNull();
+  });
+
+  it('bấm đúp nút chấm chỉ ghi một lần và không nhảy qua thẻ kế', async () => {
+    await setup(['1', '2']);
+    await userEvent.click(await screen.findByRole('button', { name: /Lật thẻ/ }));
+    await userEvent.dblClick(await screen.findByRole('button', { name: 'Nhớ' }));
+    await screen.findByText('2/2');
+    expect(screen.getByRole('button', { name: /Lật thẻ/ })).not.toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /Lật thẻ/ }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Mơ hồ' }));
+    await screen.findByText(/Đã xem 2 thẻ/);
+    await waitFor(async () => expect(await listAttempts(db)).toHaveLength(1));
+    const values = [...(await getProgressMap(db)).values()];
+    expect(values.reduce((s, p) => s + p.correct, 0)).toBe(1);
+    expect((await listAttempts(db))[0]).toMatchObject({ total: 2, score: 1 });
+  });
+
+  it('hai phím chấm đến cùng lúc (trước khi render lại) chỉ ghi một lần', async () => {
+    await setup(['1', '2']);
+    await userEvent.click(await screen.findByRole('button', { name: /Lật thẻ/ }));
+    await screen.findByText('Đáp án');
+    act(() => {
+      for (let i = 0; i < 2; i++) window.dispatchEvent(new KeyboardEvent('keydown', { key: '3', bubbles: true }));
+    });
+    await screen.findByText('2/2');
+    await userEvent.click(screen.getByRole('button', { name: /Lật thẻ/ }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Quên' }));
+    await screen.findByText(/Đã xem 2 thẻ/);
+    await waitFor(async () => {
+      expect((await listAttempts(db))[0]).toMatchObject({ total: 2, score: 1 });
+    });
+    const values = [...(await getProgressMap(db)).values()];
+    expect(values.reduce((s, p) => s + p.correct, 0)).toBe(1);
+    expect(values.reduce((s, p) => s + p.wrong, 0)).toBe(1);
+  });
+
+  it('phím 1/2/3 chỉ chấm khi đã lật; Space lật thẻ', async () => {
+    await setup(['1', '2']);
+    await screen.findByRole('button', { name: /Lật thẻ/ });
+    await userEvent.keyboard('3');
+    expect(screen.getByText('1/2')).not.toBeNull();
+    expect(screen.queryByText('Đáp án')).toBeNull();
+    await userEvent.keyboard(' ');
+    await screen.findByText('Đáp án');
+    await userEvent.keyboard('3');
+    await screen.findByText('2/2');
+    await userEvent.keyboard(' ');
+    await screen.findByText('Đáp án');
+    await userEvent.keyboard('1');
+    await screen.findByText(/Đã xem 2 thẻ/);
+    await waitFor(async () => {
+      expect((await listAttempts(db))[0]).toMatchObject({ total: 2, score: 1 });
+    });
+  });
+});

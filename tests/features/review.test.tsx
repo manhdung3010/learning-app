@@ -1,0 +1,68 @@
+// @vitest-environment jsdom
+import 'fake-indexeddb/auto';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { AppDataProvider } from '../../src/app/AppData';
+import { ReviewRun } from '../../src/features/review/ReviewRun';
+import { ReviewScreen } from '../../src/features/review/ReviewScreen';
+import { todayString } from '../../src/domain/dates';
+import { QuizDB } from '../../src/storage/db';
+import { addQuestions, listQuestions } from '../../src/storage/repo';
+import type { ImportItem } from '../../src/domain/types';
+
+function item(id: string): ImportItem {
+  return {
+    previousResult: null,
+    question: {
+      id, type: 'single', text: `Câu số ${id}?`,
+      choices: [{ id: 'a', text: `Đúng ${id}` }, { id: 'b', text: `Sai ${id}` }],
+      correctIds: ['a'], acceptedAnswers: [], explanation: '', fingerprint: `fp-${id}`,
+    },
+  };
+}
+
+let db: QuizDB;
+let n = 0;
+beforeEach(() => {
+  db = new QuizDB(`review-${n++}`);
+});
+afterEach(async () => {
+  await db.delete();
+});
+
+describe('Review', () => {
+  it('không có câu đến hạn: báo ngày đến hạn kế tiếp và số câu đã thuộc', async () => {
+    await addQuestions(db, [item('1'), item('2')], todayString());
+    const [a, b] = await listQuestions(db);
+    await db.progress.update(a!.id, { box: 2, dueDate: '2099-01-05' });
+    await db.progress.update(b!.id, { box: 4, dueDate: '2099-03-01' });
+    render(
+      <AppDataProvider db={db}>
+        <ReviewScreen />
+      </AppDataProvider>,
+    );
+    await screen.findByText('Hôm nay không còn câu cần ôn');
+    expect(screen.getByText(/05\/01\/2099/)).not.toBeNull();
+    expect(screen.getByText(/Đã thuộc: 1 câu/)).not.toBeNull();
+  });
+
+  it('có câu đến hạn: hiện số câu; ReviewRun làm đúng câu đến hạn', async () => {
+    await addQuestions(db, [item('1'), item('2')], todayString());
+    const [a] = await listQuestions(db);
+    await db.progress.update(a!.id, { box: 1, dueDate: '2000-01-01' });
+    const { unmount } = render(
+      <AppDataProvider db={db}>
+        <ReviewScreen />
+      </AppDataProvider>,
+    );
+    await screen.findByText('câu đến hạn ôn hôm nay');
+    expect(screen.getByText('1', { selector: 'p' })).not.toBeNull();
+    unmount();
+    render(
+      <AppDataProvider db={db}>
+        <ReviewRun />
+      </AppDataProvider>,
+    );
+    await screen.findByText(a!.text);
+  });
+});
