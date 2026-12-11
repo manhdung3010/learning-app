@@ -1,14 +1,31 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AppDataProvider } from '../../src/app/AppData';
 import { LibraryScreen } from '../../src/features/library/LibraryScreen';
 import { QuizDB } from '../../src/storage/db';
-import { addQuestions, getProgressMap, listQuestions } from '../../src/storage/repo';
+import {
+  addQuestions,
+  deleteQuestion,
+  getProgressMap,
+  listQuestions,
+  setNote,
+} from '../../src/storage/repo';
 import { questionFingerprint } from '../../src/domain/normalize';
 import type { ImportItem } from '../../src/domain/types';
+
+vi.mock('../../src/storage/repo', async (orig) => {
+  const actual = await orig<typeof import('../../src/storage/repo')>();
+  return {
+    ...actual,
+    setNote: vi.fn(actual.setNote),
+    deleteQuestion: vi.fn(actual.deleteQuestion),
+  };
+});
+
+const actualRepo = await vi.importActual<typeof import('../../src/storage/repo')>('../../src/storage/repo');
 
 function item(id: string, text: string): ImportItem {
   return {
@@ -24,6 +41,8 @@ function item(id: string, text: string): ImportItem {
 let db: QuizDB;
 let n = 0;
 beforeEach(async () => {
+  vi.mocked(setNote).mockReset().mockImplementation(actualRepo.setNote);
+  vi.mocked(deleteQuestion).mockReset().mockImplementation(actualRepo.deleteQuestion);
   db = new QuizDB(`library-${n++}`);
   await addQuestions(db, [item('1', 'Lưu thông hàng hoá'), item('2', 'Quy luật giá trị'), item('3', 'Tiền tệ')], '2026-12-11');
 });
@@ -114,5 +133,122 @@ describe('LibraryScreen', () => {
     await db.questions.clear();
     setup();
     await screen.findByText('Thư viện trống');
+  });
+
+  it('sửa ghi chú rồi bấm Gắn cờ ngay khi setNote đang chờ không làm mất cờ hoặc ghi chú', async () => {
+    let releaseNote!: () => void;
+    const gate = new Promise<void>((r) => { releaseNote = r; });
+    vi.mocked(setNote).mockImplementationOnce(async (d, id, text) => {
+      await gate;
+      return actualRepo.setNote(d, id, text);
+    });
+
+    setup();
+    await userEvent.click(await screen.findByRole('button', { name: /Tiền tệ/ }));
+    const noteBox = await screen.findByLabelText('Ghi chú của bạn');
+    await userEvent.type(noteBox, 'Ôn kỹ');
+    await userEvent.click(screen.getByRole('button', { name: 'Gắn cờ' }));
+
+    const unflagBtn = await screen.findByRole('button', { name: 'Bỏ cờ' });
+    expect(unflagBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(unflagBtn.hasAttribute('disabled')).toBe(false);
+    expect(screen.getByRole('button', { name: 'Sửa' }).hasAttribute('disabled')).toBe(false);
+    expect(screen.getByRole('button', { name: 'Xoá câu này' }).hasAttribute('disabled')).toBe(false);
+    expect(screen.getByRole('button', { name: 'Đóng' }).hasAttribute('disabled')).toBe(false);
+    expect(setNote).toHaveBeenCalledTimes(1);
+
+    releaseNote();
+    await waitFor(async () => {
+      const p = (await getProgressMap(db)).get('3');
+      expect(p?.note).toBe('Ôn kỹ');
+      expect(p?.flagged).toBe(true);
+    });
+  });
+
+  it('huỷ từ chế độ sửa sau khi lỗi trùng xoá thông báo lỗi khi quay lại xem', async () => {
+    setup();
+    await userEvent.click(await screen.findByRole('button', { name: /Tiền tệ/ }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Sửa' }));
+    fireEvent.change(await screen.findByLabelText('Nội dung câu hỏi'), { target: { value: 'Quy luật giá trị' } });
+    fireEvent.change(screen.getByLabelText('Nội dung lựa chọn 1'), { target: { value: 'Đúng 2' } });
+    fireEvent.change(screen.getByLabelText('Nội dung lựa chọn 2'), { target: { value: 'Sai 2' } });
+    await userEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('trùng');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Huỷ' }));
+    await screen.findByRole('button', { name: 'Gắn cờ' });
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('huỷ từ xác nhận xoá sau khi deleteQuestion lỗi xoá thông báo lỗi khi quay lại xem', async () => {
+    vi.mocked(deleteQuestion).mockRejectedValueOnce(new Error('Không thể xoá'));
+    setup();
+    await userEvent.click(await screen.findByRole('button', { name: /Tiền tệ/ }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Xoá câu này' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Xoá vĩnh viễn' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('Không thể xoá');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Huỷ' }));
+    await screen.findByRole('button', { name: 'Gắn cờ' });
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('lưu ghi chú liên tiếp giữ bản mới nhất và vẫn báo lỗi khi setNote thất bại', async () => {
+    let releaseFirst!: () => void;
+    const firstGate = new Promise<void>((r) => { releaseFirst = r; });
+    vi.mocked(setNote).mockImplementationOnce(async (d, id, text) => {
+      await firstGate;
+      return actualRepo.setNote(d, id, text);
+    });
+
+    setup();
+    await userEvent.click(await screen.findByRole('button', { name: /Tiền tệ/ }));
+    const noteBox = await screen.findByLabelText('Ghi chú của bạn');
+    fireEvent.change(noteBox, { target: { value: 'Bản 1' } });
+    fireEvent.blur(noteBox);
+    fireEvent.change(noteBox, { target: { value: 'Bản 2' } });
+    fireEvent.blur(noteBox);
+
+    releaseFirst();
+    await waitFor(async () => expect((await getProgressMap(db)).get('3')?.note).toBe('Bản 2'));
+
+    vi.mocked(setNote).mockRejectedValueOnce(new Error('Lỗi lưu ghi chú'));
+    fireEvent.change(noteBox, { target: { value: 'Bản 3' } });
+    fireEvent.blur(noteBox);
+    expect((await screen.findByRole('alert')).textContent).toContain('Lỗi lưu ghi chú');
+
+    fireEvent.change(noteBox, { target: { value: 'Bản 4' } });
+    fireEvent.blur(noteBox);
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+    expect((await getProgressMap(db)).get('3')?.note).toBe('Bản 4');
+  });
+
+  it('lỗi setNote đến muộn khi đang/đã xoá câu không hiện lỗi hay văng ngoại lệ', async () => {
+    let rejectNote!: (err: Error) => void;
+    vi.mocked(setNote).mockImplementationOnce(
+      () => new Promise<void>((_, rej) => { rejectNote = rej; }),
+    );
+    let releaseDelete!: () => void;
+    const deleteGate = new Promise<void>((r) => { releaseDelete = r; });
+    vi.mocked(deleteQuestion).mockImplementationOnce(async (d, id) => {
+      await deleteGate;
+      return actualRepo.deleteQuestion(d, id);
+    });
+
+    setup();
+    await userEvent.click(await screen.findByRole('button', { name: /Tiền tệ/ }));
+    const noteBox = await screen.findByLabelText('Ghi chú của bạn');
+    await userEvent.type(noteBox, 'Nháp');
+    await userEvent.click(screen.getByRole('button', { name: 'Xoá câu này' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Xoá vĩnh viễn' }));
+
+    rejectNote(new Error('Không tìm thấy tiến độ của câu 3'));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(screen.queryByRole('alert')).toBeNull();
+
+    releaseDelete();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(async () => expect(await listQuestions(db)).toHaveLength(2));
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });

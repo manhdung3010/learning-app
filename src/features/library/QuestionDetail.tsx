@@ -22,6 +22,11 @@ export function QuestionDetail({ question, onClose }: { question: Question; onCl
   const [saved, setSaved] = useState(false);
   const mounted = useRef(true);
   const inFlight = useRef(false);
+  const noteInFlight = useRef(false);
+  const pendingNote = useRef<string | null>(null);
+  const noteError = useRef<string | null>(null);
+  const deleting = useRef(false);
+  const deleted = useRef(false);
   useEffect(() => {
     mounted.current = true;
     return () => {
@@ -29,11 +34,18 @@ export function QuestionDetail({ question, onClose }: { question: Question; onCl
     };
   }, []);
 
-  /** Chạy một thao tác ghi; bỏ qua nếu đang chạy (chống bấm đúp), không setState sau khi đã gỡ. */
+  function goView() {
+    noteError.current = null;
+    setError(null);
+    setMode('view');
+  }
+
+  /** Chạy một thao tác ghi tường minh (sửa/xoá/gắn cờ); bỏ qua nếu đang chạy (chống bấm đúp), không setState sau khi đã gỡ. */
   async function run(action: () => Promise<void>): Promise<boolean> {
     if (inFlight.current) return false;
     inFlight.current = true;
     setBusy(true);
+    noteError.current = null;
     setError(null);
     try {
       await action();
@@ -47,22 +59,66 @@ export function QuestionDetail({ question, onClose }: { question: Question; onCl
     }
   }
 
+  /** Lưu ghi chú độc lập với `busy`/`inFlight` để blur không khoá hoặc nuốt thao tác bấm nút khác. */
+  async function saveNote(text: string): Promise<void> {
+    if (deleted.current) return;
+    if (noteInFlight.current) {
+      pendingNote.current = text;
+      return;
+    }
+    noteInFlight.current = true;
+    let next: string | null = text;
+    try {
+      while (next !== null && !deleted.current) {
+        const current = next;
+        pendingNote.current = null;
+        if (mounted.current && !deleting.current && !deleted.current && noteError.current !== null) {
+          const prevErr = noteError.current;
+          noteError.current = null;
+          setError((cur) => (cur === prevErr ? null : cur));
+        }
+        try {
+          await setNote(db, question.id, current);
+          if (deleted.current) break;
+          if (pendingNote.current === null) {
+            await refresh();
+          }
+        } catch (e) {
+          if (mounted.current && !deleting.current && !deleted.current && pendingNote.current === null) {
+            const msg = e instanceof Error ? e.message : 'Có lỗi xảy ra, hãy thử lại.';
+            noteError.current = msg;
+            setError(msg);
+          }
+        }
+        next = pendingNote.current;
+      }
+    } finally {
+      noteInFlight.current = false;
+    }
+  }
+
   if (mode === 'confirm-delete') {
     return (
       <div className="space-y-4">
         <p className="font-bold">Xoá câu này và toàn bộ tiến độ của nó? Không thể hoàn tác.</p>
         {error && <p role="alert" className="rounded-2xl bg-bad-bg p-3 font-bold">{error}</p>}
         <div className="flex gap-3">
-          <Button variant="soft" className="flex-1" disabled={busy} onClick={() => setMode('view')}>Huỷ</Button>
+          <Button variant="soft" className="flex-1" disabled={busy} onClick={goView}>Huỷ</Button>
           <Button
             variant="red"
             className="flex-1"
             disabled={busy}
             onClick={() =>
               void run(async () => {
-                await deleteQuestion(db, question.id);
-                await refresh();
-                if (mounted.current) onClose();
+                deleting.current = true;
+                try {
+                  await deleteQuestion(db, question.id);
+                  deleted.current = true;
+                  await refresh();
+                  if (mounted.current) onClose();
+                } finally {
+                  deleting.current = false;
+                }
               })
             }
           >
@@ -83,7 +139,7 @@ export function QuestionDetail({ question, onClose }: { question: Question; onCl
         ))}
         {error && <p role="alert" className="rounded-2xl bg-bad-bg p-3 font-bold">{error}</p>}
         <div className="flex gap-3">
-          <Button variant="soft" className="flex-1" disabled={busy} onClick={() => setMode('view')}>Huỷ</Button>
+          <Button variant="soft" className="flex-1" disabled={busy} onClick={goView}>Huỷ</Button>
           <Button
             className="flex-1"
             disabled={busy || issues.length > 0}
@@ -132,7 +188,7 @@ export function QuestionDetail({ question, onClose }: { question: Question; onCl
         question={question}
         correct={null}
         note={p?.note ?? ''}
-        onNoteSave={(text) => void run(async () => { await setNote(db, question.id, text); await refresh(); })}
+        onNoteSave={(text) => void saveNote(text)}
       />
       {error && <p role="alert" className="rounded-2xl bg-bad-bg p-3 font-bold">{error}</p>}
       <div className="flex flex-wrap gap-3">
@@ -146,9 +202,11 @@ export function QuestionDetail({ question, onClose }: { question: Question; onCl
         </Button>
         <Button
           variant="blue"
+          disabled={busy}
           onClick={() => {
             setDraft(question);
             setSaved(false);
+            noteError.current = null;
             setError(null);
             setMode('edit');
           }}
@@ -157,8 +215,10 @@ export function QuestionDetail({ question, onClose }: { question: Question; onCl
         </Button>
         <Button
           variant="soft"
+          disabled={busy}
           onClick={() => {
             setSaved(false);
+            noteError.current = null;
             setError(null);
             setMode('confirm-delete');
           }}
