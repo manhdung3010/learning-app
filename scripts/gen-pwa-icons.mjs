@@ -41,9 +41,9 @@ function renderIconPng(size) {
     raw[row] = 0;
     for (let x = 0; x < size; x++) {
       const t = y / size;
-      let r = Math.round(139 + (109 - 139) * t);
-      let g = Math.round(92 + (40 - 92) * t);
-      let b = Math.round(246 + (217 - 246) * t);
+      let r = Math.round(244 + (190 - 244) * t);
+      let g = Math.round(114 + (24 - 114) * t);
+      let b = Math.round(182 + (93 - 182) * t);
 
       if (Math.hypot(x - cx, y - cy) <= circleR) {
         r = 255; g = 255; b = 255;
