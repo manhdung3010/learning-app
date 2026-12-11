@@ -34,7 +34,7 @@ export function RunSummary({
     <div className="space-y-4">
       {s.total > 0 && pct >= 80 && <Confetti />}
       <Card className="space-y-2 text-center">
-        <DecorSticker />
+        <DecorSticker placement="inside" />
         <h1 ref={headingRef} tabIndex={-1} className="text-lg font-extrabold text-ink-soft focus:outline-none">{title} · Kết quả</h1>
         <p className="text-6xl font-black text-primary"><CountUp value={s.correct} />/{s.total}</p>
         <p className="font-bold"><CountUp value={pct} suffix="%" /> đúng · {formatClock(durationMs)}</p>

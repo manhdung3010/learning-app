@@ -118,9 +118,9 @@ export function HomeScreen() {
 
       <Card className="space-y-4">
         <DecorSticker />
-        <div className="flex items-center justify-between gap-2">
-          <h1 className="text-2xl font-black">Hôm nay</h1>
-          <span className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-3 py-1 text-sm font-extrabold text-primary">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+          <h1 className="whitespace-nowrap text-2xl font-black">Hôm nay</h1>
+          <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-surface-2 px-3 py-1 text-sm font-extrabold text-primary">
             <Icon name="flame" className="size-4" />
             Chuỗi {streak} ngày
           </span>
