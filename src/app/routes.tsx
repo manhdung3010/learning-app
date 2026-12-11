@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { HomeScreen } from '../features/home/HomeScreen';
+import { ImportScreen } from '../features/import/ImportScreen';
 import { StatsScreen } from '../features/stats/StatsScreen';
 import { EmptyState } from '../ui/EmptyState';
 import type { Route } from './route';
@@ -16,7 +17,7 @@ export function renderRoute(route: Route): ReactNode {
     case '/stats':
       return <StatsScreen />;
     case '/import':
-      return <ComingSoon name="Nhập đề" />;
+      return <ImportScreen />;
     case '/library':
       return <ComingSoon name="Thư viện" />;
     case '/practice':
