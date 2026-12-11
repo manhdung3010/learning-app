@@ -10,6 +10,7 @@ import { reviseParsed } from '../../importer/revise';
 import { addQuestions, mergeDuplicateQuestions } from '../../storage/repo';
 import { Button, Card, Chip } from '../../ui/Clay';
 import { Icon } from '../../ui/Icon';
+import { ModalArt } from '../../ui/ModalArt';
 import { cx } from '../../ui/cx';
 import { QuestionEditor } from '../shared/QuestionEditor';
 
@@ -101,6 +102,7 @@ export function ImportScreen() {
   if (stage === 'done') {
     return (
       <Card className="mt-4 space-y-4 text-center">
+        <ModalArt keyword="thanks" />
         <h1 className="text-2xl font-black">Đã nhập {saved.added} câu</h1>
         {saved.wrong > 0 && (
           <p className="text-ink-soft">{saved.wrong} câu bạn từng làm sai đã vào lịch ôn ngay hôm nay.</p>
