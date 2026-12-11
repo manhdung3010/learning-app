@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Đổi giao diện sang phong cách kẹo pastel (hồng–kem) và hiển thị linh vật thành một cặp Shin + mèo (cùng trạng thái), cả hai lấy từ ảnh/GIF người dùng đặt trong thư mục.
+**Goal:** Đổi giao diện sang phong cách kẹo pastel (hồng–kem), hiển thị linh vật thành một cặp Shin + mèo (cùng trạng thái) và rải hình trang trí (Shin, Bạch Tuyết, các bạn, mèo) trong giao diện; tất cả lấy từ ảnh/GIF người dùng đặt trong thư mục.
 
-**Architecture:** Đổi giá trị các token màu/bo góc trong `src/index.css` (giữ nguyên tên token nên không phải sửa component). Tổng quát hóa bộ nạp ảnh linh vật để nạp thêm `assets/cat/<trạng thái>/`. `Mascot` hiện Shin kèm mèo cạnh nhau, mèo có thể tắt bằng cài đặt `showCat`. Thêm hàm chọn lời chào theo giờ/chuỗi ngày dùng ở Trang chủ.
+**Architecture:** Đổi giá trị các token màu/bo góc trong `src/index.css` (giữ nguyên tên token nên không phải sửa component). Tổng quát hóa bộ nạp ảnh linh vật để nạp thêm `assets/cat/<trạng thái>/`. `Mascot` hiện Shin kèm mèo cạnh nhau, mèo có thể tắt bằng cài đặt `showCat`. Thêm hàm chọn lời chào theo giờ/chuỗi ngày dùng ở Trang chủ, và `DecorSticker` (kho `assets/decor/`, tối đa 1 hình mỗi màn, tắt được bằng `showDecor`).
 
 **Tech Stack:** React 18 + TypeScript, Vite, Tailwind CSS v4 (`@theme`), Dexie, Vitest + Testing Library + axe-core, vite-plugin-pwa.
 
@@ -18,10 +18,11 @@ Spec gốc: `docs/superpowers/specs/2026-12-11-pastel-shin-cat-ui-design.md`.
 - Không vẽ SVG mèo mới. Chưa có ảnh mèo thì chỉ hiện Shin (SVG Shin gốc hiện có vẫn là dự phòng khi thiếu ảnh Shin).
 - Ảnh Shin và ảnh mèo là ảnh cá nhân: **không commit** (`.gitignore` đã/sẽ chặn), chỉ giữ `.gitkeep` và `README.md`.
 - Giữ nguyên tên token CSS hiện có; giữ nguyên chữ ký công khai của `Mascot` (chỉ thêm prop tùy chọn).
-- Sau mỗi task chạy `npm test` và `npm run typecheck`; Task 1, 4 và 6 chạy thêm `npm run build`. Chỉ báo xong khi đạt; nếu lỗi, báo nguyên văn.
+- Sau mỗi task chạy `npm test` và `npm run typecheck`; Task 1, 4, 6 và 7 chạy thêm `npm run build`. Chỉ báo xong khi đạt; nếu lỗi, báo nguyên văn.
 - Nhánh làm việc: tạo `feat/pastel-shin-cat-ui` từ `master`. Không làm trực tiếp trên `master`.
 - Quy ước commit: kết thúc mỗi commit bằng dòng `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
-- Ngoài phạm vi (không làm): thú cưng lớn dần, phụ kiện, bánh quy, nổ sticker, mèo nhìn theo ngón tay, màn tải riêng.
+- Ngoài phạm vi (không làm): thú cưng lớn dần, phụ kiện, bánh quy, nổ sticker, mèo nhìn theo ngón tay, màn tải riêng, đổi màu icon PWA (`public/icons/icon.svg`, `icon-192.png`, `icon-512.png` vẫn tím — chỉ đổi `theme_color`/`background_color`), dừng ảnh GIF khi bật "Giảm hiệu ứng".
+- Giới hạn đã biết: "Giảm hiệu ứng"/`prefers-reduced-motion` chỉ tắt hoạt ảnh CSS của khung linh vật; ảnh GIF do người dùng đặt vẫn tự chạy. Ghi điều này trong `assets/cat/README.md` (khuyên dùng WebP/PNG tĩnh nếu nhạy cảm với chuyển động hoặc tắt mèo trong Cài đặt).
 
 ## File Structure
 
@@ -39,6 +40,8 @@ Spec gốc: `docs/superpowers/specs/2026-12-11-pastel-shin-cat-ui-design.md`.
 | `src/ui/Mascot.tsx` | Hiện cặp Shin + mèo |
 | `src/features/home/HomeScreen.tsx` | Dùng `pickGreetingLine` cho câu chào mặc định |
 | `assets/mascot/README.md` | Nhắc thư mục mèo |
+| `src/ui/decorAssets.ts`, `src/ui/DecorSticker.tsx`, `assets/decor/*` | Hình trang trí ngẫu nhiên, `aria-hidden`, tắt bằng `showDecor` |
+| `src/ui/Clay.tsx` | `Card` thêm `relative` để đặt sticker góc thẻ |
 | `tests/ui/mascot.test.tsx`, `tests/features/settings.test.tsx`, `tests/storage/backup.test.ts`, `tests/features/welcome-dashboard.test.tsx`, `tests/a11y/screens.test.tsx` | Test mới/cập nhật |
 
 ---
@@ -464,7 +467,7 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 
 - [ ] **Step 1: Viết test thất bại**
 
-Thêm vào cuối `tests/ui/mascot.test.tsx` (thêm `import 'fake-indexeddb/auto';` và import `waitFor`, `AppDataProvider`, `QuizDB`, `updateSettings` ở đầu file):
+Trong `tests/ui/mascot.test.tsx`, **gộp các import dưới đây vào khối import ở đầu file** (không dán giữa file). `import 'fake-indexeddb/auto';` đặt làm import đầu tiên, trước mọi import dùng `QuizDB`; với `waitFor`, gộp vào import `@testing-library/react` đã có thay vì tạo dòng import trùng.
 
 ```tsx
 import 'fake-indexeddb/auto';
@@ -472,7 +475,11 @@ import { waitFor } from '@testing-library/react';
 import { AppDataProvider } from '../../src/app/AppData';
 import { QuizDB } from '../../src/storage/db';
 import { updateSettings } from '../../src/storage/repo';
+```
 
+Rồi thêm vào cuối file:
+
+```tsx
 const EMPTY = { greet: [], correct: [], wrong: [], goal: [], sleepy: [] };
 
 describe('Mascot cặp Shin + mèo', () => {
@@ -588,7 +595,9 @@ export function Mascot({
   className?: string;
 }) {
   const appData = useOptionalAppData();
-  const catEnabled = showCat ?? appData?.settings.showCat !== false;
+  // Trong lúc AppData đang tải, settings là DEFAULT_SETTINGS (showCat = true): ẩn mèo
+  // để người đã tắt mèo không thấy nó nháy lên rồi biến mất. Không có provider thì mặc định hiện.
+  const catEnabled = showCat ?? (appData ? !appData.loading && appData.settings.showCat !== false : true);
   const customSrc = useMemo(() => pickMascotAsset(assets, state, rng), [assets, state, rng]);
   const catSrc = useMemo(
     () => (catEnabled ? pickMascotAsset(catAssets, state, rng) : null),
@@ -628,6 +637,10 @@ export function Mascot({
 
 Run: `npm test && npm run typecheck && npm run build`
 Expected: PASS sạch (các test linh vật cũ vẫn đạt vì thiếu ảnh mèo thì chỉ hiện Shin).
+
+Lưu ý: vì mèo chỉ hiện sau khi `AppData` tải xong, bất kỳ test nào render `Mascot` trong `AppDataProvider` và mong thấy mèo phải dùng `await findBy…`/`waitFor` thay vì kiểm tra đồng bộ.
+
+Lưu ý: vì mèo chỉ hiện sau khi `AppData` tải xong, bất kỳ test nào render `Mascot` trong `AppDataProvider` và mong thấy mèo phải dùng `await findBy…`/`waitFor` thay vì kiểm tra đồng bộ.
 
 - [ ] **Step 5: Commit**
 
@@ -738,21 +751,40 @@ export function pickGreetingLine(
 
 - [ ] **Step 4: Dùng ở Trang chủ**
 
-`src/features/home/HomeScreen.tsx`: sửa import `MascotState`:
+`src/features/home/HomeScreen.tsx`:
+
+(a) Sửa import React và `MascotState`:
 
 ```tsx
+import { useMemo, useState } from 'react';
+...
 import { pickGreetingLine, type MascotState } from '../../ui/mascotAssets';
 ```
 
-và thay câu cuối của `mascotMessage`:
+(b) **Câu chào phải ổn định giữa các lần render.** `pickGreetingLine` dùng `Math.random()`; nếu gọi thẳng trong thân component, lời thoại sẽ nhảy sang câu khác mỗi khi `HomeScreen` render lại (bấm "Ẩn lời nhắc sao lưu", `refresh()` xong, đổi `today`). Vì vậy dùng `useMemo`, và hook phải đặt **trước** dòng `if (questions.length === 0) return <WelcomeScreen />` (quy tắc hook). Do đó chuyển dòng tính `streak` lên trước dòng return đó (đây là hàm thuần, an toàn):
+
+```tsx
+  const { questions, progress, attempts, settings, today } = useAppData();
+  const [hideBackupHint, setHideBackupHint] = useState(false);
+  const streak = computeEffectiveStreak(settings.lastStudyDate, settings.streak, today);
+  const greeting = useMemo(() => pickGreetingLine(new Date(), streak), [streak, today]);
+
+  if (questions.length === 0) return <WelcomeScreen />;
+```
+
+và xoá dòng `const streak = ...` cũ (hiện ở khoảng dòng 33). Nếu quy tắc lint `react-hooks/exhaustive-deps` bật và phàn nàn về `today`, thêm chú thích `// today: làm mới câu chào mỗi ngày` thay vì bỏ `today` khỏi deps.
+
+(c) Thay câu cuối của `mascotMessage`:
 
 ```tsx
       : due > 0
         ? `Hôm nay có ${due} câu đến hạn ôn — xử lý trước cho nhẹ đầu nào!`
-        : pickGreetingLine(new Date(), streak);
+        : greeting;
 ```
 
 (Dòng `'Đang rất đều tay! Tiếp tục chinh phục thêm câu mới nhé.'` bị thay thế.)
+
+(d) Thêm một test trong `tests/features/welcome-dashboard.test.tsx` kiểm tra tính ổn định: render `HomeScreen` với dữ liệu không có câu đến hạn và chưa đạt mục tiêu, đọc lời thoại trong bong bóng, bấm "Ẩn lời nhắc sao lưu" (hoặc gọi `rerender`), rồi khẳng định lời thoại **không đổi**. Có thể `vi.spyOn(Math, 'random')` trả các giá trị khác nhau ở mỗi lần gọi để làm lỗi hiện rõ nếu câu bị chọn lại.
 
 - [ ] **Step 5: Chạy test, typecheck**
 
@@ -770,7 +802,256 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 
 ---
 
-### Task 6: Ảnh mèo, trợ năng và kiểm tra cuối
+### Task 6: Hình trang trí rải trong giao diện (`DecorSticker`, `assets/decor/`, công tắc `showDecor`)
+
+**Files:**
+- Create: `src/ui/decorAssets.ts`, `src/ui/DecorSticker.tsx`, `tests/ui/decor.test.tsx`
+- Create: `assets/decor/.gitkeep`, `assets/decor/README.md`
+- Modify: `.gitignore`, `src/ui/Clay.tsx:4-6` (`Card` thêm `relative`), `src/domain/types.ts`, `src/storage/backup.ts`, `src/features/settings/SettingsScreen.tsx`
+- Modify (gắn sticker, tối đa 1 hình/màn): `src/features/home/HomeScreen.tsx:115`, `src/features/stats/StatsScreen.tsx:71`, `src/features/practice/PracticeScreen.tsx:45`, `src/features/flashcard/FlashcardScreen.tsx:45`, `src/features/review/ReviewScreen.tsx:36`, `src/features/settings/SettingsScreen.tsx:172`, `src/features/run/RunSummary.tsx:32`, `src/ui/EmptyState.tsx`
+- Test: `tests/storage/backup.test.ts`, `tests/features/settings.test.tsx`
+
+**Interfaces:**
+- Consumes: `useOptionalAppData` (Task 3), `SettingsRecord`, `DEFAULT_SETTINGS`, `parseBackup`, `Chip`, `Card`.
+- Produces: `pickDecorAsset(urls: readonly string[], rng?: () => number): string | null`; `DecorSticker({ className?, assets?, show?, rng? })`; `SettingsRecord.showDecor?: boolean` (mặc định `true`).
+
+- [ ] **Step 1: Viết test thất bại**
+
+Tạo `tests/ui/decor.test.tsx`:
+
+```tsx
+// @vitest-environment jsdom
+import 'fake-indexeddb/auto';
+import { describe, expect, it } from 'vitest';
+import { render, waitFor } from '@testing-library/react';
+import { AppDataProvider } from '../../src/app/AppData';
+import { pickDecorAsset } from '../../src/ui/decorAssets';
+import { DecorSticker } from '../../src/ui/DecorSticker';
+import { QuizDB } from '../../src/storage/db';
+import { updateSettings } from '../../src/storage/repo';
+
+describe('pickDecorAsset', () => {
+  it('chọn theo rng và trả null khi trống', () => {
+    expect(pickDecorAsset(['/a.gif', '/b.gif'], () => 0)).toBe('/a.gif');
+    expect(pickDecorAsset(['/a.gif', '/b.gif'], () => 0.99)).toBe('/b.gif');
+    expect(pickDecorAsset([], () => 0.5)).toBeNull();
+  });
+});
+
+describe('DecorSticker', () => {
+  it('hiện ảnh trang trí: alt rỗng, aria-hidden, không nhận chạm', () => {
+    const { container } = render(<DecorSticker assets={['/d/shiro.gif']} rng={() => 0} />);
+    const img = container.querySelector('img')!;
+    expect(img.getAttribute('src')).toBe('/d/shiro.gif');
+    expect(img.getAttribute('alt')).toBe('');
+    expect(container.firstElementChild!.getAttribute('aria-hidden')).toBe('true');
+    expect(container.firstElementChild!.className).toContain('pointer-events-none');
+  });
+
+  it('không hiện gì khi kho ảnh trống hoặc show=false', () => {
+    expect(render(<DecorSticker assets={[]} />).container.firstChild).toBeNull();
+    expect(render(<DecorSticker assets={['/d/a.gif']} show={false} />).container.firstChild).toBeNull();
+  });
+
+  it('theo cài đặt showDecor trong AppData', async () => {
+    const db = new QuizDB('decor-setting');
+    try {
+      await updateSettings(db, { showDecor: false });
+      const { container } = render(
+        <AppDataProvider db={db}>
+          <DecorSticker assets={['/d/a.gif']} rng={() => 0} />
+        </AppDataProvider>,
+      );
+      await waitFor(() => expect(container.querySelector('img')).toBeNull());
+    } finally {
+      await db.delete();
+    }
+  });
+});
+```
+
+Trong `tests/storage/backup.test.ts` thêm vào mảng `bad` (sau mục `showCat là số`):
+
+```ts
+    ['settings.showDecor không phải boolean', (b) => (b.settings = { ...(b.settings ?? {}), showDecor: 'no' })],
+```
+
+Trong `tests/features/settings.test.tsx` thêm test:
+
+```tsx
+  it('công tắc "Hình trang trí" mặc định bật và lưu showDecor khi bấm', async () => {
+    render(
+      <AppDataProvider db={db}>
+        <SettingsScreen />
+      </AppDataProvider>,
+    );
+    await screen.findByRole('heading', { name: 'Cài đặt' });
+    const btn = screen.getByRole('button', { name: /Trang trí đang hiện/ });
+    expect(btn.getAttribute('aria-pressed')).toBe('true');
+    await userEvent.click(btn);
+    await waitFor(async () => {
+      expect((await getSettings(db)).showDecor).toBe(false);
+    });
+    expect(screen.getByRole('button', { name: /Trang trí đang ẩn/ })).toBeTruthy();
+  });
+```
+
+- [ ] **Step 2: Chạy test để xác nhận thất bại**
+
+Run: `npx vitest run tests/ui/decor.test.tsx tests/storage/backup.test.ts tests/features/settings.test.tsx`
+Expected: FAIL (module chưa tồn tại, chưa có `showDecor`).
+
+- [ ] **Step 3: Cài đặt kho ảnh**
+
+Tạo `src/ui/decorAssets.ts`:
+
+```ts
+export function pickDecorAsset(
+  urls: readonly string[],
+  rng: () => number = Math.random,
+): string | null {
+  if (urls.length === 0) return null;
+  const idx = Math.min(urls.length - 1, Math.max(0, Math.floor(rng() * urls.length)));
+  return urls[idx] ?? null;
+}
+```
+
+Tạo `src/ui/DecorSticker.tsx`:
+
+```tsx
+import { useMemo } from 'react';
+import { useOptionalAppData } from '../app/AppData';
+import { cx } from './cx';
+import { pickDecorAsset } from './decorAssets';
+
+const RAW_DECOR = import.meta.glob<string>(
+  '/assets/decor/*.{png,webp,gif,svg,PNG,WEBP,GIF,SVG}',
+  { eager: true, import: 'default' },
+);
+const BUNDLED_DECOR: string[] = Object.values(RAW_DECOR).sort();
+
+/** Hình trang trí nhỏ, nghiêng nhẹ, đặt trong phần tử cha có `relative` (ví dụ Card). */
+export function DecorSticker({
+  className,
+  assets = BUNDLED_DECOR,
+  show,
+  rng = Math.random,
+}: {
+  className?: string;
+  assets?: readonly string[];
+  show?: boolean;
+  rng?: () => number;
+}) {
+  const appData = useOptionalAppData();
+  const enabled = show ?? appData?.settings.showDecor !== false;
+  const src = useMemo(() => (enabled ? pickDecorAsset(assets, rng) : null), [enabled, assets, rng]);
+  if (!src) return null;
+  return (
+    <div
+      aria-hidden="true"
+      className={cx(
+        'anim-pop pointer-events-none absolute -top-5 right-3 size-12 -rotate-6 select-none min-[400px]:size-14',
+        className,
+      )}
+    >
+      <img src={src} alt="" className="size-full rounded-2xl object-contain" />
+    </div>
+  );
+}
+```
+
+> `rng` mặc định là `Math.random` ổn định nên `useMemo` chỉ chọn lại khi kho ảnh/`enabled` đổi.
+
+- [ ] **Step 4: Thư mục, `.gitignore`, `Card`**
+
+Tạo `assets/decor/.gitkeep` (rỗng) và `assets/decor/README.md`:
+
+```markdown
+# Hình trang trí rải trong giao diện
+
+Thả bất kỳ ảnh/GIF nào (`PNG`, `WebP`, `GIF`, `SVG`) nền trong suốt vào thư mục này — Shin, Bạch Tuyết, mèo, các bạn trong phim… Không cần chia theo trạng thái. Mỗi lần hiện, ứng dụng chọn ngẫu nhiên một ảnh. Ảnh nhỏ gọn (dưới ~2 MB, tối đa 8 MB để dùng được ngoại tuyến), hình vuông hoặc gần vuông. Ảnh cá nhân không bị đưa vào git (xem `.gitignore`). Tắt trong Cài đặt bằng "Hình trang trí".
+```
+
+Thêm vào cuối `.gitignore`:
+
+```
+assets/decor/*.png
+assets/decor/*.webp
+assets/decor/*.gif
+assets/decor/*.svg
+```
+
+`src/ui/Clay.tsx` dòng 5: đổi `'clay bg-surface p-5'` thành `'clay relative bg-surface p-5'`.
+
+- [ ] **Step 5: Cài đặt `showDecor`**
+
+`src/domain/types.ts`: thêm sau `showCat?: boolean;`:
+
+```ts
+  /** Hiện hình trang trí rải trong giao diện; thiếu trường này coi như true. */
+  showDecor?: boolean;
+```
+
+và `showDecor: true,` vào `DEFAULT_SETTINGS` (sau `showCat: true,`).
+
+`src/storage/backup.ts`: ngay dưới khối kiểm tra `showCat` thêm:
+
+```ts
+  if (isRecord(data.settings) && 'showDecor' in data.settings && typeof data.settings.showDecor !== 'boolean') {
+    throw new BackupError('Cài đặt "Hình trang trí" trong bản sao lưu không hợp lệ');
+  }
+```
+
+`src/features/settings/SettingsScreen.tsx`: ngay sau khối "Mèo bên cạnh Shin" thêm:
+
+```tsx
+        <div className="flex items-center justify-between gap-3 pt-1">
+          <div>
+            <p className="font-extrabold">Hình trang trí</p>
+            <p className="text-xs font-bold text-ink-soft">
+              Nhân vật nhỏ rải trong giao diện cho vui mắt.
+            </p>
+          </div>
+          <Chip
+            selected={settings.showDecor !== false}
+            onClick={() => void patch({ showDecor: settings.showDecor === false })}
+          >
+            {settings.showDecor !== false ? 'Trang trí đang hiện' : 'Trang trí đang ẩn'}
+          </Chip>
+        </div>
+```
+
+- [ ] **Step 6: Gắn sticker (mỗi màn tối đa 1 hình, là con đầu tiên của Card)**
+
+Thêm `import { DecorSticker } from '../../ui/DecorSticker';` (hoặc `'./DecorSticker'` trong `src/ui`) và chèn `<DecorSticker />` làm phần tử con **đầu tiên** của các Card sau:
+- `HomeScreen.tsx:115` — Card đầu (thẻ Hôm nay), `<DecorSticker />`.
+- `StatsScreen.tsx:71` — Card "Tỉ lệ đúng theo thời gian".
+- `PracticeScreen.tsx:45` — Card cấu hình luyện tập.
+- `FlashcardScreen.tsx:45` — Card cấu hình flashcard.
+- `ReviewScreen.tsx:36` — Card số câu đến hạn.
+- `SettingsScreen.tsx:172` — Card "Hiển thị & Trợ năng".
+- `RunSummary.tsx:32` — Card kết quả.
+- `src/ui/EmptyState.tsx` — trong `<Card ...>` đầu tiên.
+
+Thư viện (`LibraryScreen`) không có Card đầu trang nên không gắn.
+
+- [ ] **Step 7: Chạy test, typecheck, build**
+
+Run: `npm test && npm run typecheck && npm run build`
+Expected: PASS sạch. Nếu `tests/ui/clay.test.tsx` đang khóa `className` của `Card`, cập nhật cho có `relative`.
+
+- [ ] **Step 8: Commit**
+
+```bash
+git add src tests assets/decor .gitignore
+git commit -m "feat(ui): decorative DecorSticker pool with showDecor setting placed on main screens
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
+```
+
+---
+
+### Task 7: Ảnh mèo/trang trí, trợ năng và kiểm tra cuối
 
 **Files:**
 - Modify: `tests/a11y/screens.test.tsx` (thêm axe cho `Mascot` có mèo)
@@ -821,9 +1102,12 @@ git commit -m "test(a11y): axe coverage for the Shin + cat mascot pair
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 ```
 
-- [ ] **Step 4 (người điều phối, cần người dùng xác nhận trước khi tải): ảnh mèo**
+- [ ] **Step 4 (người điều phối, cần người dùng xác nhận trước khi tải): ảnh mèo và ảnh trang trí**
 
-Hỏi người dùng xác nhận trước khi tải (nguồn, số lượng, dung lượng). Sau khi được đồng ý: từ GIPHY (`giphy.com/explore/cat-stickers`, tìm theo từ khóa `cute cat hello`, `cute cat happy`, `cute cat cry`, `cute cat clap`, `cute cat sleep`), chọn ~3 sticker nền trong suốt mỗi trạng thái, mỗi file dưới 2 MB, đặt tên ngắn không dấu (ví dụ `hello-1.gif`) vào `assets/cat/<trạng thái>/`. Xem từng ảnh, loại ảnh có logo/watermark. Không tạo ảnh giả; thiếu ảnh nào thì báo. Chạy `git status` xác nhận ảnh không xuất hiện (đã bị `.gitignore`).
+Hỏi người dùng xác nhận trước khi tải (nguồn, tên file, dung lượng). Sau khi được đồng ý, tải từ GIPHY (`media.giphy.com/media/<id>/giphy.gif`) vào thư mục tạm, xem từng ảnh, loại ảnh có logo/watermark hoặc nặng hơn 2 MB, rồi đặt tên ngắn không dấu:
+- Mèo (15 ứng viên đã kiểm tra dung lượng bằng `HEAD`): vào `assets/cat/<greet|correct|wrong|goal|sleepy>/`, ~3 ảnh mỗi trạng thái.
+- Trang trí (nhân vật trong Shin và mèo): vào `assets/decor/`, gồm Bạch Tuyết (`key9OQxTnQAh257OT8`), Misae giận (`lmvDxmcGCgqUJCO64J`), Nene giận (`YO5IbjjlS3GFLBs03P`), Hiroshi xin lỗi (`Uv7jgxwTFaTGWlaQcR`), Action Kamen (`Yrqlws6xI0HgAENKwe`), Shin yêu (`Yqca8Va3MMmx2e5EYb`, `WUx7865lOue11lSGAO`) cùng vài ảnh Shin/mèo đã có.
+Không tạo ảnh giả; thiếu ảnh nào thì báo. Chạy `git status` xác nhận ảnh không xuất hiện (đã bị `.gitignore`).
 
 - [ ] **Step 5 (người điều phối): kiểm tra thủ công 390×844, sáng và tối**
 
@@ -845,7 +1129,8 @@ Gói diff `master..HEAD` cho reviewer độc lập; sửa Critical/Important tro
 | 3.4 `showCat` (kiểu, mặc định, gộp bản ghi cũ), kiểm tra khi khôi phục, công tắc | Task 3 |
 | 3.5 Lời thoại theo giờ và chuỗi ngày, hàm nhận `now`/`streak` | Task 5 |
 | 4 Các màn hình dùng cặp | Task 4 (mọi nơi gọi `Mascot` tự hưởng), Task 5 (Trang chủ) |
-| 5 Ảnh mèo từ GIPHY, xác nhận người dùng | Task 6 Step 4 |
-| 6 Kiểm thử: đơn vị, component, axe, tương phản, thủ công | Task 1–6 |
+| 3.6 Hình trang trí `assets/decor/`, `DecorSticker`, `showDecor`, mức vừa (tối đa 1 hình/màn) | Task 6 |
+| 5 Ảnh mèo/Shin/nhân vật phụ từ GIPHY, xác nhận người dùng | Task 7 Step 4 |
+| 6 Kiểm thử: đơn vị, component, axe, tương phản, thủ công | Task 1–7 |
 
-**Lưu ý lệch spec:** Welcome giữ nguyên lời chào riêng của màn hình (không đổi theo giờ); lời chào theo giờ/chuỗi ngày áp dụng ở Trang chủ khi không có câu đến hạn.
+**Lưu ý lệch spec:** Thư viện không có Card đầu trang nên không gắn sticker (các màn còn lại có). Welcome giữ nguyên lời chào riêng của màn hình (không đổi theo giờ); lời chào theo giờ/chuỗi ngày áp dụng ở Trang chủ khi không có câu đến hạn.

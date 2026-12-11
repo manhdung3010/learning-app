@@ -54,6 +54,12 @@ Tiêu chí thành công:
 - Thêm tập câu chào theo khung giờ (sáng/chiều/tối) và theo chuỗi ngày (ví dụ mốc 3, 7 ngày) vào `MASCOT_LINES` hoặc hàm chọn mới. Mỗi mốc 2–3 câu, giọng tinh nghịch, ngắn.
 - Hàm chọn nhận `now` và `streak` để test được; không đổi chữ ký các hàm hiện có.
 
+### 3.6 Hình trang trí rải trong giao diện (mức "vừa")
+- Thư mục `assets/decor/` chứa ảnh/GIF bất kỳ (Shin, Bạch Tuyết, Misae, Action Kamen, mèo, các bạn…), không chia theo trạng thái; không commit (`.gitignore`).
+- Thành phần `DecorSticker`: ảnh nhỏ nghiêng nhẹ ở góc trên phải của `Card`, `aria-hidden`, `alt=""`, `pointer-events-none`; chọn ngẫu nhiên từ kho; thiếu ảnh hoặc `showDecor=false` thì không hiện; hoạt ảnh `anim-pop` bị tắt theo chế độ giảm chuyển động.
+- Mức "vừa": tối đa 1 hình mỗi màn, ở Trang chủ, Thống kê, Luyện tập, Flashcard, Ôn tập, Cài đặt, Tổng kết và màn trống (`EmptyState`). Thư viện không gắn vì không có Card đầu trang. Không đặt trong thanh điều hướng hay khu vực đang làm bài.
+- Cài đặt `showDecor` (mặc định `true`, kiểm tra như `showCat` khi khôi phục sao lưu) và công tắc "Hình trang trí".
+
 ## 4. Các màn hình
 
 | Màn hình | Thay đổi |
@@ -62,12 +68,13 @@ Tiêu chí thành công:
 | Luyện tập, Ôn tập (`QuizRunner`) | Cặp cỡ `sm`, đúng→`correct`, sai→`wrong`; mèo thu nhỏ trên mobile |
 | Flashcard | Cặp cỡ `sm` như hiện có |
 | Tổng kết (`RunSummary`) | Đạt mục tiêu→`goal` cho cả hai |
-| Cài đặt | Thêm công tắc `showCat` |
+| Cài đặt | Thêm công tắc `showCat` và `showDecor` |
 | Các thẻ, nút, thanh điều hướng | Hưởng bảng màu pastel qua token, không đổi bố cục |
 
 ## 5. Ảnh mèo cần có
 
-- Khoảng 3 sticker mỗi trạng thái (greet, correct, wrong, goal, sleepy), GIF/WebP nền trong suốt, mỗi file dưới 2 MB, tên ngắn không dấu (ví dụ `hello-1.gif`).
+- Mèo: khoảng 3 sticker mỗi trạng thái (greet, correct, wrong, goal, sleepy), GIF/WebP nền trong suốt, mỗi file dưới 2 MB, tên ngắn không dấu (ví dụ `hello-1.gif`).
+- Trang trí: nhân vật trong Shin (Bạch Tuyết, Misae, Nene, Hiroshi, Action Kamen…) và mèo, đặt chung trong `assets/decor/`. GIPHY ít ảnh các nhân vật phụ (Kazama, Masao, Boo-chan, Himawari vui không có); muốn đủ thì tìm nguồn khác, cần người dùng quyết.
 - Tải từ GIPHY, dùng riêng trên máy người dùng, không phát hành. Việc tải được xác nhận với người dùng trước khi thực hiện. Ảnh nào thiếu thì để trống và báo, không tạo ảnh giả.
 
 ## 6. Kiểm thử
