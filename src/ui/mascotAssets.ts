@@ -189,3 +189,10 @@ export function pickCast({
     return { kind, src: pickFrom(pool, used, rng) };
   });
 }
+
+/** Trạng thái linh vật theo kết quả: >= 80% mừng, >= 50% vui, còn lại buồn; không có câu nào thì chào. */
+export function moodForScore(score: number, total: number): MascotState {
+  if (!(total > 0)) return 'greet';
+  const pct = score / total;
+  return pct >= 0.8 ? 'goal' : pct >= 0.5 ? 'correct' : 'wrong';
+}

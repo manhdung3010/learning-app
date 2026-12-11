@@ -64,3 +64,18 @@ describe('pickCast', () => {
     expect(c[0]).toEqual({ kind: 'shin', src: null });
   });
 });
+
+import { moodForScore } from '../../src/ui/mascotAssets';
+
+describe('moodForScore', () => {
+  it('chia theo mốc 80% và 50%', () => {
+    expect(moodForScore(8, 10)).toBe('goal');
+    expect(moodForScore(7, 10)).toBe('correct');
+    expect(moodForScore(5, 10)).toBe('correct');
+    expect(moodForScore(4, 10)).toBe('wrong');
+    expect(moodForScore(0, 10)).toBe('wrong');
+  });
+  it('không có câu nào thì chào', () => {
+    expect(moodForScore(0, 0)).toBe('greet');
+  });
+});

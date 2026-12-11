@@ -7,6 +7,8 @@ import { getAttempt } from '../../storage/repo';
 import { Button, Card, Chip } from '../../ui/Clay';
 import { EmptyState } from '../../ui/EmptyState';
 import { Icon } from '../../ui/Icon';
+import { Mascot } from '../../ui/Mascot';
+import { moodForScore } from '../../ui/mascotAssets';
 import { FeedbackPanel } from '../shared/FeedbackPanel';
 import { QuestionView } from '../shared/QuestionView';
 
@@ -92,6 +94,10 @@ export function ExamResult({ id }: { id: string | null }) {
           {attempt.score}/{attempt.total} câu đúng · {formatClock(attempt.durationMs)}
         </p>
         <p className="text-sm text-ink-soft">{wrongCount} sai · {blankCount} chưa làm</p>
+        <Mascot
+          className="pt-2 text-left"
+          state={moodForScore(attempt.score, attempt.total)}
+        />
       </Card>
 
       <div className="flex flex-wrap gap-3">
