@@ -87,7 +87,7 @@ export function ShapeIcon({ kind }: { kind: FxKind }) {
  */
 export function BackgroundFX({ show }: { show?: boolean }) {
   const appData = useOptionalAppData();
-  const enabled = show ?? (appData ? !appData.loading && appData.settings.showDecor !== false : true);
+  const enabled = show ?? (appData ? !appData.loading && appData.settings.showDecor !== false && appData.settings.showFx !== false : true);
   if (!enabled) return null;
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">

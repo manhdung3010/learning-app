@@ -30,6 +30,21 @@ describe('BackgroundFX', () => {
     expect(container.firstElementChild).toBeNull();
   });
 
+  it('ẩn khi tắt "Hiệu ứng động" trong cài đặt', async () => {
+    const db = new QuizDB('bgfx-fx-off');
+    try {
+      await updateSettings(db, { showFx: false });
+      const { container } = render(
+        <AppDataProvider db={db}>
+          <BackgroundFX />
+        </AppDataProvider>,
+      );
+      await waitFor(() => expect(container.querySelector('.fx-shape')).toBeNull());
+    } finally {
+      await db.delete();
+    }
+  });
+
   it('ẩn khi tắt "Hình trang trí" trong cài đặt', async () => {
     const db = new QuizDB('bgfx-off');
     try {

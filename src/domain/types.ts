@@ -97,6 +97,8 @@ export interface SettingsRecord {
   showCat?: boolean;
   /** Hiện hình trang trí rải trong giao diện; thiếu trường này coi như true. */
   showDecor?: boolean;
+  /** Hiện hiệu ứng động (nền, nhân vật chạy, tia lấp lánh, pháo giấy); thiếu trường này coi như true. */
+  showFx?: boolean;
 }
 
 export const DEFAULT_SETTINGS: SettingsRecord = {
@@ -111,4 +113,5 @@ export const DEFAULT_SETTINGS: SettingsRecord = {
   reducedMotion: false,
   showCat: true,
   showDecor: true,
+  showFx: true,
 };

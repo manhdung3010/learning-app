@@ -271,6 +271,21 @@ export function SettingsScreen() {
             {settings.showDecor !== false ? 'Trang trí đang hiện' : 'Trang trí đang ẩn'}
           </Chip>
         </div>
+
+        <div className="flex items-center justify-between gap-3 pt-1">
+          <div>
+            <p className="font-extrabold">Hiệu ứng động</p>
+            <p className="text-xs font-bold text-ink-soft">
+              Nền chuyển động, nhân vật chạy nhảy, tia lấp lánh và pháo giấy.
+            </p>
+          </div>
+          <Chip
+            selected={settings.showFx !== false}
+            onClick={() => void patch({ showFx: settings.showFx === false })}
+          >
+            {settings.showFx !== false ? 'Hiệu ứng đang bật' : 'Hiệu ứng đang tắt'}
+          </Chip>
+        </div>
       </Card>
 
       <Card className="space-y-4">

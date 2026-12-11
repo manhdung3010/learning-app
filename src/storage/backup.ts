@@ -149,6 +149,9 @@ export function parseBackup(json: string): BackupFile {
   if (isRecord(data.settings) && 'showDecor' in data.settings && typeof data.settings.showDecor !== 'boolean') {
     throw new BackupError('Cài đặt "Hình trang trí" trong bản sao lưu không hợp lệ');
   }
+  if (isRecord(data.settings) && 'showFx' in data.settings && typeof data.settings.showFx !== 'boolean') {
+    throw new BackupError('Cài đặt "Hiệu ứng động" trong bản sao lưu không hợp lệ');
+  }
   return {
     format: BACKUP_FORMAT,
     version: data.version,
