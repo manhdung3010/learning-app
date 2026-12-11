@@ -13,6 +13,7 @@ import {
   type Question,
   type SettingsRecord,
 } from '../domain/types';
+import { questionFingerprint } from '../domain/normalize';
 import type { QuizDB } from './db';
 
 export async function addQuestions(
@@ -21,7 +22,12 @@ export async function addQuestions(
   today: string,
 ): Promise<number> {
   await db.transaction('rw', db.questions, db.progress, async () => {
-    await db.questions.bulkPut(items.map((i) => i.question));
+    const existingQs = await db.questions.toArray();
+    const prev = new Map(existingQs.map((q) => [q.id, q]));
+    let next = existingQs.reduce((m, q) => Math.max(m, q.seq ?? 0), 0);
+    await db.questions.bulkPut(
+      items.map((i) => ({ ...i.question, seq: prev.get(i.question.id)?.seq ?? ++next })),
+    );
     const existing = await db.progress.bulkGet(items.map((i) => i.question.id));
     await db.progress.bulkAdd(
       items
@@ -32,8 +38,41 @@ export async function addQuestions(
   return items.length;
 }
 
-export function listQuestions(db: QuizDB): Promise<Question[]> {
-  return db.questions.toArray();
+export async function listQuestions(db: QuizDB): Promise<Question[]> {
+  const all = await db.questions.toArray();
+  return all.sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0) || a.id.localeCompare(b.id));
+}
+
+export async function updateQuestion(db: QuizDB, q: Question): Promise<Question> {
+  const fingerprint = questionFingerprint(q.text, q.choices.map((c) => c.text));
+  return db.transaction('rw', db.questions, async () => {
+    const existing = await db.questions.get(q.id);
+    if (!existing) throw new Error('Không tìm thấy câu hỏi');
+    const clash = await db.questions
+      .where('fingerprint')
+      .equals(fingerprint)
+      .filter((o) => o.id !== q.id)
+      .first();
+    if (clash) throw new Error('Câu hỏi trùng với một câu khác trong thư viện');
+    const stored: Question = { ...q, fingerprint, seq: existing.seq };
+    await db.questions.put(stored);
+    return stored;
+  });
+}
+
+export async function deleteQuestion(db: QuizDB, id: string): Promise<void> {
+  await db.transaction('rw', db.questions, db.progress, async () => {
+    await db.questions.delete(id);
+    await db.progress.delete(id);
+  });
+}
+
+export function getAttempt(db: QuizDB, id: string): Promise<AttemptRecord | undefined> {
+  return db.attempts.get(id);
+}
+
+export async function deleteAttempt(db: QuizDB, id: string): Promise<void> {
+  await db.attempts.delete(id);
 }
 
 export async function getFingerprints(db: QuizDB): Promise<Set<string>> {

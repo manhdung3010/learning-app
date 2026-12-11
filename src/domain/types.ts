@@ -19,6 +19,8 @@ export interface Question {
   group?: string;
   image?: string;
   fingerprint: string;
+  /** Thứ tự nhập (tăng dần từ 1), để làm bài tuần tự đúng thứ tự đề. */
+  seq?: number;
 }
 
 /** Mảng id lựa chọn (câu chọn đáp án) hoặc chuỗi người dùng gõ (điền khuyết). */
@@ -57,6 +59,16 @@ export interface AttemptItem {
   ms: number;
 }
 
+/** Trạng thái bài thi thử đang làm dở (lưu để làm tiếp). */
+export interface ExamInfo {
+  questionIds: string[];
+  limitMs: number;
+  /** Mốc hết giờ theo đồng hồ thật (epoch ms). */
+  deadline: number;
+  answers: Record<string, UserAnswer>;
+  flagged: string[];
+}
+
 export interface AttemptRecord {
   id: string;
   mode: 'practice' | 'exam' | 'review' | 'flashcard';
@@ -67,6 +79,7 @@ export interface AttemptRecord {
   total: number;
   items: AttemptItem[];
   inProgress: boolean;
+  exam?: ExamInfo;
 }
 
 export interface SettingsRecord {
