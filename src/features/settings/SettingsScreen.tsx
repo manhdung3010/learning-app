@@ -80,13 +80,17 @@ export function SettingsScreen() {
       const backup = await exportBackup(db, now);
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `quiz-study-backup-${todayString(new Date(now))}.json`;
+      a.style.display = 'none';
+      document.body.appendChild(a);
       try {
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `quiz-study-backup-${todayString(new Date(now))}.json`;
         a.click();
       } finally {
-        URL.revokeObjectURL(url);
+        a.remove();
+        // Trì hoãn để Safari/Firefox kịp bắt đầu tải trước khi giải phóng blob.
+        setTimeout(() => URL.revokeObjectURL(url), 10_000);
       }
       await updateSettings(db, { lastBackupAt: now });
       await refresh();

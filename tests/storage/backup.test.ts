@@ -142,6 +142,10 @@ describe('parseBackup kiểm tra sâu từng dòng', () => {
     ['attempt thiếu id', (b) => b.attempts.push({ items: [], score: 0, total: 0, startedAt: 1 })],
     ['attempt items không phải mảng', (b) =>
       b.attempts.push({ id: 'x', items: 1, score: 0, total: 0, startedAt: 1 })],
+    ['attempt có phần tử items null', (b) =>
+      b.attempts.push({ id: 'x', items: [null], score: 0, total: 1, startedAt: 1 })],
+    ['attempt có item thiếu correct', (b) =>
+      b.attempts.push({ id: 'x', items: [{ questionId: 'q1' }], score: 0, total: 1, startedAt: 1 })],
   ];
   for (const [name, fn] of bad) {
     it(`từ chối: ${name}`, () => {
