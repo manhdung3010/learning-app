@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useAppData } from '../../app/AppData';
 import { navigate } from '../../app/route';
-import { formatClock, formatScore10, isAnswered } from '../../domain/session';
+import { formatClock, isAnswered, scoreOutOf10 } from '../../domain/session';
 import type { AttemptRecord } from '../../domain/types';
 import { getAttempt } from '../../storage/repo';
 import { Button, Card, Chip } from '../../ui/Clay';
 import { EmptyState } from '../../ui/EmptyState';
 import { Icon } from '../../ui/Icon';
 import { Confetti } from '../../ui/Confetti';
+import { CountUp } from '../../ui/CountUp';
 import { Mascot } from '../../ui/Mascot';
 import { moodForScore } from '../../ui/mascotAssets';
 import { FeedbackPanel } from '../shared/FeedbackPanel';
@@ -91,7 +92,9 @@ export function ExamResult({ id }: { id: string | null }) {
       {moodForScore(attempt.score, attempt.total) === 'goal' && <Confetti />}
       <Card className="space-y-2 text-center">
         <h1 className="text-lg font-extrabold text-ink-soft">Kết quả thi thử</h1>
-        <p className="text-6xl font-black text-primary">{formatScore10(attempt.score, attempt.total)}</p>
+        <p className="text-6xl font-black text-primary">
+          <CountUp value={scoreOutOf10(attempt.score, attempt.total)} decimals={1} />
+        </p>
         <p className="font-bold">
           {attempt.score}/{attempt.total} câu đúng · {formatClock(attempt.durationMs)}
         </p>

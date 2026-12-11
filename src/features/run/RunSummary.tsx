@@ -3,6 +3,7 @@ import { correctAnswerTexts, formatClock, summarizeItems } from '../../domain/se
 import type { AttemptItem, Question } from '../../domain/types';
 import { Button, Card } from '../../ui/Clay';
 import { Confetti } from '../../ui/Confetti';
+import { CountUp } from '../../ui/CountUp';
 import { Mascot } from '../../ui/Mascot';
 import { DecorSticker } from '../../ui/DecorSticker';
 
@@ -35,8 +36,8 @@ export function RunSummary({
       <Card className="space-y-2 text-center">
         <DecorSticker />
         <h1 ref={headingRef} tabIndex={-1} className="text-lg font-extrabold text-ink-soft focus:outline-none">{title} · Kết quả</h1>
-        <p className="text-6xl font-black text-primary">{s.correct}/{s.total}</p>
-        <p className="font-bold">{pct}% đúng · {formatClock(durationMs)}</p>
+        <p className="text-6xl font-black text-primary"><CountUp value={s.correct} />/{s.total}</p>
+        <p className="font-bold"><CountUp value={pct} suffix="%" /> đúng · {formatClock(durationMs)}</p>
         <Mascot
           state={s.total > 0 && pct >= 80 ? 'goal' : 'greet'}
           size="sm"

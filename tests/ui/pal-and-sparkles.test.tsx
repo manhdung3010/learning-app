@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render } from '@testing-library/react';
 import { planPal, nextPalDelayMs } from '../../src/ui/palPlan';
 import { WanderingPal } from '../../src/ui/WanderingPal';
@@ -10,6 +10,10 @@ const seq = (...v: number[]) => {
   let i = 0;
   return () => v[Math.min(i++, v.length - 1)]!;
 };
+
+beforeEach(() => {
+  document.documentElement.classList.remove('reduce-motion');
+});
 
 afterEach(() => {
   document.documentElement.classList.remove('reduce-motion');
