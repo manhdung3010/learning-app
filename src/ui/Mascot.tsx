@@ -56,7 +56,7 @@ function OriginalMascotSvg({ state, className }: { state: MascotState; className
       : state === 'wrong' ? '#ff5c93'
         : state === 'goal' ? '#ff8a1f'
           : state === 'sleepy' ? '#2563eb'
-            : '#7c3aed';
+            : '#be185d';
   const cap = state === 'goal' ? '#ffc41f' : '#ff8a1f';
 
   return (
@@ -118,7 +118,7 @@ function OriginalMascotSvg({ state, className }: { state: MascotState; className
           <circle cx="52" cy="88" r="7" fill="#ffd4a8" />
           <circle cx="68" cy="88" r="7" fill="#ffd4a8" />
           <circle cx="20" cy="28" r="4" fill="#ff5c93" />
-          <circle cx="100" cy="30" r="4" fill="#7c3aed" />
+          <circle cx="100" cy="30" r="4" fill="#be185d" />
           <rect x="26" y="16" width="7" height="7" rx="2" fill="#ffc41f" transform="rotate(20 29 19)" />
           <rect x="86" y="16" width="7" height="7" rx="2" fill="#4ade80" transform="rotate(-18 89 19)" />
           <circle cx="100" cy="88" r="10" fill="#ff5c93" />
@@ -133,7 +133,7 @@ function OriginalMascotSvg({ state, className }: { state: MascotState; className
           <path d="M44 55 Q50 59 56 55" fill="none" stroke="#1e1b3a" strokeWidth="3.2" strokeLinecap="round" />
           <path d="M64 55 Q70 59 76 55" fill="none" stroke="#1e1b3a" strokeWidth="3.2" strokeLinecap="round" />
           <circle cx="60" cy="67" r="4.5" fill="#1e1b3a" />
-          <text x="86" y="34" fontSize="14" fontWeight="900" fill="#7c3aed">Z</text>
+          <text x="86" y="34" fontSize="14" fontWeight="900" fill="#be185d">Z</text>
           <text x="97" y="23" fontSize="11" fontWeight="900" fill="#2563eb">z</text>
         </>
       )}
