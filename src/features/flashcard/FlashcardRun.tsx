@@ -10,6 +10,7 @@ import { recordFlashcard, saveAttempt } from '../../storage/repo';
 import { Button, Card, ProgressBar } from '../../ui/Clay';
 import { EmptyState } from '../../ui/EmptyState';
 import { Icon } from '../../ui/Icon';
+import { Mascot } from '../../ui/Mascot';
 import { scrollToTop } from '../../ui/scroll';
 import { letterOf } from '../shared/QuestionView';
 import { useQuestionKeys } from '../shared/useQuestionKeys';
@@ -191,6 +192,16 @@ function FlashRunner({
           <h1 ref={summaryRef} tabIndex={-1} className="text-lg font-extrabold text-ink-soft focus:outline-none">Flashcard · Hoàn thành</h1>
           <p className="text-3xl font-black text-primary">Đã xem {results.length} thẻ</p>
           <p className="font-bold">Nhớ {count('remember')} · Mơ hồ {count('vague')} · Quên {count('forget')}</p>
+          <Mascot
+            state={forgot.length === 0 ? 'goal' : 'greet'}
+            size="sm"
+            message={
+              forgot.length === 0
+                ? 'Không quên thẻ nào luôn — trí nhớ đỉnh thật!'
+                : `Còn ${forgot.length} thẻ quên thôi, bấm ôn lại một vòng cho thuộc hẳn nhé!`
+            }
+            className="pt-2 text-left"
+          />
         </Card>
         {error && <p role="alert" className="rounded-2xl bg-bad-bg p-3 font-bold">{error}</p>}
         <div className="flex flex-wrap gap-3">

@@ -8,6 +8,7 @@ import type { AttemptRecord, Question, UserAnswer } from '../../domain/types';
 import { recordAnswer, saveAttempt, setFlag, setNote } from '../../storage/repo';
 import { Button, ProgressBar } from '../../ui/Clay';
 import { Icon } from '../../ui/Icon';
+import { Mascot } from '../../ui/Mascot';
 import { useNow } from '../../ui/useNow';
 import { FeedbackBanner, FeedbackPanel } from '../shared/FeedbackPanel';
 import { QuestionView } from '../shared/QuestionView';
@@ -217,6 +218,9 @@ export function QuizRunner({
       <div role="status">
         {revealed && lastItem && <FeedbackBanner question={q} correct={lastItem.correct} />}
       </div>
+      {revealed && lastItem && (
+        <Mascot key={`m-${q.id}`} state={lastItem.correct ? 'correct' : 'wrong'} size="sm" />
+      )}
       {revealed && lastItem && (
         <FeedbackPanel
           key={q.id}

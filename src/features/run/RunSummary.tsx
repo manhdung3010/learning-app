@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { correctAnswerTexts, formatClock, summarizeItems } from '../../domain/session';
 import type { AttemptItem, Question } from '../../domain/types';
 import { Button, Card } from '../../ui/Clay';
+import { Mascot } from '../../ui/Mascot';
 
 export function RunSummary({
   title,
@@ -32,6 +33,16 @@ export function RunSummary({
         <h1 ref={headingRef} tabIndex={-1} className="text-lg font-extrabold text-ink-soft focus:outline-none">{title} · Kết quả</h1>
         <p className="text-6xl font-black text-primary">{s.correct}/{s.total}</p>
         <p className="font-bold">{pct}% đúng · {formatClock(durationMs)}</p>
+        <Mascot
+          state={s.total > 0 && pct >= 80 ? 'goal' : 'greet'}
+          size="sm"
+          message={
+            s.total > 0 && pct >= 80
+              ? 'Kết quả ấn tượng quá! Cứ giữ nhịp này là đi thi cực tự tin.'
+              : 'Mỗi câu sai vừa rồi là một điểm cộng cho lần thi thật. Thử luyện lại ngay nhé!'
+          }
+          className="pt-2 text-left"
+        />
       </Card>
       {wrong.length > 0 && (
         <Card className="space-y-3">
