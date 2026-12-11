@@ -93,6 +93,8 @@ export interface SettingsRecord {
   lastBackupAt: number | null;
   /** Tắt hiệu ứng chuyển động theo lựa chọn người dùng (ngoài cài đặt thiết bị). */
   reducedMotion?: boolean;
+  /** Hiện mèo bên cạnh Shin; thiếu trường này coi như true. */
+  showCat?: boolean;
 }
 
 export const DEFAULT_SETTINGS: SettingsRecord = {
@@ -105,4 +107,5 @@ export const DEFAULT_SETTINGS: SettingsRecord = {
   lastStudyDate: null,
   lastBackupAt: null,
   reducedMotion: false,
+  showCat: true,
 };

@@ -239,6 +239,21 @@ export function SettingsScreen() {
             {settings.reducedMotion ? 'Đang giảm hiệu ứng' : 'Giảm hiệu ứng'}
           </Chip>
         </div>
+
+        <div className="flex items-center justify-between gap-3 pt-1">
+          <div>
+            <p className="font-extrabold">Mèo bên cạnh Shin</p>
+            <p className="text-xs font-bold text-ink-soft">
+              Tắt nếu bạn muốn chỉ thấy Shin.
+            </p>
+          </div>
+          <Chip
+            selected={settings.showCat !== false}
+            onClick={() => void patch({ showCat: settings.showCat === false })}
+          >
+            {settings.showCat !== false ? 'Mèo đang hiện' : 'Mèo đang ẩn'}
+          </Chip>
+        </div>
       </Card>
 
       <Card className="space-y-4">

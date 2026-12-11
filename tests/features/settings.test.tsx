@@ -64,6 +64,22 @@ describe('SettingsScreen', () => {
     });
   });
 
+  it('công tắc "Hiện mèo" mặc định bật và lưu showCat khi bấm', async () => {
+    render(
+      <AppDataProvider db={db}>
+        <SettingsScreen />
+      </AppDataProvider>,
+    );
+    await screen.findByRole('heading', { name: 'Cài đặt' });
+    const btn = screen.getByRole('button', { name: /Mèo đang hiện/ });
+    expect(btn.getAttribute('aria-pressed')).toBe('true');
+    await userEvent.click(btn);
+    await waitFor(async () => {
+      expect((await getSettings(db)).showCat).toBe(false);
+    });
+    expect(screen.getByRole('button', { name: /Mèo đang ẩn/ }).getAttribute('aria-pressed')).toBe('false');
+  });
+
   it('xuất sao lưu cập nhật lastBackupAt; file lỗi báo lỗi không ghi đè; file hợp lệ mở hộp xác nhận kèm xem trước rồi khôi phục', async () => {
     await addQuestions(db, [makeItem('old1')], TODAY);
     const otherDb = new QuizDB(`settings-src-${n++}`);
