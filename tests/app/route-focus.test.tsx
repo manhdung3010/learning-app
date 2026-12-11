@@ -20,7 +20,7 @@ describe('renderRoute key', () => {
 
 describe('đổi tuyến', () => {
   let scroll: ReturnType<typeof vi.fn>;
-  const origScrollTo = window.scrollTo;
+  let origScrollTo: typeof window.scrollTo = window.scrollTo;
   beforeEach(() => {
     window.location.hash = '#/practice';
     scroll = vi.fn();
