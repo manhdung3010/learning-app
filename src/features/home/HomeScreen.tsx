@@ -12,6 +12,7 @@ import {
   computeBreakdown,
   computeEffectiveStreak,
   countAnsweredToday,
+  countQuestionsAnsweredToday,
   daysSinceStudy,
   needsBackupReminder,
 } from '../../domain/stats';
@@ -30,7 +31,10 @@ export function HomeScreen() {
   const due = buildReviewQueue(questions, progress, today).length;
   const breakdown = computeBreakdown(questions, progress);
   const streak = computeEffectiveStreak(settings.lastStudyDate, settings.streak, today);
-  const answeredToday = countAnsweredToday(attempts, today);
+  const answeredToday = Math.max(
+    countAnsweredToday(attempts, today),
+    countQuestionsAnsweredToday(progress, today),
+  );
   const dailyGoal = Math.max(1, settings.dailyGoal);
   const goalReached = answeredToday >= dailyGoal;
   const gapDays = daysSinceStudy(settings.lastStudyDate, today);

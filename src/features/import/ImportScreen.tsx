@@ -58,7 +58,6 @@ export function ImportScreen() {
     setError(null);
     try {
       const today = todayString();
-      if (plan.toAdd.length > 0) await addQuestions(db, plan.toAdd, today);
       let merged = 0;
       if (dupMode === 'merge' && plan.duplicates.length > 0) {
         const incoming: Question[] = plan.duplicates.map((p) => ({
@@ -73,6 +72,8 @@ export function ImportScreen() {
         }));
         merged = await mergeDuplicateQuestions(db, incoming);
       }
+      // Thêm sau cùng: nếu gộp lỗi thì chưa có gì được ghi, bấm lưu lại không tạo trùng.
+      if (plan.toAdd.length > 0) await addQuestions(db, plan.toAdd, today);
       await refresh();
       setSaved({
         added: plan.toAdd.length,

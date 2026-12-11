@@ -64,6 +64,18 @@ export function countAnsweredToday(attempts: AttemptRecord[], today: string): nu
   return sum;
 }
 
+/** Số câu khác nhau đã trả lời hôm nay, tính cả phiên chưa kết thúc. */
+export function countQuestionsAnsweredToday(
+  progress: Map<string, ProgressRecord>,
+  today: string,
+): number {
+  let n = 0;
+  for (const p of progress.values()) {
+    if (p.lastAnswerAt !== null && todayString(new Date(p.lastAnswerAt)) === today) n++;
+  }
+  return n;
+}
+
 export function bestExamScore(
   attempts: AttemptRecord[],
 ): { score: number; total: number; score10: number; attemptId: string } | null {

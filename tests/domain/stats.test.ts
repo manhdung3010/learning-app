@@ -5,6 +5,7 @@ import {
   computeBreakdown,
   computeEffectiveStreak,
   countAnsweredToday,
+  countQuestionsAnsweredToday,
   dailyStudyHeatmap,
   dailyStudyTime,
   daysSinceStudy,
@@ -210,5 +211,20 @@ describe('needsBackupReminder', () => {
       items: Array.from({ length: 20 }, (_, i) => ({ questionId: `q${i}`, answer: ['a'], correct: true, ms: 1000 })),
     });
     expect(needsBackupReminder({ lastBackupAt: null }, [busyAttempt], 10, now)).toBe(true);
+  });
+});
+
+describe('countQuestionsAnsweredToday', () => {
+  const rec = (id: string, lastAnswerAt: number | null) =>
+    ({ questionId: id, correct: 0, wrong: 0, streak: 0, box: 1, dueDate: null, flagged: false, note: '', avgMs: 0, answered: 1, lastAnswerAt });
+
+  it('đếm câu đã trả lời hôm nay kể cả khi phiên chưa kết thúc', () => {
+    const map = new Map([
+      ['q1', rec('q1', localTime(TODAY) + 5000)],
+      ['q2', rec('q2', localTime(TODAY) + 9000)],
+      ['q3', rec('q3', localTime('2026-12-10'))],
+      ['q4', rec('q4', null)],
+    ]);
+    expect(countQuestionsAnsweredToday(map, TODAY)).toBe(2);
   });
 });
