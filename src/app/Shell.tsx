@@ -9,6 +9,8 @@ import { hrefFor, type Route } from './route';
 import { usePwa } from './pwa';
 import { applyTheme, cacheThemePrefs } from './theme';
 import { BackgroundFX } from '../ui/BackgroundFX';
+import { ClickSparkles } from '../ui/ClickSparkles';
+import { WanderingPal } from '../ui/WanderingPal';
 
 const DARK_QUERY = '(prefers-color-scheme: dark)';
 
@@ -63,6 +65,8 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col md:max-w-3xl">
       <BackgroundFX />
+      <ClickSparkles />
+      <WanderingPal show={fullscreen ? false : undefined} />
       {!fullscreen && (
         <header className="flex items-center justify-between px-4 pb-2 pt-[max(1rem,env(safe-area-inset-top))]">
           <a href={hrefFor('/')} className="inline-flex min-h-11 items-center text-xl font-black text-primary">

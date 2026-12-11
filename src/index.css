@@ -126,6 +126,15 @@ body {
       inset 0 6px 10px rgb(255 255 255 / var(--hi));
     transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
+  @media (hover: hover) {
+    .clay-press:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow:
+        0 16px 26px -8px rgb(var(--shadow-rgb) / 0.42),
+        inset 0 -6px 10px rgb(0 0 0 / 0.09),
+        inset 0 6px 10px rgb(255 255 255 / var(--hi));
+    }
+  }
   .clay-press:active:not(:disabled) {
     transform: translateY(3px) scale(0.985);
     box-shadow:
@@ -203,6 +212,121 @@ body {
   }
   100% {
     transform: translate3d(var(--sway, 20px), -115vh, 0) rotate(var(--rot, 30deg));
+    opacity: 0;
+  }
+}
+
+/* Bạn nhỏ chạy nhảy dọc mép thanh điều hướng */
+.pal {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--s, 52px);
+  height: var(--s, 52px);
+  animation: pal-run var(--dur, 10s) linear forwards;
+  will-change: transform;
+}
+.pal-play {
+  animation-name: pal-play;
+}
+.pal-body {
+  width: 100%;
+  height: 100%;
+  animation: pal-bob 0.34s ease-in-out infinite alternate;
+}
+.pal-hop .pal-body {
+  animation: pal-hop-arc 0.9s ease-in-out infinite;
+}
+.pal-jump {
+  width: 100%;
+  height: 100%;
+}
+.pal-play .pal-jump {
+  animation: pal-jumps var(--dur, 16s) linear forwards;
+}
+.pal-img {
+  transform: scaleX(var(--flip, 1));
+}
+@keyframes pal-run {
+  from {
+    transform: translateX(var(--from));
+  }
+  to {
+    transform: translateX(var(--to));
+  }
+}
+@keyframes pal-play {
+  0% {
+    transform: translateX(var(--from));
+  }
+  38% {
+    transform: translateX(calc(50vw - 50%));
+  }
+  64% {
+    transform: translateX(calc(50vw - 50%));
+  }
+  100% {
+    transform: translateX(var(--to));
+  }
+}
+@keyframes pal-bob {
+  from {
+    transform: translateY(0) rotate(-3deg);
+  }
+  to {
+    transform: translateY(-7px) rotate(3deg);
+  }
+}
+@keyframes pal-hop-arc {
+  0%,
+  100% {
+    transform: translateY(0) scale(1.08, 0.92);
+  }
+  50% {
+    transform: translateY(-34px) scale(0.94, 1.08);
+  }
+}
+@keyframes pal-jumps {
+  0%,
+  40%,
+  64%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  44% {
+    transform: translateY(-34px) rotate(-10deg);
+  }
+  48% {
+    transform: translateY(0) rotate(0);
+  }
+  52% {
+    transform: translateY(-40px) rotate(12deg);
+  }
+  56% {
+    transform: translateY(0) rotate(0);
+  }
+  60% {
+    transform: translateY(-46px) rotate(360deg);
+  }
+}
+
+/* Tia lấp lánh khi bấm nút */
+.spark {
+  left: 0;
+  top: 0;
+  opacity: 0;
+  animation: spark-out 0.7s ease-out forwards;
+}
+@keyframes spark-out {
+  0% {
+    transform: translate(0, 0) scale(0.4) rotate(0);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1) rotate(120deg);
     opacity: 0;
   }
 }

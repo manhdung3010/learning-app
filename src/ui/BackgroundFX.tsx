@@ -40,7 +40,7 @@ const BLOBS = [
   { cls: 'bottom-[-25%] left-[10%] size-[65vmax]', color: 'var(--fx-c)', dur: 52, dx: '8vmax', dy: '-10vmax' },
 ] as const;
 
-function ShapeIcon({ kind }: { kind: FxKind }) {
+export function ShapeIcon({ kind }: { kind: FxKind }) {
   const common = { viewBox: '0 0 24 24', fill: 'currentColor', className: 'size-full' } as const;
   switch (kind) {
     case 'heart':
