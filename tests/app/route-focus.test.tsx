@@ -20,7 +20,6 @@ describe('renderRoute key', () => {
 
 describe('đổi tuyến', () => {
   let scroll: ReturnType<typeof vi.fn>;
-  let origScrollTo: typeof window.scrollTo = window.scrollTo;
   beforeEach(() => {
     window.location.hash = '#/practice';
     scroll = vi.fn();
@@ -28,7 +27,7 @@ describe('đổi tuyến', () => {
   });
   afterEach(async () => {
     window.location.hash = '';
-    window.scrollTo = origScrollTo;
+    window.scrollTo = (() => {}) as typeof window.scrollTo;
     const db = getDb();
     await db.questions.clear();
     await db.progress.clear();
