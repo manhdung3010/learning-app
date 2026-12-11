@@ -68,3 +68,20 @@ export function removeChoice<T extends Editable>(p: T, choiceId: string): T {
     correctIds: p.correctIds.filter((id) => id !== choiceId),
   };
 }
+
+/**
+ * Áp dụng bản sửa của người dùng: `issues` tính lại bằng validateEditable;
+ * lỗi cũ của parser mà validateEditable không tạo lại được chuyển sang `warnings`
+ * để người dùng vẫn thấy (không trùng lặp).
+ */
+export function reviseParsed<T extends Editable & { issues: string[]; warnings: string[] }>(
+  prev: T,
+  next: T,
+): T {
+  const issues = validateEditable(next);
+  const warnings: string[] = [];
+  for (const m of [...next.warnings, ...prev.issues]) {
+    if (!issues.includes(m) && !warnings.includes(m)) warnings.push(m);
+  }
+  return { ...next, issues, warnings };
+}

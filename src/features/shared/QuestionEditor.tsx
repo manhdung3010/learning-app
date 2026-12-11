@@ -24,7 +24,6 @@ export function QuestionEditor<T extends Editable>({
 }) {
   const uid = useId();
   const [acceptedRaw, setAcceptedRaw] = useState(() => value.acceptedAnswers.join('\n'));
-  const multi = value.type === 'multiple';
 
   return (
     <div className="space-y-4">
@@ -81,9 +80,8 @@ export function QuestionEditor<T extends Editable>({
               <div key={c.id} className="flex items-center gap-2">
                 <button
                   type="button"
-                  role={multi ? 'checkbox' : 'radio'}
-                  aria-checked={right}
-                  aria-label={`Đặt lựa chọn ${i + 1} là đáp án đúng`}
+                  aria-pressed={right}
+                  aria-label={`Đáp án đúng: lựa chọn ${i + 1}`}
                   onClick={() => onChange(toggleCorrect(value, c.id))}
                   className={cx(
                     'grid size-11 shrink-0 place-items-center rounded-full',

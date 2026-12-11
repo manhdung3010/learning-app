@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   addChoice, removeChoice, setChoiceText, setType, toggleCorrect, validateEditable, type Editable,
 } from '../../src/importer/revise';
+import { reviseParsed } from '../../src/importer/revise';
+import type { ParsedQuestion } from '../../src/importer/lmsParser';
 
 function single(): Editable {
   return {
@@ -63,5 +65,35 @@ describe('chỉnh sửa', () => {
     const removed = removeChoice(single(), 'a');
     expect(removed.choices.map((c) => c.id)).toEqual(['b', 'c']);
     expect(removed.correctIds).toEqual([]);
+  });
+});
+
+describe('reviseParsed', () => {
+  const base = (): ParsedQuestion => ({
+    number: 1, ...single(), previousResult: null, issues: [], warnings: [],
+  });
+
+  it('issues lấy từ validateEditable', () => {
+    const next = { ...base(), correctIds: [] };
+    expect(reviseParsed(base(), next).issues).toEqual(['Chưa chọn đáp án đúng']);
+  });
+
+  it('lỗi cũ của parser mà validateEditable không tạo lại thì chuyển sang warnings', () => {
+    const prev = { ...base(), issues: ['Số câu 3 bị trùng trong lần dán này'], warnings: ['w'] };
+    const out = reviseParsed(prev, { ...prev, text: 'Mới?' });
+    expect(out.issues).toEqual([]);
+    expect(out.warnings).toEqual(['w', 'Số câu 3 bị trùng trong lần dán này']);
+  });
+
+  it('không nhân đôi khi sửa nhiều lần, và bỏ cảnh báo cũ nếu lỗi quay lại', () => {
+    const prev = { ...base(), issues: ['X'], warnings: [] };
+    const once = reviseParsed(prev, { ...prev, text: 'a' });
+    const twice = reviseParsed(once, { ...once, text: 'b' });
+    expect(twice.warnings).toEqual(['X']);
+    const broken = reviseParsed(twice, { ...twice, correctIds: [] });
+    expect(broken.issues).toEqual(['Chưa chọn đáp án đúng']);
+    expect(broken.warnings).toEqual(['X']);
+    const same = reviseParsed({ ...base(), warnings: ['Chưa chọn đáp án đúng'] }, { ...base(), correctIds: [], warnings: ['Chưa chọn đáp án đúng'] });
+    expect(same.warnings).toEqual([]);
   });
 });

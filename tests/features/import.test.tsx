@@ -8,8 +8,32 @@ import { ImportScreen } from '../../src/features/import/ImportScreen';
 import { parseLmsText } from '../../src/importer/lmsParser';
 import { planImport } from '../../src/importer/plan';
 import { QuizDB } from '../../src/storage/db';
-import { listQuestions } from '../../src/storage/repo';
-import { COLLAPSED_SAMPLE } from '../fixtures/lms';
+import { todayString } from '../../src/domain/dates';
+import { addQuestions, getProgressMap, listQuestions } from '../../src/storage/repo';
+import { COLLAPSED_SAMPLE, LINES_SAMPLE } from '../fixtures/lms';
+
+const BAD = `Câu hỏi 1
+Sai
+Không gắn cờ
+Đặt cờ
+Đoạn văn câu hỏi
+Thủ đô của Việt Nam là gì?
+a. Hà Nội
+b. Huế
+c. Đà Nẵng
+Phản hồi
+Đáp án đúng là: Cần Thơ`;
+
+async function analyse(text: string) {
+  const box = await screen.findByLabelText('Văn bản đề');
+  fireEvent.change(box, { target: { value: text } });
+  await userEvent.click(screen.getByRole('button', { name: 'Phân tích đề' }));
+}
+async function saveBtn() {
+  const b = (await screen.findByRole('button', { name: /Lưu .* vào thư viện/ })) as HTMLButtonElement;
+  await waitFor(() => expect(b.disabled).toBe(false));
+  return b;
+}
 
 let db: QuizDB;
 let n = 0;
@@ -51,5 +75,46 @@ describe('ImportScreen', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Phân tích đề' }));
     await screen.findByText(/Không tìm thấy câu hỏi nào/);
     expect(screen.queryByText(/câu sẽ nhập/)).toBeNull();
+  });
+
+  it('câu có lỗi parser: đánh dấu lỗi, không tính vào số lưu; sửa bằng editor thì được lưu', async () => {
+    setup();
+    await analyse(BAD + '\n' + LINES_SAMPLE.split('Câu hỏi 3')[0].replace('Câu hỏi 1', 'Câu hỏi 2'));
+    await screen.findByText('1 câu lỗi cần sửa');
+    expect(screen.getByText('Có lỗi')).toBeTruthy();
+    expect(screen.getByText('1 câu sẽ nhập')).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Sửa câu 1' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Đáp án đúng: lựa chọn 1' }));
+    await screen.findByText('2 câu sẽ nhập');
+    expect(screen.queryByText('1 câu lỗi cần sửa')).toBeNull();
+    // lỗi gốc của parser vẫn hiển thị dưới dạng cảnh báo
+    expect(screen.getByText(/Đáp án đúng không khớp với lựa chọn nào/)).toBeTruthy();
+    await userEvent.click(await saveBtn());
+    await screen.findByText(/Đã nhập 2 câu/);
+    expect((await listQuestions(db)).length).toBe(2);
+  });
+
+  it('câu đã có trong thư viện được báo là bỏ qua và không nhập lần hai', async () => {
+    const first = planImport(parseLmsText(LINES_SAMPLE), new Set()).toAdd;
+    await addQuestions(db, first, todayString());
+    setup();
+    await analyse(LINES_SAMPLE);
+    await screen.findByText(`${first.length} câu trùng (bỏ qua)`);
+    await waitFor(() => expect(screen.getByText('0 câu sẽ nhập')).toBeTruthy());
+    expect(((await screen.findByRole('button', { name: /Lưu 0 câu/ })) as HTMLButtonElement).disabled).toBe(true);
+    expect((await listQuestions(db)).length).toBe(first.length);
+  });
+
+  it('câu từng làm sai trong LMS đến hạn ôn ngay hôm nay', async () => {
+    setup();
+    await analyse(LINES_SAMPLE);
+    await userEvent.click(await saveBtn());
+    await screen.findByText(/đã vào lịch ôn ngay hôm nay/);
+    const progress = await getProgressMap(db);
+    const questions = await listQuestions(db);
+    const wrongCount = parseLmsText(LINES_SAMPLE).filter((p) => p.previousResult === 'wrong').length;
+    expect(wrongCount).toBeGreaterThan(0);
+    const due = questions.filter((q) => progress.get(q.id)?.dueDate === todayString());
+    expect(due.length).toBe(wrongCount);
   });
 });

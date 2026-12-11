@@ -3,7 +3,7 @@ import { useAppData } from '../../app/AppData';
 import { navigate } from '../../app/route';
 import { parseLmsText, type ParsedQuestion } from '../../importer/lmsParser';
 import { planImport } from '../../importer/plan';
-import { validateEditable } from '../../importer/revise';
+import { reviseParsed } from '../../importer/revise';
 import { addQuestions } from '../../storage/repo';
 import { Button, Card, Chip } from '../../ui/Clay';
 import { Icon } from '../../ui/Icon';
@@ -13,7 +13,7 @@ import { QuestionEditor } from '../shared/QuestionEditor';
 type Stage = 'input' | 'preview' | 'done';
 
 export function ImportScreen() {
-  const { db, questions, today, loading, refresh } = useAppData();
+  const { db, questions, today, loading, error: dataError, refresh } = useAppData();
   const [stage, setStage] = useState<Stage>('input');
   const [raw, setRaw] = useState('');
   const [parsed, setParsed] = useState<ParsedQuestion[]>([]);
@@ -116,10 +116,13 @@ export function ImportScreen() {
   const issueCount = parsed.filter((p) => p.issues.length > 0).length;
   const shown = parsed
     .map((p, i) => ({ p, i }))
-    .filter(({ p }) => !onlyIssues || p.issues.length > 0 || p.warnings.length > 0);
+    .filter(
+      ({ p, i }) =>
+        !onlyIssues || editing === i || p.issues.length > 0 || p.warnings.length > 0 || plan.duplicates.includes(p),
+    );
 
   return (
-    <div className="space-y-4 pb-24">
+    <div className="space-y-4 pb-48">
       <h1 className="text-2xl font-black">Xem trước</h1>
       <div className="flex flex-wrap gap-2" aria-label="Tóm tắt">
         <span className="rounded-full bg-ok-bg px-3 py-1 text-sm font-extrabold">{plan.toAdd.length} câu sẽ nhập</span>
@@ -138,7 +141,7 @@ export function ImportScreen() {
           const bad = p.issues.length > 0;
           return (
             <li key={`${p.number}-${i}`}>
-              <Card className={cx('space-y-2 p-4', bad && 'ring-4 ring-red', dup && 'opacity-70')}>
+              <Card className={cx('space-y-2 p-4', bad && 'ring-4 ring-red', dup && 'border-2 border-dashed border-ink-soft')}>
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="font-black">Câu {p.number}</h2>
                   <span className="text-sm font-extrabold text-ink-soft">
@@ -154,7 +157,13 @@ export function ImportScreen() {
                 {p.warnings.map((m) => (
                   <p key={m} className="font-bold text-ink-soft">⚠ {m}</p>
                 ))}
-                <Button variant="soft" size="sm" onClick={() => setEditing(editing === i ? null : i)}>
+                <Button
+                  variant="soft"
+                  size="sm"
+                  aria-expanded={editing === i}
+                  aria-label={`${editing === i ? 'Đóng' : 'Sửa'} câu ${p.number}`}
+                  onClick={() => setEditing(editing === i ? null : i)}
+                >
                   <Icon name="pencil" className="size-4" /> {editing === i ? 'Đóng' : 'Sửa câu này'}
                 </Button>
                 {editing === i && (
@@ -163,7 +172,7 @@ export function ImportScreen() {
                     value={p}
                     onChange={(next) =>
                       setParsed((list) =>
-                        list.map((x, idx) => (idx === i ? { ...next, issues: validateEditable(next) } : x)),
+                        list.map((x, idx) => (idx === i ? reviseParsed(x, next) : x)),
                       )
                     }
                   />
@@ -174,12 +183,14 @@ export function ImportScreen() {
         })}
       </ul>
 
-      {error && <p role="alert" className="rounded-2xl bg-bad-bg p-3 font-bold">{error}</p>}
-      <div className="fixed inset-x-0 bottom-0 z-10 mx-auto flex max-w-xl gap-3 bg-bg/90 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:max-w-3xl">
-        <Button variant="soft" onClick={() => setStage('input')}>Quay lại</Button>
+      {(error ?? dataError) && (
+        <p role="alert" className="rounded-2xl bg-bad-bg p-3 font-bold">{error ?? dataError}</p>
+      )}
+      <div className="fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-xl gap-3 bg-bg/90 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:max-w-3xl">
+        <Button variant="soft" disabled={saving} onClick={() => setStage('input')}>Quay lại</Button>
         <Button
           className="flex-1"
-          disabled={saving || loading || plan.toAdd.length === 0}
+          disabled={saving || loading || !!dataError || plan.toAdd.length === 0}
           onClick={() => void save()}
         >
           Lưu {plan.toAdd.length} câu vào thư viện
