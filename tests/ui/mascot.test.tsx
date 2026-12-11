@@ -5,7 +5,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { AppDataProvider } from '../../src/app/AppData';
 import { QuizDB } from '../../src/storage/db';
 import { updateSettings } from '../../src/storage/repo';
-import { groupCatUrls, groupMascotUrls, pickMascotAsset, pickMascotLine } from '../../src/ui/mascotAssets';
+import { GREETING_LINES, groupCatUrls, groupMascotUrls, pickGreetingLine, pickMascotAsset, pickMascotLine } from '../../src/ui/mascotAssets';
 import { Mascot } from '../../src/ui/Mascot';
 
 describe('mascotAssets', () => {
@@ -121,6 +121,30 @@ describe('Mascot cặp Shin + mèo', () => {
       await waitFor(() => expect(container.querySelectorAll('img')).toHaveLength(1));
     } finally {
       await db.delete();
+    }
+  });
+});
+
+describe('pickGreetingLine', () => {
+  const at = (h: number) => new Date(2026, 11, 11, h, 0, 0);
+
+  it('chọn câu theo khung giờ khi chưa có chuỗi ngày dài', () => {
+    expect(GREETING_LINES.morning).toContain(pickGreetingLine(at(8), 0, () => 0));
+    expect(GREETING_LINES.afternoon).toContain(pickGreetingLine(at(14), 1, () => 0));
+    expect(GREETING_LINES.evening).toContain(pickGreetingLine(at(21), 2, () => 0));
+  });
+
+  it('ưu tiên câu theo mốc chuỗi 3 và 7 ngày', () => {
+    expect(GREETING_LINES.streak3).toContain(pickGreetingLine(at(8), 3, () => 0));
+    expect(GREETING_LINES.streak3).toContain(pickGreetingLine(at(8), 6, () => 0));
+    expect(GREETING_LINES.streak7).toContain(pickGreetingLine(at(8), 7, () => 0));
+    expect(GREETING_LINES.streak7).toContain(pickGreetingLine(at(20), 30, () => 0));
+  });
+
+  it('mọi tập câu đều có 2–3 câu tiếng Việt không rỗng', () => {
+    for (const list of Object.values(GREETING_LINES)) {
+      expect(list.length).toBeGreaterThanOrEqual(2);
+      for (const line of list) expect(line.trim().length).toBeGreaterThan(5);
     }
   });
 });

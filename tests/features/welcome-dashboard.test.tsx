@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AppDataProvider } from '../../src/app/AppData';
 import { HomeScreen } from '../../src/features/home/HomeScreen';
+import { GREETING_LINES } from '../../src/ui/mascotAssets';
 import { QuizDB } from '../../src/storage/db';
 import { addQuestions, recordAnswer, saveAttempt, updateSettings } from '../../src/storage/repo';
 import { todayString } from '../../src/domain/dates';
@@ -100,5 +101,30 @@ describe('HomeScreen Dashboard (khi đã có dữ liệu thật)', () => {
     expect(await screen.findByText(/đã hơn 7 ngày chưa sao lưu/i)).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: /Sao lưu ngay/ }));
     expect(window.location.hash).toBe('#/settings');
+  });
+
+  it('giữ nguyên câu chào khi HomeScreen render lại', async () => {
+    const today = todayString();
+    await addQuestions(db, [makeItem('1')], today);
+    await updateSettings(db, { lastBackupAt: Date.now() - 8 * 86_400_000 });
+    const all = Object.values(GREETING_LINES).flat();
+    let calls = 0;
+    const spy = vi.spyOn(Math, 'random').mockImplementation(() => (calls++ % 2 === 0 ? 0 : 0.99));
+    try {
+      render(
+        <AppDataProvider db={db}>
+          <HomeScreen />
+        </AppDataProvider>,
+      );
+      const hide = await screen.findByRole('button', { name: /Ẩn lời nhắc sao lưu/ });
+      const find = () => all.find((l) => screen.queryByText(l) !== null);
+      const before = find();
+      expect(before).toBeTruthy();
+      await userEvent.click(hide);
+      expect(screen.queryByRole('button', { name: /Ẩn lời nhắc sao lưu/ })).toBeNull();
+      expect(find()).toBe(before);
+    } finally {
+      spy.mockRestore();
+    }
   });
 });
