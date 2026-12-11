@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { correctAnswerTexts, formatClock, summarizeItems } from '../../domain/session';
 import type { AttemptItem, Question } from '../../domain/types';
 import { Button, Card } from '../../ui/Clay';
+import { Confetti } from '../../ui/Confetti';
 import { Mascot } from '../../ui/Mascot';
 import { DecorSticker } from '../../ui/DecorSticker';
 
@@ -30,6 +31,7 @@ export function RunSummary({
   const pct = s.total === 0 ? 0 : Math.round((s.correct / s.total) * 100);
   return (
     <div className="space-y-4">
+      {s.total > 0 && pct >= 80 && <Confetti />}
       <Card className="space-y-2 text-center">
         <DecorSticker />
         <h1 ref={headingRef} tabIndex={-1} className="text-lg font-extrabold text-ink-soft focus:outline-none">{title} · Kết quả</h1>
