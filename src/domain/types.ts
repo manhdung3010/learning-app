@@ -95,6 +95,8 @@ export interface SettingsRecord {
   reducedMotion?: boolean;
   /** Hiện mèo bên cạnh Shin; thiếu trường này coi như true. */
   showCat?: boolean;
+  /** Hiện hình trang trí rải trong giao diện; thiếu trường này coi như true. */
+  showDecor?: boolean;
 }
 
 export const DEFAULT_SETTINGS: SettingsRecord = {
@@ -108,4 +110,5 @@ export const DEFAULT_SETTINGS: SettingsRecord = {
   lastBackupAt: null,
   reducedMotion: false,
   showCat: true,
+  showDecor: true,
 };

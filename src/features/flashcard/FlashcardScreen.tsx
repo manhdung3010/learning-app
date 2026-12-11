@@ -5,6 +5,7 @@ import { buildFlashcardQueue, countBySource, type FlashScope } from '../../domai
 import { Button, Card, Chip } from '../../ui/Clay';
 import { EmptyState } from '../../ui/EmptyState';
 import { flashConfigToParams } from './config';
+import { DecorSticker } from '../../ui/DecorSticker';
 
 const SCOPES: Array<{ scope: FlashScope; label: string }> = [
   { scope: 'due', label: 'Đến hạn ôn' },
@@ -43,6 +44,7 @@ export function FlashcardScreen() {
     <div className="space-y-4">
       <h1 className="text-2xl font-black">Flashcard</h1>
       <Card className="space-y-4">
+        <DecorSticker />
         <div role="group" aria-label="Nguồn thẻ" className="flex flex-wrap gap-2">
           {SCOPES.map((s) => (
             <Chip key={s.scope} selected={scope === s.scope} disabled={sizes[s.scope] === 0} onClick={() => setScope(s.scope)}>

@@ -3,6 +3,7 @@ import { correctAnswerTexts, formatClock, summarizeItems } from '../../domain/se
 import type { AttemptItem, Question } from '../../domain/types';
 import { Button, Card } from '../../ui/Clay';
 import { Mascot } from '../../ui/Mascot';
+import { DecorSticker } from '../../ui/DecorSticker';
 
 export function RunSummary({
   title,
@@ -30,6 +31,7 @@ export function RunSummary({
   return (
     <div className="space-y-4">
       <Card className="space-y-2 text-center">
+        <DecorSticker />
         <h1 ref={headingRef} tabIndex={-1} className="text-lg font-extrabold text-ink-soft focus:outline-none">{title} · Kết quả</h1>
         <p className="text-6xl font-black text-primary">{s.correct}/{s.total}</p>
         <p className="font-bold">{pct}% đúng · {formatClock(durationMs)}</p>

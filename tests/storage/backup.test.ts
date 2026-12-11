@@ -148,6 +148,7 @@ describe('parseBackup kiểm tra sâu từng dòng', () => {
       b.attempts.push({ id: 'x', items: [{ questionId: 'q1' }], score: 0, total: 1, startedAt: 1 })],
     ['settings.showCat không phải boolean', (b) => (b.settings = { ...(b.settings ?? {}), showCat: 'yes' })],
     ['settings.showCat là số', (b) => (b.settings = { ...(b.settings ?? {}), showCat: 1 })],
+    ['settings.showDecor không phải boolean', (b) => (b.settings = { ...(b.settings ?? {}), showDecor: 'no' })],
   ];
   for (const [name, fn] of bad) {
     it(`từ chối: ${name}`, () => {

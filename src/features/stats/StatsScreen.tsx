@@ -13,6 +13,7 @@ import {
 import { AccuracyChart, DailyTimeChart, StudyHeatmap } from '../../ui/Charts';
 import { Button, Card } from '../../ui/Clay';
 import { EmptyState } from '../../ui/EmptyState';
+import { DecorSticker } from '../../ui/DecorSticker';
 
 function formatSecondsVi(ms: number): string {
   return `${(ms / 1000).toFixed(1).replace('.', ',')} giây`;
@@ -69,6 +70,7 @@ export function StatsScreen() {
       </div>
 
       <Card className="space-y-3">
+        <DecorSticker />
         <h2 className="text-lg font-black">Tỉ lệ đúng theo thời gian (14 ngày)</h2>
         <AccuracyChart points={accSeries} />
       </Card>

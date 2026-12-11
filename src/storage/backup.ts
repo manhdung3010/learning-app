@@ -146,6 +146,9 @@ export function parseBackup(json: string): BackupFile {
   if (isRecord(data.settings) && 'showCat' in data.settings && typeof data.settings.showCat !== 'boolean') {
     throw new BackupError('Cài đặt "Hiện mèo" trong bản sao lưu không hợp lệ');
   }
+  if (isRecord(data.settings) && 'showDecor' in data.settings && typeof data.settings.showDecor !== 'boolean') {
+    throw new BackupError('Cài đặt "Hình trang trí" trong bản sao lưu không hợp lệ');
+  }
   return {
     format: BACKUP_FORMAT,
     version: data.version,

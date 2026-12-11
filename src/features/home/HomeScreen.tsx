@@ -21,6 +21,7 @@ import { Icon } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
 import { pickGreetingLine, type MascotState } from '../../ui/mascotAssets';
 import { WelcomeScreen } from '../welcome/WelcomeScreen';
+import { DecorSticker } from '../../ui/DecorSticker';
 
 export function HomeScreen() {
   const { questions, progress, attempts, settings, today } = useAppData();
@@ -115,6 +116,7 @@ export function HomeScreen() {
       )}
 
       <Card className="space-y-4">
+        <DecorSticker />
         <div className="flex items-center justify-between gap-2">
           <h1 className="text-2xl font-black">Hôm nay</h1>
           <span className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-3 py-1 text-sm font-extrabold text-primary">
