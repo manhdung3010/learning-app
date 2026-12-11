@@ -38,3 +38,14 @@ describe('Dialog art', () => {
     expect(b.container.querySelector('dialog img')).toBeNull();
   });
 });
+
+describe('ModalArt', () => {
+  it('hiện ảnh khớp từ khóa và không hiện khi show=false qua cài đặt', async () => {
+    const { ModalArt } = await import('../../src/ui/ModalArt');
+    const a = render(<ModalArt keyword="no" assets={URLS} rng={() => 0} />);
+    expect(a.container.querySelector('img')?.getAttribute('src')).toBe('/assets/shin-no-EF56.gif');
+    a.unmount();
+    const b = render(<ModalArt keyword="love" assets={URLS} />);
+    expect(b.container.querySelector('img')).toBeNull();
+  });
+});

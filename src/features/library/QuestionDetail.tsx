@@ -6,6 +6,7 @@ import { validateEditable } from '../../importer/revise';
 import { deleteQuestion, setFlag, setNote, updateQuestion } from '../../storage/repo';
 import { Button } from '../../ui/Clay';
 import { Icon } from '../../ui/Icon';
+import { ModalArt } from '../../ui/ModalArt';
 import { FeedbackPanel } from '../shared/FeedbackPanel';
 import { QuestionEditor } from '../shared/QuestionEditor';
 import { QuestionView } from '../shared/QuestionView';
@@ -121,6 +122,7 @@ export function QuestionDetail({ question, onClose }: { question: Question; onCl
   if (mode === 'confirm-delete') {
     return (
       <div className="space-y-4">
+        <ModalArt keyword="no" />
         <p className="font-bold">Xoá câu này và toàn bộ tiến độ của nó? Không thể hoàn tác.</p>
         {error && <p role="alert" className="rounded-2xl bg-bad-bg p-3 font-bold">{error}</p>}
         <div className="flex gap-3">

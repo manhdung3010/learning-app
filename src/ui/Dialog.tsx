@@ -1,12 +1,5 @@
-import { useEffect, useId, useMemo, useRef, type ReactNode } from 'react';
-import { useOptionalAppData } from '../app/AppData';
-import { pickModalArt } from './modalAssets';
-
-const RAW_MODAL = import.meta.glob<string>(
-  '/assets/modal/*.{png,webp,gif,svg,PNG,WEBP,GIF,SVG}',
-  { eager: true, import: 'default' },
-);
-const BUNDLED_MODAL: string[] = Object.values(RAW_MODAL).sort();
+import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { ModalArt } from './ModalArt';
 
 export function Dialog({
   open,
@@ -14,7 +7,7 @@ export function Dialog({
   title,
   children,
   art,
-  artAssets = BUNDLED_MODAL,
+  artAssets,
   artRng = Math.random,
 }: {
   open: boolean;
@@ -26,12 +19,6 @@ export function Dialog({
   artAssets?: readonly string[];
   artRng?: () => number;
 }) {
-  const appData = useOptionalAppData();
-  const artEnabled = appData?.settings.showDecor !== false;
-  const artSrc = useMemo(
-    () => (open && art && artEnabled ? pickModalArt(artAssets, art, artRng) : null),
-    [open, art, artEnabled, artAssets, artRng],
-  );
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -65,13 +52,7 @@ export function Dialog({
     >
       {open && (
         <div className="space-y-4">
-          {artSrc ? (
-            <img
-              src={artSrc}
-              alt=""
-              className="mx-auto size-24 rounded-2xl object-contain motion-reduce:hidden dark:bg-white/85"
-            />
-          ) : null}
+          {art ? <ModalArt keyword={art} assets={artAssets} rng={artRng} /> : null}
           <h2 id={titleId} className="text-xl font-black">{title}</h2>
           {children}
         </div>
