@@ -58,7 +58,7 @@ export function Chip({
       type={type}
       className={cx(
         'inline-flex min-h-11 select-none items-center justify-center rounded-full px-4 text-sm font-extrabold',
-        'transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+        'transition-[colors,transform] hover:-translate-y-0.5 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50',
         selected
           ? 'bg-primary text-on-primary shadow-[inset_0_-3px_6px_rgb(0_0_0/0.15)]'
           : 'bg-surface-2 text-ink',
