@@ -1,0 +1,9 @@
+node_modules
+dist
+*.local
+.superpowers/
+.claude/
+assets/mascot/*/*.png
+assets/mascot/*/*.webp
+assets/mascot/*/*.gif
+assets/mascot/*/*.svg

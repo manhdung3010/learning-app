@@ -1,0 +1,61 @@
+// @vitest-environment jsdom
+import { describe, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { groupMascotUrls, pickMascotAsset, pickMascotLine } from '../../src/ui/mascotAssets';
+import { Mascot } from '../../src/ui/Mascot';
+
+describe('mascotAssets', () => {
+  it('gom đường dẫn theo đúng 5 trạng thái và bỏ qua đường dẫn lạ', () => {
+    const grouped = groupMascotUrls({
+      '/assets/mascot/correct/jump1.gif': '/a1.gif',
+      '/assets/mascot/correct/jump2.png': '/a2.png',
+      '/assets/mascot/wrong/oops.webp': '/w1.webp',
+      '/assets/mascot/unknown/x.png': '/bad.png',
+    });
+    expect(grouped.correct).toEqual(['/a1.gif', '/a2.png']);
+    expect(grouped.wrong).toEqual(['/w1.webp']);
+    expect(grouped.greet).toEqual([]);
+  });
+
+  it('chọn ngẫu nhiên ảnh theo rng và trả null khi thư mục trống', () => {
+    const grouped = groupMascotUrls({
+      '/assets/mascot/goal/c1.png': '/c1.png',
+      '/assets/mascot/goal/c2.gif': '/c2.gif',
+    });
+    expect(pickMascotAsset(grouped, 'goal', () => 0)).toBe('/c1.png');
+    expect(pickMascotAsset(grouped, 'goal', () => 0.99)).toBe('/c2.gif');
+    expect(pickMascotAsset(grouped, 'sleepy', () => 0.5)).toBeNull();
+  });
+
+  it('trả về lời thoại tiếng Việt cho cả 5 trạng thái', () => {
+    for (const s of ['greet', 'correct', 'wrong', 'goal', 'sleepy'] as const) {
+      expect(pickMascotLine(s, () => 0).length).toBeGreaterThan(5);
+    }
+  });
+});
+
+describe('Mascot component', () => {
+  it('hiển thị nhân vật SVG gốc kèm lời thoại khi chưa có ảnh tuỳ biến', () => {
+    const { container } = render(
+      <Mascot state="correct" message="Quá đỉnh!" assets={{ greet: [], correct: [], wrong: [], goal: [], sleepy: [] }} />,
+    );
+    expect(container.querySelector('svg')).not.toBeNull();
+    expect(container.querySelector('img')).toBeNull();
+    expect(screen.getByText('Quá đỉnh!')).toBeTruthy();
+  });
+
+  it('dùng ảnh tuỳ biến với rounded-2xl object-contain khi thư mục trạng thái có ảnh', () => {
+    render(
+      <Mascot
+        state="wrong"
+        assets={{ greet: [], correct: [], wrong: ['/custom/oops.gif'], goal: [], sleepy: [] }}
+        rng={() => 0}
+      />,
+    );
+    const img = screen.getByRole('img', { name: /Linh vật/ });
+    expect(img.getAttribute('src')).toBe('/custom/oops.gif');
+    expect(img.className).toContain('rounded-2xl');
+    expect(img.className).toContain('object-contain');
+    expect(img.className).not.toContain('rounded-full');
+  });
+});
