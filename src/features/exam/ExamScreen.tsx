@@ -19,11 +19,29 @@ export function ExamScreen() {
   const [count, setCount] = useState<number | null>(20);
   const [minutes, setMinutes] = useState(30);
   const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<'one' | 'stale' | null>(null);
   const starting = useRef(false);
+  const mounted = useRef(true);
   const now = useNow(1000);
 
-  const load = useCallback(() => listAttempts(db).then(setAttempts), [db]);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  const load = useCallback(() => {
+    if (mounted.current) setLoadError(null);
+    return listAttempts(db)
+      .then((list) => {
+        if (mounted.current) setAttempts(list);
+      })
+      .catch(() => {
+        if (mounted.current) setLoadError('Không đọc được danh sách bài thi. Hãy thử lại.');
+      });
+  }, [db]);
   useEffect(() => {
     void load();
   }, [load]);
@@ -50,6 +68,7 @@ export function ExamScreen() {
   async function start() {
     if (starting.current) return;
     starting.current = true;
+    setError(null);
     const picked = buildExamQueue(questions, total);
     const t = Date.now();
     const attempt: AttemptRecord = {
@@ -59,16 +78,26 @@ export function ExamScreen() {
     };
     try {
       await saveAttempt(db, attempt);
+      if (!mounted.current) return;
       navigate('/exam/run', { id: attempt.id });
     } catch {
       starting.current = false;
-      setError('Không tạo được bài thi. Hãy kiểm tra dung lượng lưu trữ của trình duyệt.');
+      if (mounted.current) {
+        setError('Không tạo được bài thi. Hãy kiểm tra dung lượng lưu trữ của trình duyệt.');
+      }
     }
   }
 
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-black">Thi thử</h1>
+
+      {loadError && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-bad-bg p-3 font-bold">
+          <span>{loadError}</span>
+          <Button size="sm" variant="soft" onClick={() => void load()}>Thử lại</Button>
+        </div>
+      )}
 
       {resumable?.exam && (
         <Card className="space-y-3 bg-yellow text-night">
@@ -150,7 +179,14 @@ export function ExamScreen() {
             onClick={() => {
               const ids = confirm === 'stale' ? stale.map((a) => a.id) : resumable ? [resumable.id] : [];
               setConfirm(null);
-              void Promise.all(ids.map((x) => deleteAttempt(db, x))).then(load);
+              setError(null);
+              void Promise.all(ids.map((x) => deleteAttempt(db, x)))
+                .then(() => {
+                  if (mounted.current) return load();
+                })
+                .catch(() => {
+                  if (mounted.current) setError('Không xoá được bài thi. Hãy thử lại.');
+                });
             }}
           >
             Xoá bài

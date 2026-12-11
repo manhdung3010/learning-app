@@ -132,6 +132,7 @@ describe('LibraryScreen', () => {
     fireEvent.click(confirm);
     fireEvent.click(confirm);
     await waitFor(async () => expect(await listQuestions(db)).toHaveLength(2));
+    expect(deleteQuestion).toHaveBeenCalledTimes(1);
     expect((await getProgressMap(db)).size).toBe(2);
     await waitFor(() => expect(screen.queryByText('Tiền tệ')).toBeNull());
     await waitFor(() => expect(screen.getByRole('status').textContent).toBe('2/2 câu'));

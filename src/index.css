@@ -4,6 +4,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  color-scheme: light;
   --bg: #fbf7ff;
   --surface: #ffffff;
   --surface-2: #f3ecff;
@@ -26,9 +27,11 @@
   --shadow-rgb: 91 33 182;
   --hi: 0.85;
   --font-scale: 1;
+  --nav-h: calc(4.75rem + max(0.5rem, env(safe-area-inset-bottom)));
 }
 
 .dark {
+  color-scheme: dark;
   --bg: #17122b;
   --surface: #241d42;
   --surface-2: #2f2656;
@@ -131,5 +134,8 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .clay-press:active:not(:disabled) {
+    transform: none;
   }
 }

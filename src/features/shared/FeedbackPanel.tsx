@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { correctAnswerTexts } from '../../domain/session';
 import type { Question } from '../../domain/types';
 import { Icon } from '../../ui/Icon';
@@ -15,12 +15,44 @@ export function FeedbackPanel({
   /** null = không hiện biểu ngữ đúng/sai (xem lại trong Thư viện). */
   correct: boolean | null;
   note: string;
-  onNoteSave: (note: string) => void;
+  onNoteSave: (note: string) => boolean | void | Promise<boolean | void>;
   /** false: ẩn ô ghi chú. */
   showNote?: boolean;
 }) {
   const [draft, setDraft] = useState(note);
   const saved = useRef(note);
+  const latestSeq = useRef(0);
+  const prevNote = useRef(note);
+
+  useEffect(() => {
+    if (prevNote.current === note) return;
+    prevNote.current = note;
+    latestSeq.current += 1;
+    saved.current = note;
+  }, [note]);
+
+  function handleBlur() {
+    const text = draft;
+    if (text === saved.current) return;
+    const seq = ++latestSeq.current;
+    let result: boolean | void | Promise<boolean | void>;
+    try {
+      result = onNoteSave(text);
+    } catch {
+      return;
+    }
+    if (typeof result === 'object' && result !== null && typeof result.then === 'function') {
+      void Promise.resolve(result).then(
+        (ok) => {
+          if (seq === latestSeq.current && ok !== false) saved.current = text;
+        },
+        () => {},
+      );
+    } else if (result !== false) {
+      saved.current = text;
+    }
+  }
+
   return (
     <div className="space-y-3">
       {correct !== null && (
@@ -41,11 +73,7 @@ export function FeedbackPanel({
             rows={2}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            onBlur={() => {
-              if (draft === saved.current) return;
-              saved.current = draft;
-              onNoteSave(draft);
-            }}
+            onBlur={handleBlur}
             className="clay-inset w-full bg-surface px-4 py-3 text-base font-semibold text-ink"
           />
         </label>

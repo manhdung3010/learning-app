@@ -132,4 +132,31 @@ describe('ImportScreen', () => {
     await userEvent.click(screen.getByText('Chỉ hiện câu cần chú ý'));
     expect(screen.queryByText(/Đối tượng nghiên cứu/)).toBeNull();
   });
+
+  it('đặt lại bộ lọc "Chỉ hiện câu cần chú ý" khi phân tích lại và khi nhập thêm', async () => {
+    const valid = LINES_SAMPLE.split('Câu hỏi 3')[0];
+    setup();
+    await analyse(valid);
+    const chip1 = await screen.findByRole('button', { name: 'Chỉ hiện câu cần chú ý' });
+    await userEvent.click(chip1);
+    expect(chip1.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.queryByText(/Đối tượng nghiên cứu/)).toBeNull();
+
+    // Quay lại rồi phân tích lại -> onlyIssues về false
+    await userEvent.click(screen.getByRole('button', { name: 'Quay lại' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Phân tích đề' }));
+    const chip2 = await screen.findByRole('button', { name: 'Chỉ hiện câu cần chú ý' });
+    expect(chip2.getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByText(/Đối tượng nghiên cứu/)).toBeTruthy();
+
+    // Bật lại, lưu, bấm Nhập thêm (reset) rồi phân tích lại -> onlyIssues về false
+    await userEvent.click(chip2);
+    expect(chip2.getAttribute('aria-pressed')).toBe('true');
+    await userEvent.click(await saveBtn());
+    await userEvent.click(await screen.findByRole('button', { name: 'Nhập thêm' }));
+    expect(((await screen.findByLabelText('Văn bản đề')) as HTMLTextAreaElement).value).toBe('');
+    await analyse(valid);
+    const chip3 = await screen.findByRole('button', { name: 'Chỉ hiện câu cần chú ý' });
+    expect(chip3.getAttribute('aria-pressed')).toBe('false');
+  });
 });

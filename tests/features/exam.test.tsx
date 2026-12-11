@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AppDataProvider } from '../../src/app/AppData';
@@ -13,6 +13,17 @@ import {
   addQuestions, deleteQuestion, getAttempt, getProgressMap, listAttempts, listQuestions, saveAttempt,
 } from '../../src/storage/repo';
 import type { AttemptRecord, ExamInfo, ImportItem } from '../../src/domain/types';
+
+vi.mock('../../src/storage/repo', async (orig) => {
+  const actual = await orig<typeof import('../../src/storage/repo')>();
+  return {
+    ...actual,
+    getAttempt: vi.fn(actual.getAttempt),
+    listAttempts: vi.fn(actual.listAttempts),
+  };
+});
+
+const actualRepo = await vi.importActual<typeof import('../../src/storage/repo')>('../../src/storage/repo');
 
 function item(id: string): ImportItem {
   return {
@@ -28,6 +39,8 @@ function item(id: string): ImportItem {
 let db: QuizDB;
 let n = 0;
 beforeEach(() => {
+  vi.mocked(getAttempt).mockReset().mockImplementation(actualRepo.getAttempt);
+  vi.mocked(listAttempts).mockReset().mockImplementation(actualRepo.listAttempts);
   db = new QuizDB(`exam-${n++}`);
   window.location.hash = '';
 });
@@ -147,9 +160,28 @@ describe('ExamRun', () => {
     expect(await screen.findByText('Bài thi không còn câu hỏi')).toBeTruthy();
     expect(await getAttempt(db, 'exam-1')).toMatchObject({ inProgress: true });
   });
+
+  it('lỗi đọc IndexedDB hiện thông báo lỗi thay vì kẹt ở trạng thái tải', async () => {
+    vi.mocked(getAttempt).mockRejectedValueOnce(new Error('IDB error'));
+    renderRun('exam-err');
+    expect((await screen.findByRole('alert')).textContent).toMatch(/Không đọc được bài thi/);
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Về Thi thử' })).toBeTruthy();
+  });
 });
 
 describe('ExamResult', () => {
+  it('lỗi đọc IndexedDB hiện thông báo lỗi thay vì kẹt ở trạng thái tải', async () => {
+    vi.mocked(getAttempt).mockRejectedValueOnce(new Error('IDB error'));
+    render(
+      <AppDataProvider db={db}>
+        <ExamResult id="exam-err" />
+      </AppDataProvider>,
+    );
+    expect((await screen.findByRole('alert')).textContent).toMatch(/Không đọc được kết quả/);
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Về Thi thử' })).toBeTruthy();
+  });
   it('bài đã nộp mà mọi câu bị xoá hiện EmptyState', async () => {
     const qs = await seed();
     const a = (await getAttempt(db, 'exam-1'))!;
@@ -254,6 +286,18 @@ describe('ExamScreen', () => {
     });
     await userEvent.click(screen.getByRole('button', { name: 'Làm tiếp' }));
     expect(window.location.hash).toBe('#/exam/run?id=newest');
+  });
+
+  it('lỗi tải danh sách bài thi hiện cảnh báo và nút Thử lại khôi phục được', async () => {
+    await addQuestions(db, [item('1')], '2026-12-11');
+    vi.mocked(listAttempts).mockRejectedValueOnce(new Error('IDB error'));
+    renderScreen();
+    expect((await screen.findByRole('alert')).textContent).toMatch(/Không đọc được danh sách bài thi/);
+    const startBtn = screen.getByRole('button', { name: /Bắt đầu thi/ }) as HTMLButtonElement;
+    expect(startBtn.disabled).toBe(true);
+    await userEvent.click(screen.getByRole('button', { name: 'Thử lại' }));
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+    await waitFor(() => expect(startBtn.disabled).toBe(false));
   });
 });
 

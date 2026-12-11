@@ -52,8 +52,9 @@ describe('shuffle', () => {
     expect(shuffle(src, () => 0.999)).toEqual([1, 2, 3, 4]);
     expect(src).toEqual([1, 2, 3, 4]);
   });
-  it('giữ nguyên tập phần tử', () => {
+  it('giữ nguyên tập phần tử và hoán vị tất định theo rng', () => {
     expect([...shuffle([1, 2, 3, 4, 5], () => 0)].sort()).toEqual([1, 2, 3, 4, 5]);
+    expect(shuffle([1, 2, 3, 4], () => 0)).toEqual([2, 3, 4, 1]);
   });
 });
 

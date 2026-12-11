@@ -21,13 +21,13 @@ const RATINGS: Array<{ rating: FlashcardRating; label: string; variant: 'red' | 
   { rating: 'remember', label: 'Nhớ', variant: 'green' },
 ];
 
-export function FlashcardRun({ params }: { params: URLSearchParams }) {
+export function FlashcardRun({ params, recordProgress = true }: { params: URLSearchParams; recordProgress?: boolean }) {
   const { loading } = useAppData();
   if (loading) return <p role="status" className="p-6 text-center text-ink-soft">Đang tải…</p>;
-  return <FlashcardRunLoaded params={params} />;
+  return <FlashcardRunLoaded params={params} recordProgress={recordProgress} />;
 }
 
-function FlashcardRunLoaded({ params }: { params: URLSearchParams }) {
+function FlashcardRunLoaded({ params, recordProgress = true }: { params: URLSearchParams; recordProgress?: boolean }) {
   const { questions, progress, today } = useAppData();
   // Hàng đợi chỉ dựng một lần để refresh() sau mỗi thẻ không làm xáo lại.
   const [cards, setCards] = useState<Question[]>(() => {
@@ -48,6 +48,7 @@ function FlashcardRunLoaded({ params }: { params: URLSearchParams }) {
     <FlashRunner
       key={runKey}
       cards={cards}
+      recordProgress={recordProgress && runKey === 0}
       onExit={() => navigate('/flashcard')}
       onRetry={(forgot) => {
         setCards(forgot);
@@ -67,10 +68,12 @@ function FlashRunner({
   cards,
   onExit,
   onRetry,
+  recordProgress = true,
 }: {
   cards: Question[];
   onExit: () => void;
   onRetry: (forgot: Question[]) => void;
+  recordProgress?: boolean;
 }) {
   const { db, refresh } = useAppData();
   const [index, setIndex] = useState(0);
@@ -151,14 +154,16 @@ function FlashRunner({
     const all = [...resultsRef.current, result];
     resultsRef.current = all;
     setResults(all);
-    writes.current.push(
-      recordFlashcard(db, q.id, rating, todayString(), Date.now()).catch(() => {
-        if (mounted.current) setError('Không ghi được kết quả thẻ này.');
-      }),
-    );
+    if (recordProgress) {
+      writes.current.push(
+        recordFlashcard(db, q.id, rating, todayString(), Date.now()).catch(() => {
+          if (mounted.current) setError('Không ghi được kết quả thẻ này.');
+        }),
+      );
+    }
     if (index + 1 >= cards.length) {
       setFinished(true);
-      finish(all);
+      if (recordProgress) finish(all);
     } else {
       setIndex(index + 1);
       setFlipped(false);
@@ -234,8 +239,8 @@ function FlashRunner({
               Đáp án
             </h2>
             <ul className="space-y-2">
-              {correctAnswerTexts(q).map((t) => (
-                <li key={t} className="rounded-2xl bg-ok-bg px-4 py-3 text-lg font-extrabold">{t}</li>
+              {correctAnswerTexts(q).map((t, i) => (
+                <li key={`${i}-${t}`} className="rounded-2xl bg-ok-bg px-4 py-3 text-lg font-extrabold">{t}</li>
               ))}
             </ul>
             {q.explanation.trim() !== '' && (

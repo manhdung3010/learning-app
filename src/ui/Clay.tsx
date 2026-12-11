@@ -56,16 +56,16 @@ export function Chip({
   return (
     <button
       type={type}
-      aria-pressed={selected}
       className={cx(
         'inline-flex min-h-11 select-none items-center justify-center rounded-full px-4 text-sm font-extrabold',
-        'transition-colors',
+        'transition-colors disabled:cursor-not-allowed disabled:opacity-50',
         selected
           ? 'bg-primary text-on-primary shadow-[inset_0_-3px_6px_rgb(0_0_0/0.15)]'
           : 'bg-surface-2 text-ink',
         className,
       )}
       {...rest}
+      aria-pressed={selected}
     />
   );
 }

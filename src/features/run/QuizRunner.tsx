@@ -21,12 +21,14 @@ export function QuizRunner({
   title,
   onExit,
   onRetryWrong,
+  recordProgress = true,
 }: {
   questions: Question[];
   mode: 'practice' | 'review';
   title: string;
   onExit: () => void;
   onRetryWrong: (wrong: Question[]) => void;
+  recordProgress?: boolean;
 }) {
   const { db, progress, refresh } = useAppData();
   const total = questions.length;
@@ -44,10 +46,19 @@ export function QuizRunner({
   const committedIndex = useRef(-1);
   const finishedAt = useRef<number | null>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
+  const mounted = useRef(true);
+  const writes = useRef<Array<Promise<unknown>>>([]);
 
   const q = questions[state.index];
   const revealed = state.phase === 'revealed';
   const lastItem = state.items[state.items.length - 1];
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     questionStart.current = Date.now();
@@ -61,6 +72,12 @@ export function QuizRunner({
 
   useEffect(() => {
     if (!state.finished) return;
+    if (!recordProgress) {
+      if (writes.current.length > 0) {
+        void Promise.allSettled(writes.current).then(() => refresh());
+      }
+      return;
+    }
     const end = finishedAt.current ?? Date.now();
     const attempt: AttemptRecord = {
       id: attemptId,
@@ -73,10 +90,13 @@ export function QuizRunner({
       items: state.items,
       inProgress: false,
     };
-    saveAttempt(db, attempt)
+    void Promise.allSettled(writes.current)
+      .then(() => saveAttempt(db, attempt))
       .then(() => refresh())
-      .catch(() => setError('Không lưu được lượt làm bài, nhưng tiến độ từng câu đã được ghi.'));
-  }, [state.finished, state.items, db, mode, refresh, attemptId, startedAt]);
+      .catch(() => {
+        if (mounted.current) setError('Không lưu được lượt làm bài, nhưng tiến độ từng câu đã được ghi.');
+      });
+  }, [state.finished, state.items, db, mode, refresh, attemptId, startedAt, recordProgress]);
 
   function commit(answer: UserAnswer) {
     if (!q || revealed || committedIndex.current === state.index) return;
@@ -84,16 +104,35 @@ export function QuizRunner({
     const correct = gradeQuestion(q, answer);
     const ms = Date.now() - questionStart.current;
     dispatch({ type: 'commit', item: { questionId: q.id, answer, correct, ms } });
-    recordAnswer(db, q.id, correct, ms, todayString(), Date.now()).catch(() =>
-      setError('Không ghi được kết quả câu này.'),
-    );
+    if (recordProgress) {
+      writes.current.push(
+        recordAnswer(db, q.id, correct, ms, todayString(), Date.now()).catch(() => {
+          if (mounted.current) setError('Không ghi được kết quả câu này.');
+        }),
+      );
+    }
   }
 
   function toggleFlag() {
     if (!q) return;
     const next = !flags[q.id];
     setFlags((f) => ({ ...f, [q.id]: next }));
-    setFlag(db, q.id, next).catch(() => setError('Không lưu được cờ.'));
+    writes.current.push(
+      setFlag(db, q.id, next).catch(() => {
+        if (mounted.current) setError('Không lưu được cờ.');
+      }),
+    );
+  }
+
+  function handleNoteSave(qid: string, text: string): Promise<boolean> {
+    const p = setNote(db, qid, text)
+      .then(() => true)
+      .catch(() => {
+        if (mounted.current) setError('Không lưu được ghi chú.');
+        return false;
+      });
+    writes.current.push(p);
+    return p;
   }
 
   function pickByIndex(i: number) {
@@ -184,7 +223,7 @@ export function QuizRunner({
           question={q}
           correct={null}
           note={notes[q.id] ?? ''}
-          onNoteSave={(text) => setNote(db, q.id, text).catch(() => setError('Không lưu được ghi chú.'))}
+          onNoteSave={(text) => handleNoteSave(q.id, text)}
         />
       )}
       {error && <p role="alert" className="rounded-2xl bg-bad-bg p-3 font-bold">{error}</p>}

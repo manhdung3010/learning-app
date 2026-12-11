@@ -23,6 +23,7 @@ const PATHS = {
   flip: ['M3 12a9 9 0 1 0 3-6.7L3 8', 'M3 3v5h5'],
   grid: ['M4 4h7v7H4ZM13 4h7v7h-7ZM4 13h7v7H4ZM13 13h7v7h-7Z'],
   list: ['M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'],
+  alert: ['m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z', 'M12 9v4', 'M12 17h.01'],
 } as const;
 
 export type IconName = keyof typeof PATHS;

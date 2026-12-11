@@ -128,6 +128,34 @@ describe('FlashcardRun', () => {
       expect((await listAttempts(db))[0]).toMatchObject({ total: 2, score: 1 });
     });
   });
+
+  it('ôn lại thẻ quên (kể cả lặp lại) chỉ luyện lại, không đổi tiến độ hay tạo lượt học mới', async () => {
+    await setup(['1']);
+    await userEvent.click(await screen.findByRole('button', { name: /Lật thẻ/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Quên' }));
+    await screen.findByText(/Đã xem 1 thẻ/);
+    await waitFor(async () => expect(await listAttempts(db)).toHaveLength(1));
+    const afterFirst = (await getProgressMap(db)).get('1');
+    expect(afterFirst).toMatchObject({ wrong: 1, correct: 0, box: 1 });
+
+    // Lượt ôn lại thứ nhất: vẫn chọn Quên
+    await userEvent.click(screen.getByRole('button', { name: 'Ôn lại thẻ quên' }));
+    await afterRatingGuard();
+    await userEvent.click(await screen.findByRole('button', { name: /Lật thẻ/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Quên' }));
+    await screen.findByText(/Đã xem 1 thẻ/);
+
+    // Lượt ôn lại lồng nhau thứ hai: chọn Nhớ
+    await userEvent.click(screen.getByRole('button', { name: 'Ôn lại thẻ quên' }));
+    await afterRatingGuard();
+    await userEvent.click(await screen.findByRole('button', { name: /Lật thẻ/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Nhớ' }));
+    await screen.findByText(/Nhớ 1 · Mơ hồ 0 · Quên 0/);
+    await new Promise((r) => setTimeout(r, 50));
+
+    expect((await getProgressMap(db)).get('1')).toEqual(afterFirst);
+    expect(await listAttempts(db)).toHaveLength(1);
+  });
 });
 
 describe('FlashcardRun: chống bấm đúp lật thẻ, cuộn và tiêu điểm', () => {

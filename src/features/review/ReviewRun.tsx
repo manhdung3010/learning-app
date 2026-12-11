@@ -32,6 +32,7 @@ function ReviewRunLoaded() {
       questions={queue}
       mode="review"
       title="Ôn tập"
+      recordProgress={runKey === 0}
       onExit={() => navigate('/review')}
       onRetryWrong={(wrong) => {
         setQueue(wrong);

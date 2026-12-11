@@ -7,9 +7,20 @@ import { AppDataProvider, useAppData } from '../../src/app/AppData';
 import { PracticeRun } from '../../src/features/practice/PracticeRun';
 import { QuizRunner } from '../../src/features/run/QuizRunner';
 import { QuizDB } from '../../src/storage/db';
-import { addQuestions, getProgressMap, listAttempts, listQuestions } from '../../src/storage/repo';
+import { addQuestions, getProgressMap, listAttempts, listQuestions, recordAnswer, saveAttempt } from '../../src/storage/repo';
 import type { ReactNode } from 'react';
 import type { ImportItem, Question } from '../../src/domain/types';
+
+vi.mock('../../src/storage/repo', async (orig) => {
+  const actual = await orig<typeof import('../../src/storage/repo')>();
+  return {
+    ...actual,
+    recordAnswer: vi.fn(actual.recordAnswer),
+    saveAttempt: vi.fn(actual.saveAttempt),
+  };
+});
+
+const actualRepo = await vi.importActual<typeof import('../../src/storage/repo')>('../../src/storage/repo');
 
 function item(id: string): ImportItem {
   return {
@@ -25,6 +36,8 @@ function item(id: string): ImportItem {
 let db: QuizDB;
 let n = 0;
 beforeEach(() => {
+  vi.mocked(recordAnswer).mockReset().mockImplementation(actualRepo.recordAnswer);
+  vi.mocked(saveAttempt).mockReset().mockImplementation(actualRepo.saveAttempt);
   db = new QuizDB(`runner-${n++}`);
 });
 afterEach(async () => {
@@ -186,28 +199,66 @@ describe('QuizRunner: chấm một lần, ghi chú, thời gian', () => {
       spy.mockRestore();
     }
   });
+  it('đợi thao tác ghi câu trả lời đang chạy xong trước khi gọi saveAttempt', async () => {
+    const order: string[] = [];
+    let releaseAnswer!: () => void;
+    const gate = new Promise<void>((r) => { releaseAnswer = r; });
+    vi.mocked(recordAnswer).mockImplementationOnce(async (...args) => {
+      await gate;
+      const res = await actualRepo.recordAnswer(...args);
+      order.push('recordAnswer');
+      return res;
+    });
+    vi.mocked(saveAttempt).mockImplementationOnce(async (...args) => {
+      order.push('saveAttempt');
+      return actualRepo.saveAttempt(...args);
+    });
+
+    await runWith([qItem({ id: '1' })]);
+    await userEvent.click(await screen.findByRole('radio', { name: /Đúng 1/ }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Xem kết quả' }));
+    await screen.findByText('1/1');
+    await new Promise((r) => setTimeout(r, 30));
+    expect(saveAttempt).not.toHaveBeenCalled();
+
+    releaseAnswer();
+    await waitFor(() => expect(saveAttempt).toHaveBeenCalledTimes(1));
+    expect(order).toEqual(['recordAnswer', 'saveAttempt']);
+  });
 });
 
 describe('PracticeRun: luyện lại câu sai', () => {
   function Gate() {
     const { loading } = useAppData();
     if (loading) return null;
-    return <PracticeRun params={new URLSearchParams('source=all&order=sequential&count=all')} />;
+    return <PracticeRun params={new URLSearchParams('src=all&order=sequential&n=all')} />;
   }
 
-  it('chỉ chạy lại các câu sai', async () => {
-    await runWith([qItem({ id: '1' }), qItem({ id: '2' }), qItem({ id: '3' })], () => <Gate />);
+  it('chỉ chạy lại các câu sai và không ghi lại tiến độ hay tạo lượt làm thứ hai', async () => {
+    const qs = await runWith([qItem({ id: '1' }), qItem({ id: '2' }), qItem({ id: '3' })], () => <Gate />);
     await userEvent.click(await screen.findByRole('radio', { name: /Đúng 1/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Câu tiếp' }));
     await userEvent.click(await screen.findByRole('radio', { name: /Sai 2/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Câu tiếp' }));
     await userEvent.click(await screen.findByRole('radio', { name: /Sai 3/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Xem kết quả' }));
+    await waitFor(async () => expect(await listAttempts(db)).toHaveLength(1));
+    const beforeRetry = await getProgressMap(db);
+
     await userEvent.click(await screen.findByRole('button', { name: 'Luyện lại câu sai' }));
     await screen.findByText('Câu 2?', { selector: 'h2' });
     expect(screen.getByText('1/2')).toBeTruthy();
     await userEvent.click(screen.getByRole('radio', { name: /Đúng 2/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Câu tiếp' }));
     await screen.findByText('Câu 3?', { selector: 'h2' });
+    await userEvent.click(screen.getByRole('radio', { name: /Đúng 3/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Xem kết quả' }));
+    await screen.findByText('2/2');
+    await new Promise((r) => setTimeout(r, 30));
+
+    expect(await listAttempts(db)).toHaveLength(1);
+    const afterRetry = await getProgressMap(db);
+    expect(afterRetry.get(qs[1]!.id)).toEqual(beforeRetry.get(qs[1]!.id));
+    expect(afterRetry.get(qs[2]!.id)).toEqual(beforeRetry.get(qs[2]!.id));
   });
 });

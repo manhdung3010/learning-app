@@ -8,7 +8,7 @@ import { ReviewRun } from '../../src/features/review/ReviewRun';
 import { ReviewScreen } from '../../src/features/review/ReviewScreen';
 import { todayString } from '../../src/domain/dates';
 import { QuizDB } from '../../src/storage/db';
-import { addQuestions, listQuestions } from '../../src/storage/repo';
+import { addQuestions, getProgressMap, listAttempts, listQuestions } from '../../src/storage/repo';
 import type { ImportItem } from '../../src/domain/types';
 
 function item(id: string): ImportItem {
@@ -80,5 +80,30 @@ describe('Review', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Xem kết quả' }));
     const h = await screen.findByRole('heading', { name: /Kết quả/ });
     await waitFor(() => expect(document.activeElement).toBe(h));
+  });
+
+  it('luyện lại câu sai trong ReviewRun không đổi tiến độ hay tạo lượt làm thứ hai', async () => {
+    await addQuestions(db, [item('1')], todayString());
+    const [a] = await listQuestions(db);
+    await db.progress.update(a!.id, { box: 2, dueDate: '2000-01-01' });
+    render(
+      <AppDataProvider db={db}>
+        <ReviewRun />
+      </AppDataProvider>,
+    );
+    await userEvent.click(await screen.findByRole('radio', { name: /Sai 1/ }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Xem kết quả' }));
+    await waitFor(async () => expect(await listAttempts(db)).toHaveLength(1));
+    const beforeRetry = (await getProgressMap(db)).get(a!.id);
+    expect(beforeRetry).toMatchObject({ box: 1, wrong: 1, correct: 0, answered: 1 });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Luyện lại câu sai' }));
+    await userEvent.click(await screen.findByRole('radio', { name: /Đúng 1/ }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Xem kết quả' }));
+    await screen.findByText('1/1');
+    await new Promise((r) => setTimeout(r, 30));
+
+    expect(await listAttempts(db)).toHaveLength(1);
+    expect((await getProgressMap(db)).get(a!.id)).toEqual(beforeRetry);
   });
 });

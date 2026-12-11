@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { updateSettings } from '../storage/repo';
 import { cx } from '../ui/cx';
 import { Icon } from '../ui/Icon';
@@ -25,14 +25,28 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
   const { db, settings, refresh } = useAppData();
   const prefersDark = usePrefersDark();
   const isDark = settings.theme === 'dark' || (settings.theme === 'system' && prefersDark);
+  const [themeError, setThemeError] = useState<string | null>(null);
+  const mounted = useRef(true);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     applyTheme(document.documentElement, settings, prefersDark);
   }, [settings, prefersDark]);
 
   async function toggleTheme() {
-    await updateSettings(db, { theme: isDark ? 'light' : 'dark' });
-    await refresh();
+    setThemeError(null);
+    try {
+      await updateSettings(db, { theme: isDark ? 'light' : 'dark' });
+      await refresh();
+    } catch {
+      if (mounted.current) setThemeError('Không lưu được giao diện. Hãy thử lại.');
+    }
   }
 
   const fullscreen = isFullscreen(route.path);
@@ -60,6 +74,11 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
         tabIndex={-1}
         className={cx('flex-1 px-4 focus:outline-none', fullscreen ? 'pb-6 pt-[max(1rem,env(safe-area-inset-top))]' : 'pb-32 pt-2')}
       >
+        {!fullscreen && themeError && (
+          <p role="alert" className="mb-3 rounded-2xl bg-bad-bg p-3 text-sm font-bold">
+            {themeError}
+          </p>
+        )}
         {children}
       </main>
       {!fullscreen && (

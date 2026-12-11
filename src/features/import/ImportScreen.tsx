@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useAppData } from '../../app/AppData';
 import { navigate } from '../../app/route';
+import { todayString } from '../../domain/dates';
 import { parseLmsText, type ParsedQuestion } from '../../importer/lmsParser';
 import { planImport } from '../../importer/plan';
 import { reviseParsed } from '../../importer/revise';
@@ -13,7 +14,7 @@ import { QuestionEditor } from '../shared/QuestionEditor';
 type Stage = 'input' | 'preview' | 'done';
 
 export function ImportScreen() {
-  const { db, questions, today, loading, error: dataError, refresh } = useAppData();
+  const { db, questions, loading, error: dataError, refresh } = useAppData();
   const [stage, setStage] = useState<Stage>('input');
   const [raw, setRaw] = useState('');
   const [parsed, setParsed] = useState<ParsedQuestion[]>([]);
@@ -34,6 +35,7 @@ export function ImportScreen() {
     }
     setError(null);
     setParsed(result);
+    setOnlyIssues(false);
     setEditing(null);
     setStage('preview');
   }
@@ -51,7 +53,7 @@ export function ImportScreen() {
     setSaving(true);
     setError(null);
     try {
-      await addQuestions(db, plan.toAdd, today);
+      await addQuestions(db, plan.toAdd, todayString());
       await refresh();
       setSaved({
         added: plan.toAdd.length,
@@ -68,6 +70,9 @@ export function ImportScreen() {
   function reset() {
     setRaw('');
     setParsed([]);
+    setOnlyIssues(false);
+    setEditing(null);
+    setError(null);
     setStage('input');
   }
 
@@ -122,7 +127,7 @@ export function ImportScreen() {
     );
 
   return (
-    <div className="space-y-4 pb-48">
+    <div className="space-y-4 pb-24">
       <h1 className="text-2xl font-black">Xem trước</h1>
       <div className="flex flex-wrap gap-2" aria-label="Tóm tắt">
         <span className="rounded-full bg-ok-bg px-3 py-1 text-sm font-extrabold">{plan.toAdd.length} câu sẽ nhập</span>
@@ -155,7 +160,7 @@ export function ImportScreen() {
                   </p>
                 ))}
                 {p.warnings.map((m) => (
-                  <p key={m} className="font-bold text-ink-soft">⚠ {m}</p>
+                  <p key={m} className="flex items-start gap-2 font-bold text-ink-soft"><Icon name="alert" className="mt-0.5 size-4" /> {m}</p>
                 ))}
                 <Button
                   variant="soft"
@@ -186,7 +191,7 @@ export function ImportScreen() {
       {(error ?? dataError) && (
         <p role="alert" className="rounded-2xl bg-bad-bg p-3 font-bold">{error ?? dataError}</p>
       )}
-      <div className="fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-xl gap-3 bg-bg/90 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:max-w-3xl">
+      <div className="fixed inset-x-0 bottom-[var(--nav-h)] z-20 mx-auto flex max-w-xl gap-3 bg-bg/90 p-3 backdrop-blur md:max-w-3xl">
         <Button variant="soft" disabled={saving} onClick={() => setStage('input')}>Quay lại</Button>
         <Button
           className="flex-1"

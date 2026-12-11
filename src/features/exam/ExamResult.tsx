@@ -15,21 +15,43 @@ type Filter = 'all' | 'wrong' | 'blank';
 export function ExamResult({ id }: { id: string | null }) {
   const { db, questions, loading } = useAppData();
   const [attempt, setAttempt] = useState<AttemptRecord | null | undefined>(undefined);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [open, setOpen] = useState<string | null>(null);
 
   useEffect(() => {
+    setLoadError(null);
     if (!id) {
       setAttempt(null);
       return;
     }
+    setAttempt(undefined);
     let alive = true;
-    getAttempt(db, id).then((a) => alive && setAttempt(a ?? null));
+    getAttempt(db, id)
+      .then((a) => {
+        if (alive) setAttempt(a ?? null);
+      })
+      .catch(() => {
+        if (!alive) return;
+        setAttempt(null);
+        setLoadError('Không đọc được kết quả bài thi. Hãy kiểm tra bộ nhớ trình duyệt và thử lại.');
+      });
     return () => {
       alive = false;
     };
   }, [db, id]);
 
+  if (loadError) {
+    return (
+      <Card className="mt-6 space-y-3 text-center">
+        <h1 className="text-2xl font-black">Không tải được kết quả</h1>
+        <p role="alert" className="rounded-2xl bg-bad-bg p-3 font-bold">{loadError}</p>
+        <div className="flex justify-center pt-1">
+          <Button onClick={() => navigate('/exam')}>Về Thi thử</Button>
+        </div>
+      </Card>
+    );
+  }
   if (attempt === undefined) return <p role="status" className="p-6 text-center text-ink-soft">Đang tải kết quả…</p>;
   if (attempt === null || attempt.inProgress) {
     return (

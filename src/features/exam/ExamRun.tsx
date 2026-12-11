@@ -5,7 +5,7 @@ import { todayString } from '../../domain/dates';
 import { formatClock, isAnswered, remainingMs, scoreExam } from '../../domain/session';
 import type { AttemptRecord, ExamInfo, UserAnswer } from '../../domain/types';
 import { getAttempt, recordAnswer, saveAttempt } from '../../storage/repo';
-import { Button, ProgressBar } from '../../ui/Clay';
+import { Button, Card, ProgressBar } from '../../ui/Clay';
 import { Dialog } from '../../ui/Dialog';
 import { EmptyState } from '../../ui/EmptyState';
 import { Icon } from '../../ui/Icon';
@@ -18,6 +18,7 @@ import { NavGrid } from './NavGrid';
 export function ExamRun({ id }: { id: string | null }) {
   const { db, questions, loading, refresh } = useAppData();
   const [attempt, setAttempt] = useState<AttemptRecord | null | undefined>(undefined);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [info, setInfo] = useState<ExamInfo | null>(null);
   const [rawIndex, setIndex] = useState(0);
   const [navOpen, setNavOpen] = useState(false);
@@ -41,19 +42,27 @@ export function ExamRun({ id }: { id: string | null }) {
   }, []);
 
   useEffect(() => {
+    setLoadError(null);
     if (!id) {
       setAttempt(null);
       return;
     }
+    setAttempt(undefined);
     let alive = true;
-    getAttempt(db, id).then((a) => {
-      if (!alive) return;
-      setAttempt(a ?? null);
-      if (a?.exam) {
-        infoRef.current = a.exam;
-        setInfo(a.exam);
-      }
-    });
+    getAttempt(db, id)
+      .then((a) => {
+        if (!alive) return;
+        setAttempt(a ?? null);
+        if (a?.exam) {
+          infoRef.current = a.exam;
+          setInfo(a.exam);
+        }
+      })
+      .catch(() => {
+        if (!alive) return;
+        setAttempt(null);
+        setLoadError('Không đọc được bài thi. Hãy kiểm tra bộ nhớ trình duyệt và thử lại.');
+      });
     return () => {
       alive = false;
     };
@@ -166,6 +175,17 @@ export function ExamRun({ id }: { id: string | null }) {
     onFlag: toggleFlag,
   });
 
+  if (loadError) {
+    return (
+      <Card className="mt-6 space-y-3 text-center">
+        <h1 className="text-2xl font-black">Không tải được bài thi</h1>
+        <p role="alert" className="rounded-2xl bg-bad-bg p-3 font-bold">{loadError}</p>
+        <div className="flex justify-center pt-1">
+          <Button onClick={() => navigate('/exam')}>Về Thi thử</Button>
+        </div>
+      </Card>
+    );
+  }
   if (attempt === undefined) return <p role="status" className="p-6 text-center text-ink-soft">Đang tải bài thi…</p>;
   if (attempt === null || !attempt.exam) {
     return (

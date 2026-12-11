@@ -1,13 +1,24 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { AppDataProvider, useAppData } from '../../src/app/AppData';
 import { Shell } from '../../src/app/Shell';
 import { parseHash } from '../../src/app/route';
 import { QuizDB } from '../../src/storage/db';
-import { addQuestions } from '../../src/storage/repo';
+import { addQuestions, updateSettings } from '../../src/storage/repo';
 import type { ImportItem } from '../../src/domain/types';
+
+vi.mock('../../src/storage/repo', async (orig) => {
+  const actual = await orig<typeof import('../../src/storage/repo')>();
+  return {
+    ...actual,
+    updateSettings: vi.fn(actual.updateSettings),
+  };
+});
+
+const actualRepo = await vi.importActual<typeof import('../../src/storage/repo')>('../../src/storage/repo');
 
 function item(id: string): ImportItem {
   return {
@@ -23,6 +34,7 @@ function item(id: string): ImportItem {
 let db: QuizDB;
 let n = 0;
 beforeEach(() => {
+  vi.mocked(updateSettings).mockReset().mockImplementation(actualRepo.updateSettings);
   db = new QuizDB(`shell-${n++}`);
 });
 afterEach(async () => {
@@ -66,5 +78,18 @@ describe('Shell', () => {
     );
     await screen.findByText('nội dung');
     expect(screen.queryByRole('navigation', { name: 'Điều hướng chính' })).toBeNull();
+  });
+  it('đổi giao diện thất bại hiện cảnh báo tiếng Việt và xoá khi thử lại thành công', async () => {
+    vi.mocked(updateSettings).mockRejectedValueOnce(new Error('quota'));
+    render(
+      <AppDataProvider db={db}>
+        <Shell route={parseHash('#/')}>nội dung</Shell>
+      </AppDataProvider>,
+    );
+    const toggle = await screen.findByRole('button', { name: /Chuyển sang giao diện/ });
+    await userEvent.click(toggle);
+    expect((await screen.findByRole('alert')).textContent).toMatch(/Không lưu được giao diện/);
+    await userEvent.click(toggle);
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
   });
 });

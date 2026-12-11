@@ -24,6 +24,7 @@ export function QuestionDetail({ question, onClose }: { question: Question; onCl
   const inFlight = useRef(false);
   const noteInFlight = useRef(false);
   const pendingNote = useRef<string | null>(null);
+  const pendingResolvers = useRef<Array<(ok: boolean) => void>>([]);
   const noteError = useRef<string | null>(null);
   const deleting = useRef(false);
   const deleted = useRef(false);
@@ -60,41 +61,61 @@ export function QuestionDetail({ question, onClose }: { question: Question; onCl
   }
 
   /** Lưu ghi chú độc lập với `busy`/`inFlight` để blur không khoá hoặc nuốt thao tác bấm nút khác. */
-  async function saveNote(text: string): Promise<void> {
-    if (deleted.current) return;
+  async function saveNote(text: string): Promise<boolean> {
+    if (deleted.current) return false;
     if (noteInFlight.current) {
       pendingNote.current = text;
-      return;
+      for (const resolve of pendingResolvers.current.splice(0)) resolve(false);
+      return new Promise<boolean>((resolve) => {
+        pendingResolvers.current.push(resolve);
+      });
     }
     noteInFlight.current = true;
     let next: string | null = text;
+    let first = true;
+    let firstOk = false;
     try {
       while (next !== null && !deleted.current) {
         const current = next;
+        const resolvers = first ? [] : pendingResolvers.current.splice(0);
         pendingNote.current = null;
         if (mounted.current && !deleting.current && !deleted.current && noteError.current !== null) {
           const prevErr = noteError.current;
           noteError.current = null;
           setError((cur) => (cur === prevErr ? null : cur));
         }
+        let ok = false;
         try {
           await setNote(db, question.id, current);
-          if (deleted.current) break;
+          ok = !deleted.current;
+          if (deleted.current) {
+            for (const resolve of resolvers) resolve(false);
+            break;
+          }
           if (pendingNote.current === null) {
             await refresh();
           }
         } catch (e) {
+          ok = false;
           if (mounted.current && !deleting.current && !deleted.current && pendingNote.current === null) {
             const msg = e instanceof Error ? e.message : 'Có lỗi xảy ra, hãy thử lại.';
             noteError.current = msg;
             setError(msg);
           }
         }
+        if (first) {
+          firstOk = ok;
+          first = false;
+        } else {
+          for (const resolve of resolvers) resolve(ok);
+        }
         next = pendingNote.current;
       }
     } finally {
       noteInFlight.current = false;
+      for (const resolve of pendingResolvers.current.splice(0)) resolve(false);
     }
+    return firstOk;
   }
 
   if (mode === 'confirm-delete') {
@@ -188,7 +209,7 @@ export function QuestionDetail({ question, onClose }: { question: Question; onCl
         question={question}
         correct={null}
         note={p?.note ?? ''}
-        onNoteSave={(text) => void saveNote(text)}
+        onNoteSave={saveNote}
       />
       {error && <p role="alert" className="rounded-2xl bg-bad-bg p-3 font-bold">{error}</p>}
       <div className="flex flex-wrap gap-3">

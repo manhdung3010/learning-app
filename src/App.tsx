@@ -17,7 +17,8 @@ function Screens() {
     if (prevRouteKey.current === routeKey) return;
     prevRouteKey.current = routeKey;
     scrollToTop();
-    document.getElementById('main')?.focus({ preventScroll: true });
+    const main = document.getElementById('main');
+    if (main && !main.contains(document.activeElement)) main.focus({ preventScroll: true });
   }, [routeKey]);
   const [dismissed, setDismissed] = useState<string | null>(null);
   // Chỉ thay cả màn hình khi lần nạp đầu tiên thất bại.

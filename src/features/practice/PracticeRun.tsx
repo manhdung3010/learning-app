@@ -30,6 +30,7 @@ export function PracticeRun({ params }: { params: URLSearchParams }) {
       questions={queue}
       mode="practice"
       title="Luyện tập"
+      recordProgress={runKey === 0}
       onExit={() => navigate('/practice')}
       onRetryWrong={(wrong) => {
         setQueue(wrong);
