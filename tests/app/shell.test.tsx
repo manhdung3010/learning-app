@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { AppDataProvider, useAppData } from '../../src/app/AppData';
 import { Shell } from '../../src/app/Shell';
 import { parseHash } from '../../src/app/route';
@@ -26,7 +26,6 @@ beforeEach(() => {
   db = new QuizDB(`shell-${n++}`);
 });
 afterEach(async () => {
-  cleanup();
   await db.delete();
 });
 

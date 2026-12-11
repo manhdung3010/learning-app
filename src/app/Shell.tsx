@@ -42,7 +42,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
     <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col md:max-w-3xl">
       {!fullscreen && (
         <header className="flex items-center justify-between px-4 pb-2 pt-[max(1rem,env(safe-area-inset-top))]">
-          <a href={hrefFor('/')} className="text-xl font-black text-primary">
+          <a href={hrefFor('/')} className="inline-flex min-h-11 items-center text-xl font-black text-primary">
             Ôn luyện trắc nghiệm
           </a>
           <button

@@ -8,6 +8,7 @@ import {
   getAttempt,
   getProgressMap,
   listQuestions,
+  loadAll,
   saveAttempt,
   updateQuestion,
 } from '../../src/storage/repo';
@@ -123,5 +124,20 @@ describe('deleteQuestion / attempts', () => {
     expect((await getAttempt(db, 'k'))?.score).toBe(1);
     await deleteAttempt(db, 'k');
     expect(await getAttempt(db, 'k')).toBeUndefined();
+  });
+});
+
+describe('loadAll', () => {
+  it('đọc câu hỏi, tiến độ và cài đặt trong một lần', async () => {
+    const db = new QuizDB('loadall-test');
+    try {
+      await addQuestions(db, [item('1'), item('2')], TODAY);
+      const r = await loadAll(db);
+      expect(r.questions.map((q) => q.id)).toEqual(['1', '2']);
+      expect(r.progress.size).toBe(2);
+      expect(r.settings.key).toBe('main');
+    } finally {
+      await db.delete();
+    }
   });
 });

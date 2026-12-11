@@ -1,10 +1,10 @@
 import {
-  createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode,
+  createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode,
 } from 'react';
 import { todayString } from '../domain/dates';
 import { DEFAULT_SETTINGS, type ProgressRecord, type Question, type SettingsRecord } from '../domain/types';
 import { getDb, type QuizDB } from '../storage/db';
-import { getProgressMap, getSettings, listQuestions } from '../storage/repo';
+import { loadAll } from '../storage/repo';
 
 export interface AppData {
   db: QuizDB;
@@ -32,15 +32,24 @@ export function AppDataProvider({ db, children }: { db?: QuizDB; children: React
     error: null,
   });
 
+  const requestId = useRef(0);
+  const mounted = useRef(true);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
   const refresh = useCallback(async () => {
+    const id = ++requestId.current;
     try {
-      const [questions, progress, settings] = await Promise.all([
-        listQuestions(database),
-        getProgressMap(database),
-        getSettings(database),
-      ]);
+      const { questions, progress, settings } = await loadAll(database);
+      if (!mounted.current || id !== requestId.current) return;
       setState({ questions, progress, settings, today: todayString(), loading: false, error: null });
     } catch (e) {
+      if (!mounted.current || id !== requestId.current) return;
       setState((s) => ({
         ...s,
         loading: false,

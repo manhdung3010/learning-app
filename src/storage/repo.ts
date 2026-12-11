@@ -43,6 +43,18 @@ export async function listQuestions(db: QuizDB): Promise<Question[]> {
   return all.sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0) || a.id.localeCompare(b.id));
 }
 
+export async function loadAll(db: QuizDB): Promise<{
+  questions: Question[];
+  progress: Map<string, ProgressRecord>;
+  settings: SettingsRecord;
+}> {
+  return db.transaction('r', db.questions, db.progress, db.settings, async () => ({
+    questions: await listQuestions(db),
+    progress: await getProgressMap(db),
+    settings: await getSettings(db),
+  }));
+}
+
 export async function updateQuestion(db: QuizDB, q: Question): Promise<Question> {
   const fingerprint = questionFingerprint(q.text, q.choices.map((c) => c.text));
   return db.transaction('rw', db.questions, async () => {

@@ -38,6 +38,9 @@ describe('nav', () => {
   it('màn hình làm bài ẩn thanh điều hướng', () => {
     expect(isFullscreen('/practice/run')).toBe(true);
     expect(isFullscreen('/exam/run')).toBe(true);
+    expect(isFullscreen('/review/run')).toBe(true);
+    expect(isFullscreen('/flashcard/run')).toBe(true);
     expect(isFullscreen('/exam')).toBe(false);
+    expect(isFullscreen('/x/run')).toBe(false);
   });
 });

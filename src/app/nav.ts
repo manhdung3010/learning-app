@@ -23,6 +23,8 @@ export function activeTab(path: string): string {
   return '/';
 }
 
+const RUN_ROUTES = ['/practice/run', '/exam/run', '/review/run', '/flashcard/run'];
+
 export function isFullscreen(path: string): boolean {
-  return path.endsWith('/run');
+  return RUN_ROUTES.includes(path);
 }
