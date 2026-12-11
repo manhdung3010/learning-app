@@ -1,0 +1,38 @@
+import type { ReactNode } from 'react';
+import { HomeScreen } from '../features/home/HomeScreen';
+import { StatsScreen } from '../features/stats/StatsScreen';
+import { EmptyState } from '../ui/EmptyState';
+import type { Route } from './route';
+
+function ComingSoon({ name }: { name: string }) {
+  return <EmptyState title={name} body="Màn hình này sẽ được làm trong các task kế tiếp." />;
+}
+
+/** Các task sau thay từng dòng ComingSoon bằng màn hình thật. */
+export function renderRoute(route: Route): ReactNode {
+  switch (route.path) {
+    case '/':
+      return <HomeScreen />;
+    case '/stats':
+      return <StatsScreen />;
+    case '/import':
+      return <ComingSoon name="Nhập đề" />;
+    case '/library':
+      return <ComingSoon name="Thư viện" />;
+    case '/practice':
+    case '/practice/run':
+      return <ComingSoon name="Luyện tập" />;
+    case '/exam':
+    case '/exam/run':
+    case '/exam/result':
+      return <ComingSoon name="Thi thử" />;
+    case '/review':
+    case '/review/run':
+      return <ComingSoon name="Ôn tập" />;
+    case '/flashcard':
+    case '/flashcard/run':
+      return <ComingSoon name="Flashcard" />;
+    default:
+      return <EmptyState title="Không tìm thấy trang" />;
+  }
+}

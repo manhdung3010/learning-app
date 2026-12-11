@@ -1,0 +1,93 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { updateSettings } from '../storage/repo';
+import { cx } from '../ui/cx';
+import { Icon } from '../ui/Icon';
+import { useAppData } from './AppData';
+import { NAV_ITEMS, activeTab, isFullscreen } from './nav';
+import { hrefFor, type Route } from './route';
+import { applyTheme } from './theme';
+
+const DARK_QUERY = '(prefers-color-scheme: dark)';
+
+function usePrefersDark(): boolean {
+  const [dark, setDark] = useState(() => window.matchMedia?.(DARK_QUERY).matches ?? false);
+  useEffect(() => {
+    const mq = window.matchMedia?.(DARK_QUERY);
+    if (!mq) return;
+    const on = () => setDark(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return dark;
+}
+
+export function Shell({ route, children }: { route: Route; children: ReactNode }) {
+  const { db, settings, refresh } = useAppData();
+  const prefersDark = usePrefersDark();
+  const isDark = settings.theme === 'dark' || (settings.theme === 'system' && prefersDark);
+
+  useEffect(() => {
+    applyTheme(document.documentElement, settings, prefersDark);
+  }, [settings, prefersDark]);
+
+  async function toggleTheme() {
+    await updateSettings(db, { theme: isDark ? 'light' : 'dark' });
+    await refresh();
+  }
+
+  const fullscreen = isFullscreen(route.path);
+  const tab = activeTab(route.path);
+
+  return (
+    <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col md:max-w-3xl">
+      {!fullscreen && (
+        <header className="flex items-center justify-between px-4 pb-2 pt-[max(1rem,env(safe-area-inset-top))]">
+          <a href={hrefFor('/')} className="text-xl font-black text-primary">
+            Ôn luyện trắc nghiệm
+          </a>
+          <button
+            type="button"
+            onClick={() => void toggleTheme()}
+            aria-label={isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+            className="clay clay-press grid size-11 place-items-center bg-surface text-ink"
+          >
+            <Icon name={isDark ? 'sun' : 'moon'} />
+          </button>
+        </header>
+      )}
+      <main
+        id="main"
+        className={cx('flex-1 px-4', fullscreen ? 'pb-6 pt-[max(1rem,env(safe-area-inset-top))]' : 'pb-32 pt-2')}
+      >
+        {children}
+      </main>
+      {!fullscreen && (
+        <nav
+          aria-label="Điều hướng chính"
+          className="fixed inset-x-0 bottom-0 z-20 mx-auto w-full max-w-xl md:max-w-3xl"
+        >
+          <ul className="clay m-2 mb-[max(0.5rem,env(safe-area-inset-bottom))] flex gap-1 bg-surface p-1.5">
+            {NAV_ITEMS.map((item) => {
+              const active = item.path === tab;
+              return (
+                <li key={item.path} className="flex-1">
+                  <a
+                    href={hrefFor(item.path)}
+                    aria-current={active ? 'page' : undefined}
+                    className={cx(
+                      'flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-2xl text-xs font-extrabold',
+                      active ? 'bg-primary text-on-primary' : 'text-ink-soft',
+                    )}
+                  >
+                    <Icon name={item.icon} className="size-5" />
+                    {item.label}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      )}
+    </div>
+  );
+}

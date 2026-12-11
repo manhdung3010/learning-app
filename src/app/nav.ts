@@ -1,0 +1,28 @@
+import type { IconName } from '../ui/Icon';
+
+export interface NavItem {
+  path: string;
+  label: string;
+  icon: IconName;
+}
+
+export const NAV_ITEMS: NavItem[] = [
+  { path: '/', label: 'Trang chủ', icon: 'home' },
+  { path: '/practice', label: 'Luyện tập', icon: 'pencil' },
+  { path: '/exam', label: 'Thi thử', icon: 'timer' },
+  { path: '/review', label: 'Ôn tập', icon: 'repeat' },
+  { path: '/stats', label: 'Thống kê', icon: 'chart' },
+];
+
+const PRACTICE_GROUP = ['/practice', '/flashcard', '/library', '/import'];
+
+export function activeTab(path: string): string {
+  const head = '/' + (path.split('/')[1] ?? '');
+  if (PRACTICE_GROUP.includes(head)) return '/practice';
+  if (head === '/exam' || head === '/review' || head === '/stats') return head;
+  return '/';
+}
+
+export function isFullscreen(path: string): boolean {
+  return path.endsWith('/run');
+}
