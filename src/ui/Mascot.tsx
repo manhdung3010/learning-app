@@ -1,11 +1,12 @@
 import { useMemo } from 'react';
 import { useOptionalAppData } from '../app/AppData';
+import { BUNDLED_DECOR } from './DecorSticker';
 import { cx } from './cx';
 import {
   MASCOT_ALT,
   groupCatUrls,
   groupMascotUrls,
-  pickMascotAsset,
+  pickCast,
   pickMascotLine,
   type MascotAssetMap,
   type MascotState,
@@ -27,6 +28,13 @@ const CAT_SIZE_CLASS = {
   sm: 'size-8 min-[400px]:size-10',
   md: 'size-12 min-[400px]:size-14',
   lg: 'size-14 min-[400px]:size-16',
+} as const;
+
+/** Dàn từ 3 nhân vật: mèo/khách nhỏ thêm một bậc để lời thoại còn chỗ trên màn hẹp. */
+const CROWD_SIZE_CLASS = {
+  sm: 'size-7 min-[400px]:size-8',
+  md: 'size-10 min-[400px]:size-12',
+  lg: 'size-12 min-[400px]:size-14',
 } as const;
 
 const ANIM_BY_STATE: Record<MascotState, string> = {
@@ -147,6 +155,7 @@ export function Mascot({
   size = 'md',
   assets = BUNDLED_ASSETS,
   catAssets = BUNDLED_CAT_ASSETS,
+  guestAssets = BUNDLED_DECOR,
   showCat,
   rng = Math.random,
   className,
@@ -156,6 +165,8 @@ export function Mascot({
   size?: keyof typeof SIZE_CLASS;
   assets?: MascotAssetMap;
   catAssets?: MascotAssetMap;
+  /** Kho ảnh khách mời (mặc định là `assets/decor`), thỉnh thoảng xuất hiện cạnh Shin. */
+  guestAssets?: readonly string[];
   showCat?: boolean;
   rng?: () => number;
   className?: string;
@@ -164,32 +175,47 @@ export function Mascot({
   // Trong lúc AppData đang tải, settings là DEFAULT_SETTINGS (showCat = true): ẩn mèo
   // để người đã tắt mèo không thấy nó nháy lên rồi biến mất. Không có provider thì mặc định hiện.
   const catEnabled = showCat ?? (appData ? !appData.loading && appData.settings.showCat !== false : true);
-  const customSrc = useMemo(() => pickMascotAsset(assets, state, rng), [assets, state, rng]);
-  const catSrc = useMemo(
-    () => (catEnabled ? pickMascotAsset(catAssets, state, rng) : null),
-    [catEnabled, catAssets, state, rng],
+  const guestsEnabled = appData ? !appData.loading && appData.settings.showDecor !== false : true;
+  const cast = useMemo(
+    () =>
+      pickCast({
+        shin: assets[state] ?? [],
+        cats: catAssets[state] ?? [],
+        guests: guestsEnabled ? guestAssets : [],
+        catEnabled,
+        rng,
+      }),
+    [assets, catAssets, guestAssets, guestsEnabled, catEnabled, state, rng],
   );
   const line = useMemo(() => message ?? pickMascotLine(state, rng), [message, state, rng]);
 
   return (
     <div className={cx('flex items-center gap-3', className)}>
       <div className="flex shrink-0 items-end">
-        <div className={cx(SIZE_CLASS[size], ANIM_BY_STATE[state])}>
-          {customSrc ? (
-            <img
-              src={customSrc}
-              alt={MASCOT_ALT[state]}
-              className="size-full rounded-2xl object-contain"
-            />
-          ) : (
-            <OriginalMascotSvg state={state} className="size-full" />
-          )}
-        </div>
-        {catSrc ? (
-          <div className={cx('-ml-2', CAT_SIZE_CLASS[size], ANIM_BY_STATE[state])}>
-            <img src={catSrc} alt="" className="size-full rounded-2xl object-contain dark:bg-white/85" />
-          </div>
-        ) : null}
+        {cast.map((m, i) => {
+          const crowded = cast.length >= 3;
+          // Không có Shin thì ảnh đầu tiên mang tên trợ năng của linh vật (để vẫn đọc được trạng thái).
+          const alt = m.kind === 'shin' || (i === 0 && !cast.some((c) => c.kind === 'shin')) ? MASCOT_ALT[state] : '';
+          const sizeClass =
+            m.kind === 'shin' ? SIZE_CLASS[size] : (crowded ? CROWD_SIZE_CLASS : CAT_SIZE_CLASS)[size];
+          return (
+            <div
+              key={`${m.kind}-${i}-${m.src ?? 'svg'}`}
+              className={cx(i > 0 && '-ml-2', sizeClass, ANIM_BY_STATE[state])}
+              style={i > 0 ? { animationDelay: `${i * 140}ms` } : undefined}
+            >
+              {m.kind === 'shin' ? (
+                m.src ? (
+                  <img src={m.src} alt={alt} className="size-full rounded-2xl object-contain" />
+                ) : (
+                  <OriginalMascotSvg state={state} className="size-full" />
+                )
+              ) : m.src ? (
+                <img src={m.src} alt={alt} className="size-full rounded-2xl object-contain dark:bg-white/85" />
+              ) : null}
+            </div>
+          );
+        })}
       </div>
       <div className="clay-inset flex-1 bg-surface-2 px-4 py-2.5 text-sm font-bold text-ink">
         {line}

@@ -5,7 +5,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { AppDataProvider } from '../../src/app/AppData';
 import { QuizDB } from '../../src/storage/db';
 import { updateSettings } from '../../src/storage/repo';
-import { GREETING_LINES, groupCatUrls, groupMascotUrls, pickGreetingLine, pickMascotAsset, pickMascotLine } from '../../src/ui/mascotAssets';
+import { GREETING_LINES, MASCOT_ALT, groupCatUrls, groupMascotUrls, pickGreetingLine, pickMascotAsset, pickMascotLine } from '../../src/ui/mascotAssets';
 import { Mascot } from '../../src/ui/Mascot';
 
 describe('mascotAssets', () => {
@@ -54,7 +54,7 @@ describe('mascotAssets', () => {
 describe('Mascot component', () => {
   it('hiển thị nhân vật SVG gốc kèm lời thoại khi chưa có ảnh tuỳ biến', () => {
     const { container } = render(
-      <Mascot state="correct" message="Quá đỉnh!" showCat={false} assets={{ greet: [], correct: [], wrong: [], goal: [], sleepy: [] }} />,
+      <Mascot state="correct" message="Quá đỉnh!" showCat={false} guestAssets={[]} assets={{ greet: [], correct: [], wrong: [], goal: [], sleepy: [] }} />,
     );
     expect(container.querySelector('svg')).not.toBeNull();
     expect(container.querySelector('img')).toBeNull();
@@ -168,5 +168,26 @@ describe('pickGreetingLine', () => {
       expect(list.length).toBeGreaterThanOrEqual(2);
       for (const line of list) expect(line.trim().length).toBeGreaterThan(5);
     }
+  });
+});
+
+describe('Mascot dàn nhân vật đa dạng', () => {
+  const cats = { greet: ['/c/a.gif', '/c/b.gif'], correct: [], wrong: [], goal: [], sleepy: [] };
+  const shin = { greet: ['/s/a.gif'], correct: [], wrong: [], goal: [], sleepy: [] };
+
+  it('bố cục chỉ có mèo vẫn có một ảnh mang tên trợ năng của linh vật', () => {
+    // rng 0.65 rơi vào bố cục "cat" (trọng số 30+12+10 trước đó, tổng 86)
+    const { container } = render(
+      <Mascot state="greet" assets={shin} catAssets={cats} guestAssets={[]} rng={() => 0.65} />,
+    );
+    const imgs = [...container.querySelectorAll('img')];
+    expect(imgs.some((i) => i.getAttribute('alt') === MASCOT_ALT.greet)).toBe(true);
+  });
+
+  it('có thể hiện khách mời cạnh Shin', () => {
+    const { container } = render(
+      <Mascot state="greet" assets={shin} catAssets={{ ...cats, greet: [] }} guestAssets={['/d/a.gif']} rng={() => 0.9} />,
+    );
+    expect([...container.querySelectorAll('img')].map((i) => i.getAttribute('src'))).toContain('/d/a.gif');
   });
 });

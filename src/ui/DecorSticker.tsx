@@ -7,7 +7,7 @@ const RAW_DECOR = import.meta.glob<string>(
   '/assets/decor/*.{png,webp,gif,svg,PNG,WEBP,GIF,SVG}',
   { eager: true, import: 'default' },
 );
-const BUNDLED_DECOR: string[] = Object.values(RAW_DECOR).sort();
+export const BUNDLED_DECOR: string[] = Object.values(RAW_DECOR).sort();
 
 /** Hình trang trí nhỏ, nghiêng nhẹ, đặt trong phần tử cha có `relative` (ví dụ Card). */
 export function DecorSticker({
