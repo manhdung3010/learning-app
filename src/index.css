@@ -381,7 +381,6 @@ body {
   display: block;
   width: 100%;
   height: 100%;
-  transform: rotate(calc(var(--roll, 0) * 1deg));
 }
 .pcat-row[data-play='1'] .pcat-yarn svg {
   animation: pcat-yarn-spin 0.8s steps(8) infinite;

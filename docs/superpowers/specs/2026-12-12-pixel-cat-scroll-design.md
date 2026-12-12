@@ -1,16 +1,16 @@
-# Mèo pixel chơi cuộn len theo cuộn trang
+# Mèo pixel tự chơi cuộn len
 
 Ngày: 2026-12-12. Trạng thái: chờ người dùng duyệt. Nhánh: `feat/pixel-cat`.
 
 ## 1. Mục tiêu
 
-Thêm **một nhóm 2–3 con mèo pixel** nhỏ ở góc dưới màn hình cùng chơi một cuộn len, **phản ứng theo việc cuộn trang**: cuộn thì cuộn len lăn và cả nhóm đuổi theo, dừng cuộn thì vồ, để yên lâu thì lần lượt ngủ. Bổ sung cho `WanderingPal` và `BackgroundFX` hiện có, không thay thế.
+Thêm **một nhóm 2–3 con mèo pixel** nhỏ ở góc dưới màn hình cùng chơi một cuộn len, **tự chạy liên tục theo thời gian, không phụ thuộc cuộn trang** (các trang của app hầu như không cuộn): ngồi rảnh một lúc thì tự liếm lông, meo, vươn vai hoặc chạy chơi len (con dẫn đầu chơi xong thì vồ), thỉnh thoảng nằm xuống ngủ rồi thức dậy. Bổ sung cho `WanderingPal` và `BackgroundFX` hiện có, không thay thế.
 
 Tiêu chí thành công:
-- Cuộn trang thì cả nhóm chạy, cuộn len lăn theo quãng đường cuộn; dừng cuộn thì vồ rồi ngồi; im lâu thì lần lượt ngủ; cuộn lại thì lần lượt thức dậy. Các con không hành động đồng loạt như nhân bản.
+- Không cần ai cuộn trang: cả nhóm tự làm việc luân phiên (liếm, meo, vươn vai, chạy chơi len rồi vồ, nằm ngủ rồi thức dậy), cuộn len tự quay khi có con đang chơi. Các con không hành động đồng loạt như nhân bản (mỗi con một `actAfterMs` riêng).
 - Không che nội dung hay nút ở 320, 360, 390 px và ở màn rộng; không gây tràn ngang.
 - Không hiện khi bật giảm chuyển động, khi tắt "Hình trang trí" hoặc "Hiệu ứng động", ở chế độ toàn màn hình (thi/chạy bài) hoặc khi tab ẩn.
-- Không tốn CPU khi trang đứng yên.
+- Nhẹ: chỉ một `setTimeout` chờ mốc đổi trạng thái kế tiếp, không rAF, không listener cuộn; tab ẩn thì dừng hẳn.
 - `npm test`, `npm run typecheck`, `npm run build` đạt.
 
 ## 2. Quyết định đã chốt
@@ -21,7 +21,7 @@ Tiêu chí thành công:
 | Hình mèo | Gói **Pet Cats Pack của LuizMelo**, giấy phép CC0 (nguồn: luizmelo.itch.io/pet-cat-pack) |
 | Số mèo | Dùng **cả 6 con** làm nhóm chung; mỗi lần mở app chọn ngẫu nhiên **2–3 con khác nhau** chơi cùng nhau, người dùng không phải chọn |
 | Cuộn len | Tự vẽ bằng SVG pixel (gói không có); **một cuộn len chung** cho cả nhóm |
-| Cách chạy | JS nhẹ (listener `scroll` thụ động qua rAF) + máy trạng thái; hoạt họa khung hình bằng CSS `steps()` |
+| Cách chạy | **Tự động theo thời gian**: máy trạng thái thuần + một bộ hẹn giờ `setTimeout` (không đọc cuộn trang); hoạt họa khung hình bằng CSS `steps()` |
 
 ## 3. Hình ảnh (assets)
 
@@ -35,24 +35,23 @@ Tiêu chí thành công:
 ## 4. Kiến trúc
 
 ### 4.1 `src/ui/pixelCatPlan.ts` (hàm thuần, dễ test)
-- `catStateNext(state, input)`: nhận trạng thái hiện tại và `{ velocity, idleMs, now }`, trả trạng thái mới. Không đụng DOM.
-- Hằng số: `RUN_VELOCITY` (px/giây coi là đang cuộn), `POUNCE_MIN_VELOCITY`, `SLEEP_BASE_MS = 30000`, `POUNCE_MS`.
-- `pickCats(rng)`: chọn 2 hoặc 3 con **khác nhau** trong 6 con (số con cũng ngẫu nhiên), kèm cho mỗi con một `delayMs` phản ứng (0–350 ms), một độ lệch vị trí và một nhịp riêng.
-- `catStateNext` chạy **riêng cho từng con** nhưng cùng nhận một tín hiệu cuộn; `delayMs` và ngưỡng ngủ hơi khác nhau (30 s, 35 s, 40 s) làm cả nhóm lệch pha tự nhiên: con này vồ trước, con kia ngủ sau.
+- `catStateNext(cur, { now, roll, lead, actAfterMs, napMs })`: trạng thái kế tiếp của một con, chỉ phụ thuộc thời gian; trả đúng `cur` (cùng đối tượng) khi chưa tới hạn. Không đụng DOM.
+- `nextDueMs(steps, specs, now)`: còn bao lâu (ms) tới mốc đổi trạng thái sớm nhất trong cả nhóm (chặn ở 0, không bao giờ `null`).
+- `pickCats(rng, ids)`: chọn 2 hoặc 3 con **khác nhau** (số con cũng ngẫu nhiên), con đầu là con dẫn đầu; mỗi con có `actAfterMs` (2,5–5 s, rng), `napMs` (6 s, 8 s, 10 s theo thứ tự) và `offsetY` (0–6 px). `actAfterMs` khác nhau làm cả nhóm lệch pha tự nhiên.
+- Hằng số: `ACTION_MS`, `POUNCE_MS`, `WAKE_MS`, `SETTLE_HOLD_MS = 3000`, `NAP_BASE_MS`/`NAP_STEP_MS`, `ACT_AFTER_MIN_MS`/`ACT_AFTER_MAX_MS` và các cận dải `ROLL_*_MAX`.
 
 ### 4.2 `src/ui/PixelCat.tsx`
 - Props: `show?`, `rng?` (để test), giống `WanderingPal`.
-- Điều kiện hiện: `show ?? (appData đã nạp && showDecor !== false && showFx !== false)` và `motionAllowed()` và có ảnh.
-- Lắng nghe `scroll` (`passive: true`) trên `window`; mỗi lần chỉ ghi `scrollY` và đặt cờ; rAF đọc cờ, tính vận tốc làm mượt, gọi `catStateNext`, rồi cập nhật `data-state` trên phần tử gốc và biến CSS `--roll` (góc quay cuộn len = `scrollY` × hệ số).
-- rAF chỉ chạy khi đang cuộn hoặc đang chuyển trạng thái; đứng yên thì chỉ còn một `setTimeout` đếm tới hành động rảnh kế tiếp hoặc mốc nằm xuống/ngủ kế tiếp.
-- Tạm dừng khi `document.hidden`; dọn listener và timer khi gỡ.
+- Điều kiện hiện: `show ?? (appData đã nạp && showDecor !== false && showFx !== false)` và không bật giảm chuyển động (cài đặt) và `motionAllowed()` và có ảnh.
+- **Không** có listener `scroll`, không rAF, không đọc `scrollY`. Một effect: mọi con khởi đầu ở `idle`; `tick()` gọi `catStateNext` cho từng con (chỉ gọi `rng()` cho con `idle` đã tới hạn chọn việc), `setSteps` khi có đổi, rồi hẹn **một** `setTimeout` tới `nextDueMs` (+16 ms, tối thiểu 16 ms để không thành vòng lặp bận).
+- Tab ẩn (`visibilitychange`): huỷ timer, không hẹn thêm; hiện lại thì `tick()` ngay (mèo ẩn lâu chỉ bước một lần). Dọn timer và listener khi gỡ.
 - Cố định `position: fixed`, `bottom: var(--nav-h)`, góc dưới phải, `pointer-events-none`, `aria-hidden`, `z-10`. Mèo xếp thành hàng ngang có chồng nhẹ lên nhau (âm margin), cuộn len nằm ở đầu bên trái hàng; các con đứng lệch dọc vài px để không thành hàng thẳng đơ.
-- Một listener và một rAF duy nhất cho cả nhóm (không mỗi con một listener).
+- Một effect và một timer duy nhất cho cả nhóm (không mỗi con một timer).
 - Ở chế độ toàn màn hình thì `Shell` truyền `show={false}` (giống `WanderingPal`).
 
 ### 4.3 `src/ui/YarnBall.tsx`
 - SVG pixel ~12×12 ô (`rect`, `shape-rendering: crispEdges`), màu lấy từ biến theme (hồng/tím) để hợp sáng/tối.
-- Quay bằng `rotate(var(--roll))`; nảy bằng keyframes khi vồ.
+- Quay từng nấc 45° bằng keyframes khi `.pcat-row[data-play]` (có con đang chơi); nảy bằng keyframes khi con dẫn đầu vồ.
 
 ### 4.4 `src/index.css`
 - Keyframes `cat-frames` dùng `steps(N)` dịch `background-position` theo dải ngang; mỗi trạng thái đặt `--frames` và `--sheet`.
@@ -63,41 +62,46 @@ Tiêu chí thành công:
 
 ## 5. Máy trạng thái
 
-| Trạng thái | Điều kiện vào | Sheet | Hành vi |
+Tất cả chuyển trạng thái do thời gian quyết định; không có tín hiệu cuộn.
+
+| Trạng thái | Điều kiện vào | Sheet | Hành vi, thời lượng, trạng thái kế |
 |---|---|---|---|
-| `idle` | mặc định, sau vồ, sau mỗi hành động | Idle | ngồi, vẫy đuôi; cuộn len nằm cạnh; sau `actAfterMs` (2,5–5 s, mỗi con một giá trị) thì tự làm một hành động |
-| `run` | vận tốc cuộn ≥ `RUN_VELOCITY` (40 px/giây, cuộn chậm cũng chạy) | Run | mèo chạy tại chỗ, cuộn len lăn theo `scrollY`; (quay từng nấc 45°); mèo luôn quay mặt về phía cuộn len ở bên trái nhóm |
-| `pounce` | vừa dừng cuộn sau khi cuộn nhanh | Meow | cuộn len nảy lên, mèo kêu một lần, ~0,8 s rồi về `idle` |
-| `lick1` / `lick2` / `meow` / `stretch` / `play` | `idle` đủ `actAfterMs` (xem "Hành vi khi rảnh") | Licking1 / Licking2 / Meow / Stretching / Run tại chỗ | hành động tạm, thời lượng cố định rồi về `idle`; cuộn thì chuyển ngay sang `run` |
-| `settle` | không cuộn ≥ `SETTLE_AFTER_MS` = 10 s | Laying | mèo nằm xuống, chuyển tiếp trước khi ngủ; cuộn lại (`idleMs` < 10 s) thì về `idle` |
-| `sleep` | không cuộn ≥ `sleepAfterMs`: 30 s, 35 s, 40 s theo thứ tự con | Sleeping1 | mèo ngủ, thở nhẹ |
-| `wake` | cuộn khi đang ngủ (kể cả cuộn chậm: vừa cuộn trong vòng 300 ms) | Stretching | vươn vai (≈1 s), sau đó vào `run` hoặc `idle` |
+| `idle` | mặc định lúc mở app, sau mỗi hành động, sau vồ, sau khi thức | Idle | ngồi vẫy đuôi; sau `actAfterMs` (2,5–5 s, mỗi con một giá trị) thì chọn việc theo `roll` (bảng dưới) |
+| `lick1` / `lick2` | `idle` đủ `actAfterMs`, roll 0,12–0,30 / 0,30–0,45 | Licking1 / Licking2 | 1,5 s rồi về `idle` |
+| `meow` | roll 0,45–0,60 | Meow | 0,7 s rồi về `idle` |
+| `stretch` | roll 0,60–0,70 | Stretching | 1 s rồi về `idle` |
+| `play` | roll 0,70–1 | Run tại chỗ, lặp | 2,2 s; cuộn len tự quay (`data-play`); hết thì con dẫn đầu → `pounce`, các con khác → `idle` |
+| `pounce` | con dẫn đầu chơi xong | Meow (một lần) | cuộn len nảy một lần, 0,8 s rồi về `idle` |
+| `settle` | roll 0–0,12 (đi ngủ trưa) | Laying (một lần) | nằm xuống `SETTLE_HOLD_MS` = 3 s rồi `sleep` |
+| `sleep` | hết `settle` | Sleeping1 | ngủ, thở nhẹ, `napMs` = 6 s, 8 s, 10 s theo thứ tự con rồi `wake` |
+| `wake` | hết `sleep` | Stretching (một lần) | vươn vai 1 s rồi về `idle` |
 
-**Hành vi khi rảnh:** con đang `idle` (không cuộn) sau `actAfterMs` tự chọn ngẫu nhiên một hành động: **liếm lông 35%** (`lick1`/`lick2`, sheet Licking1 hoặc Licking2, 5 khung, 1,5 s), **meo 20%** (Meow, 4 khung, 0,7 s), **vươn vai 15%** (Stretching, 13 khung, 1 s), **chơi 30%** (Run chạy tại chỗ, lặp, 2,2 s; cuộn len tự quay từng nấc 45° trong lúc có con đang chơi). Xong thì về `idle` và đếm lại. Nếu quá 10 s im lặng giữa lúc đang làm thì làm xong, về `idle`, rồi mới nằm xuống.
+**Xác suất khi `idle` đủ `actAfterMs`:** nằm ngủ 12%, liếm kiểu 1 18%, liếm kiểu 2 15%, meo 15%, vươn vai 10%, chạy chơi len 30%.
 
-**Chơi chung:** mọi con nhìn/chạy về phía cuộn len. Khi vồ, cuộn len nảy một lần và chỉ con có `delayMs` nhỏ nhất vồ trúng, các con còn lại ngồi nhìn (về `idle`). Cuộn len nằm ở phía trái nhóm nên mọi con đều quay mặt sang trái.
+**Chơi chung:** mọi con nhìn về phía cuộn len ở bên trái nhóm. Chỉ con dẫn đầu (con đầu tiên) vồ sau khi chơi, cuộn len nảy một lần; các con còn lại về `idle`. Do `actAfterMs` và `napMs` khác nhau, các con lệch pha.
 
-Chuyển trạng thái luôn kết thúc được: mọi trạng thái tạm (`pounce`, `wake`, các hành động khi rảnh) có thời lượng cố định rồi quay về `idle`, không kẹt.
+Chuyển trạng thái luôn kết thúc được: mọi trạng thái đều có thời lượng cố định rồi quay về `idle`, không kẹt.
 
 ## 6. Xử lý lỗi và trường hợp biên
 
 - **Giảm chuyển động** (OS hoặc cài đặt app): không hiện mèo (cùng quy ước `WanderingPal`). Nếu bật lại giữa chừng, component gắn lại từ `idle`.
 - **Điện thoại (≤430 px)**: giảm cỡ xuống 2 lần (100×100 px) để nhóm không chắn quá nửa chiều ngang (kiểm tra thực tế: 3 con ở 3× chiếm ~76% bề rộng ở 390 px). **≤360 px** thì chỉ hiện **2 con** (ẩn con thứ 3, cùng cách đã làm với nhân vật ở Welcome). Bề rộng nhóm tối đa khoảng 55% chiều rộng màn hình.
-- **Cuộn bằng bàn phím, kéo thanh cuộn, `scrollTo` mượt**: đều qua sự kiện `scroll`, không phân biệt.
-- **Trang không cuộn được** (nội dung ngắn): mèo ở `idle` rồi ngủ như bình thường.
-- **Tab ẩn**: huỷ rAF, dừng timer ngủ.
+- **Cuộn trang** (bàn phím, thanh cuộn, `scrollTo`): không ảnh hưởng gì, mèo không nghe sự kiện `scroll`.
+- **Tab ẩn**: huỷ timer, không hẹn thêm; hiện lại thì bước ngay một lần rồi chạy tiếp.
+- **Mốc "tới hạn ngay"**: timer luôn hẹn tối thiểu 16 ms, không có vòng lặp bận.
 - **Thiếu ảnh**: không render, không báo lỗi.
 
 ## 7. Kiểm thử
 
-- `tests/ui/pixelCatPlan.test.ts`: `pickCats` luôn trả 2–3 con khác nhau và ổn định theo `rng`; `catStateNext` cho mọi chuyển trạng thái (idle→run, run→pounce, idle→settle→sleep, sleep→wake→run), kể cả giữ ổn định ở ngưỡng và mọi trạng thái tạm đều thoát được.
-- `tests/ui/pixel-cat.test.tsx`: không render khi `show={false}`; không render khi `showDecor`/`showFx` tắt; không render khi `reduce-motion`; render đủ 2–3 con khi đủ điều kiện (ẩn con thứ 3 ở màn hẹp); `data-state` đổi theo sự kiện `scroll` giả lập (dùng fake timers); gỡ component thì gỡ listener.
+- `tests/ui/pixel-cat-plan.test.ts`: mọi cận dải roll của `idle` (nằm, liếm 1, liếm 2, meo, vươn vai, chơi); từng trạng thái có thời lượng giữ ở `duration-1` và thoát ở `duration`; `play` → `pounce` (con dẫn đầu) / `idle` (con khác); `settle` → `sleep` sau `SETTLE_HOLD_MS`; `sleep` → `wake` sau `napMs`; `wake` → `idle`; trả cùng đối tượng khi chưa tới hạn; `nextDueMs` là min theo từng loại trạng thái, danh sách hỗn hợp, chặn ở 0; `pickCats` (2–3 con khác nhau, con đầu tiên là dẫn đầu, `actAfterMs` 2500–5000, `napMs` 6000/8000/10000, `offsetY` 0–6, ổn định theo rng, theo `ids`, `[]` khi dưới 2 ảnh).
+- `tests/ui/pixel-cat.test.tsx` (fake timers `setTimeout`/`clearTimeout`/`performance`/`Date`): hiện 2 hoặc 3 con; ẩn khi `show=false`, `reduce-motion`, tắt giảm chuyển động/Hình trang trí/Hiệu ứng động; các chuỗi tự chạy (idle → play → pounce/idle → idle; idle → settle → sleep → wake → idle) với `data-state`, `data-play`, `data-bounce` thật; **cuộn cửa sổ không làm gì**; luôn tối đa một timer chờ; tab ẩn/hiện; gỡ component thì không còn timer.
 - Bộ test hiện có phải còn đạt (test setup đang mặc định bật giảm chuyển động, nên mèo mặc định không hiện trong các test khác).
-- Kiểm tra trực quan trong Chrome ở 320, 390 và màn rộng, ở giao diện sáng và tối: mèo không đè nội dung, cuộn nhanh/chậm/dừng đều đúng trạng thái.
+- Kiểm tra trực quan trong Chrome ở 320, 390 và màn rộng, ở giao diện sáng và tối: mèo không đè nội dung, tự chuyển trạng thái đều đặn khi không cuộn.
 
 ## 8. Ngoài phạm vi
 
 - Chọn mèo hay số lượng mèo trong Cài đặt (hiện ngẫu nhiên 2–3 con; thêm sau nếu cần).
 - Mèo phản ứng khi chạm/bấm (vẫn `pointer-events-none`).
+- Phản ứng theo cuộn trang: không còn ảnh hưởng, cố ý bỏ (trang hầu như không cuộn).
 - Mèo leo lên thẻ nội dung hay nhảy giữa các thành phần trang.
 - Các thay đổi chưa commit của Welcome, Import và `src/data/` đang nằm trong working tree: không đụng tới, không commit cùng.

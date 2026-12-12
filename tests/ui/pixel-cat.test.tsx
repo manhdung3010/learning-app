@@ -4,17 +4,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { AppDataProvider, useAppData } from '../../src/app/AppData';
 import { PixelCat } from '../../src/ui/PixelCat';
-import { ACT_AFTER_MIN_MS, RUN_VELOCITY, SLEEP_STEP_MS } from '../../src/ui/pixelCatPlan';
+import { ACTION_MS, ACT_AFTER_MIN_MS } from '../../src/ui/pixelCatPlan';
 import { QuizDB } from '../../src/storage/db';
 import { updateSettings } from '../../src/storage/repo';
 
-let scrollY = 0;
-const FAKE = ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'Date'] as const;
+const mulberry = (seed: number) => () => {
+  seed |= 0;
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const FAKE = ['setTimeout', 'clearTimeout', 'performance', 'Date'] as const;
 
 beforeEach(() => {
   document.documentElement.classList.remove('reduce-motion');
-  scrollY = 0;
-  Object.defineProperty(window, 'scrollY', { configurable: true, get: () => scrollY });
   vi.useFakeTimers({ toFake: [...FAKE] });
 });
 
@@ -23,22 +27,25 @@ afterEach(() => {
   document.documentElement.classList.remove('reduce-motion');
 });
 
-const ACTIONS: readonly string[] = ['lick1', 'lick2', 'meow', 'stretch', 'play'];
 const cats = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>('.pcat')];
 const states = (c: HTMLElement) => cats(c).map((e) => e.dataset.state);
 const wait = (ms: number) =>
   act(() => {
     vi.advanceTimersByTime(ms);
   });
-/** Cuộn `frames` khung hình, mỗi khung dịch `dy` px (40px/16ms ≈ 2500px/s). */
-const scrollBy = (dy: number, frames: number) => {
-  for (let i = 0; i < frames; i++) {
-    act(() => {
-      scrollY += dy;
-      fireEvent.scroll(window);
-      vi.advanceTimersByTime(16);
-    });
+/** Tiến thời gian từng 16 ms tới khi `pred` đúng; mỗi bước đều kiểm còn tối đa MỘT timer (không vòng lặp bận, không rAF). */
+const until = (pred: () => boolean, limitMs = 30000) => {
+  for (let t = 0; t <= limitMs && !pred(); t += 16) {
+    wait(16);
+    expect(vi.getTimerCount()).toBeLessThanOrEqual(1);
   }
+  expect(pred()).toBe(true);
+};
+const setHidden = (hidden: boolean) => {
+  Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
+  act(() => {
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
 };
 
 describe('PixelCat', () => {
@@ -66,134 +73,151 @@ describe('PixelCat', () => {
     expect(b.container.firstElementChild).toBeNull();
   });
 
-  it('cuộn thì chạy, dừng thì vồ rồi ngồi, im lâu thì lần lượt ngủ, cuộn lại thì thức dậy', () => {
-    const { container } = render(<PixelCat rng={() => 0} />);
-    scrollBy(40, 12);
-    expect(states(container)).toEqual(['run', 'run']);
-
-    wait(500);
-    expect(states(container)).toEqual(['pounce', 'idle']);
-    expect(container.querySelector('.pcat-yarn')!.getAttribute('data-bounce')).toBe('1');
-
-    wait(1000);
-    expect(states(container)).toEqual(['idle', 'idle']);
-    expect(container.querySelector('.pcat-yarn')!.getAttribute('data-bounce')).toBe('0');
-
-    // ngồi rảnh chưa tới 10 s thì chỉ tự chơi (idle/hành động), chưa nằm xuống
-    wait(2600);
-    expect(states(container).every((s) => s === 'idle' || ACTIONS.includes(s as string))).toBe(true);
-    expect(states(container).some((s) => ACTIONS.includes(s as string))).toBe(true);
-
-    // quá 10 s im lặng (đợi các hành động đang dở xong) thì nằm xuống
-    wait(9500);
-    expect(states(container)).toEqual(['settle', 'settle']);
-
-    // con đầu ngủ sau 30 s, con sau 35 s
-    wait(17500);
-    expect(states(container)).toEqual(['sleep', 'settle']);
-    wait(SLEEP_STEP_MS);
-    expect(states(container)).toEqual(['sleep', 'sleep']);
-    // ngủ hết thì không còn timer/rAF nào chạy: lúc rảnh không tốn gì
-    expect(vi.getTimerCount()).toBe(0);
-
-    scrollBy(40, 10);
-    expect(states(container)[0]).toBe('wake');
-  });
-
-  it('không cuộn bao giờ thì vẫn tự nằm xuống rồi ngủ', () => {
-    const { container } = render(<PixelCat rng={() => 0} />);
-    wait(14000);
-    expect(states(container)).toEqual(['settle', 'settle']);
-    wait(22000);
-    expect(states(container)).toEqual(['sleep', 'sleep']);
+  it('không hiện thì không đặt timer nào', () => {
+    render(<PixelCat show={false} rng={() => 0} />);
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('rảnh thì tự làm một hành động rồi về idle', () => {
-    const { container } = render(<PixelCat rng={() => 0} />);
+  it('mới mở: tất cả idle, chỉ một timer chờ; rảnh đủ actAfterMs thì mới tự làm hành động', () => {
+    const r = { v: 0 };
+    const { container } = render(<PixelCat rng={() => r.v} />);
+    expect(vi.getTimerCount()).toBe(1);
+    r.v = 0.2; // dải liếm 1
     wait(ACT_AFTER_MIN_MS - 100);
     expect(states(container)).toEqual(['idle', 'idle']);
-    wait(200);
+    until(() => states(container)[0] === 'lick1');
     expect(states(container)).toEqual(['lick1', 'lick1']);
-    expect(cats(container)[0]!.className).toContain('pcat-once');
-    expect(cats(container)[0]!.style.getPropertyValue('--frames')).toBe('5');
-    expect(cats(container)[0]!.style.getPropertyValue('--steps')).toBe('4');
-    expect(cats(container)[0]!.style.backgroundImage).toContain('Licking1');
-    wait(1700);
+  });
+
+  it('liếm lông: đặt biến khung hình của sheet Licking1 (5 khung, chạy một lần), hết thì về idle', () => {
+    const r = { v: 0 };
+    const { container } = render(<PixelCat rng={() => r.v} />);
+    r.v = 0.2;
+    until(() => states(container)[0] === 'lick1');
+    const lead = cats(container)[0]!;
+    expect(lead.className).toContain('pcat-once');
+    expect(lead.style.getPropertyValue('--frames')).toBe('5');
+    expect(lead.style.getPropertyValue('--steps')).toBe('4');
+    expect(lead.style.backgroundImage).toContain('Licking1');
+    r.v = 0.999; // lần sau chỉ chơi, chưa tới trong thời gian chờ dưới đây
+    wait(ACTION_MS.lick1 + 100);
     expect(states(container)).toEqual(['idle', 'idle']);
   });
 
-  it('mèo chơi len: .pcat-row có data-play=1 khi có con đang chơi và mất sau đó', () => {
-    let r = 0; // 0 lúc chọn nhóm (2 con); 0.9 lúc chọn hành động → play
-    const { container } = render(<PixelCat rng={() => r} />);
+  it('chơi len: idle → play (data-play=1, sheet Run lặp) → con dẫn đầu vồ (data-bounce=1), con kia về idle → idle', () => {
+    const r = { v: 0 };
+    const { container } = render(<PixelCat rng={() => r.v} />);
     const row = container.querySelector('.pcat-row')!;
+    const yarn = container.querySelector('.pcat-yarn')!;
     expect(row.hasAttribute('data-play')).toBe(false);
-    r = 0.9;
-    wait(ACT_AFTER_MIN_MS + 200);
-    expect(states(container)).toEqual(['play', 'play']);
+    expect(yarn.getAttribute('data-bounce')).toBe('0');
+    r.v = 0.9; // dải play
+    until(() => states(container).join() === 'play,play');
     expect(row.getAttribute('data-play')).toBe('1');
     expect(cats(container)[0]!.style.backgroundImage).toContain('Run');
-    r = 0; // lần sau chỉ liếm
-    wait(2200);
-    expect(states(container)).toEqual(['idle', 'idle']);
+    expect(cats(container)[0]!.className).toContain('pcat-loop');
+    expect(yarn.getAttribute('data-bounce')).toBe('0');
+
+    until(() => states(container)[0] === 'pounce');
+    expect(states(container)).toEqual(['pounce', 'idle']);
+    expect(yarn.getAttribute('data-bounce')).toBe('1');
+    expect(row.hasAttribute('data-play')).toBe(false);
+
+    until(() => states(container).join() === 'idle,idle');
+    expect(yarn.getAttribute('data-bounce')).toBe('0');
     expect(row.hasAttribute('data-play')).toBe(false);
   });
 
-  it('cuộn chậm (~62 px/s, giữa RUN_VELOCITY và ngưỡng cũ 120) cũng làm mèo chạy', () => {
-    const slow = 1 / 0.016; // 1px/16ms ≈ 62.5 px/s
-    expect(slow).toBeGreaterThan(RUN_VELOCITY);
-    expect(slow).toBeLessThan(120); // ngưỡng cũ: tốc độ này không đủ làm mèo chạy
-    const { container } = render(<PixelCat rng={() => 0} />);
-    scrollBy(1, 40);
-    expect(states(container)[0]).toBe('run');
+  it('nằm nghỉ: idle → settle → sleep (thở nhẹ) → wake lần lượt theo napMs → idle', () => {
+    const { container } = render(<PixelCat rng={() => 0} />); // roll 0 → settle
+    until(() => states(container).join() === 'settle,settle');
+    expect(cats(container)[0]!.style.backgroundImage).toContain('Laying');
+    until(() => states(container).join() === 'sleep,sleep');
+    expect(cats(container)[0]!.className).toContain('pcat-breathe');
+    expect(cats(container)[0]!.style.backgroundImage).toContain('Sleeping1');
+    // con đầu ngủ 6 s, con sau 8 s: con đầu dậy trước
+    until(() => states(container).join() === 'wake,sleep');
+    expect(cats(container)[0]!.style.backgroundImage).toContain('Stretching');
+    until(() => states(container).join() === 'wake,wake' || states(container).join() === 'idle,wake');
+    until(() => states(container).join() === 'idle,idle');
   });
 
-  it('cuộn rất chậm (~15 px/s, dưới RUN_VELOCITY) thì mèo không chạy', () => {
-    const verySlow = 1 / (4 * 0.016); // 1px mỗi 4 khung ≈ 15.6 px/s
-    expect(verySlow).toBeLessThan(RUN_VELOCITY);
+  it('cuộn trang không ảnh hưởng gì: không listener scroll, không rAF, trạng thái và timer giữ nguyên', () => {
+    const add = vi.spyOn(window, 'addEventListener');
+    const raf = vi.spyOn(window, 'requestAnimationFrame');
     const { container } = render(<PixelCat rng={() => 0} />);
-    for (let i = 0; i < 20; i++) {
-      scrollBy(1, 1);
-      scrollBy(0, 3);
-      expect(states(container)[0]).not.toBe('run');
+    expect(add.mock.calls.some(([type]) => type === 'scroll')).toBe(false);
+    const before = states(container);
+    const timers = vi.getTimerCount();
+    let y = 0;
+    Object.defineProperty(window, 'scrollY', { configurable: true, get: () => y });
+    for (let i = 0; i < 30; i++) {
+      act(() => {
+        y += 400;
+        fireEvent.scroll(window);
+        document.dispatchEvent(new Event('scroll'));
+      });
     }
+    expect(states(container)).toEqual(before);
+    expect(vi.getTimerCount()).toBe(timers);
+    expect(raf).not.toHaveBeenCalled();
+    expect(container.querySelector('.pcat-row')!.getAttribute('style') ?? '').not.toContain('--roll');
+    add.mockRestore();
+    raf.mockRestore();
+    delete (window as unknown as Record<string, unknown>).scrollY;
   });
 
-  it('con trễ phản ứng chạy sau con dẫn đầu', () => {
-    const { container } = render(<PixelCat rng={() => 0} />);
-    scrollBy(40, 3);
-    expect(states(container)).toEqual(['run', 'idle']);
+  it('chạy lâu không bao giờ có quá một timer chờ và không bao giờ vòng lặp bận', () => {
+    const { container } = render(<PixelCat rng={mulberry(3)} />);
+    let changes = 0;
+    let last = states(container).join();
+    for (let t = 0; t < 120_000; t += 16) {
+      wait(16);
+      expect(vi.getTimerCount()).toBeLessThanOrEqual(1);
+      const now = states(container).join();
+      if (now !== last) changes++;
+      last = now;
+    }
+    expect(changes).toBeGreaterThan(10); // tự chạy liên tục dù không ai cuộn
   });
 
-  it('đặt biến khung hình theo sheet đang dùng (run: 8 khung, lặp)', () => {
-    const { container } = render(<PixelCat rng={() => 0} />);
-    scrollBy(40, 3);
-    const lead = cats(container)[0]!;
-    expect(lead.className).toContain('pcat-loop');
-    expect(lead.style.getPropertyValue('--frames')).toBe('8');
-    expect(lead.style.getPropertyValue('--steps')).toBe('8');
-    expect(lead.style.getPropertyValue('--span')).toBe('8');
-    expect(lead.style.backgroundImage).toContain('Run');
-  });
-
-  it('gỡ component thì gỡ listener scroll và không còn timer treo', () => {
-    const remove = vi.spyOn(window, 'removeEventListener');
+  it('gỡ component thì gỡ listener visibilitychange và không còn timer treo', () => {
+    const remove = vi.spyOn(document, 'removeEventListener');
     const { unmount } = render(<PixelCat rng={() => 0} />);
+    expect(vi.getTimerCount()).toBe(1);
     unmount();
-    expect(remove.mock.calls.some(([type]) => type === 'scroll')).toBe(true);
+    expect(remove.mock.calls.some(([type]) => type === 'visibilitychange')).toBe(true);
     expect(vi.getTimerCount()).toBe(0);
     remove.mockRestore();
   });
 
-  it('mở khi tab đang ẩn thì không đặt timer; hiện lại rồi gỡ thì không còn timer treo', () => {
+  it('mở khi tab đang ẩn thì không đặt timer; hiện lại thì chạy tiếp; gỡ thì không còn timer treo', () => {
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
     try {
-      const { unmount } = render(<PixelCat rng={() => 0} />);
+      const { container, unmount } = render(<PixelCat rng={() => 0} />);
       expect(vi.getTimerCount()).toBe(0);
-      Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
-      act(() => {
-        document.dispatchEvent(new Event('visibilitychange'));
-      });
+      setHidden(false);
+      expect(vi.getTimerCount()).toBe(1);
+      expect(states(container)).toEqual(['idle', 'idle']);
+      unmount();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      delete (document as unknown as Record<string, unknown>).hidden;
+    }
+  });
+
+  it('tab ẩn giữa chừng thì dừng timer; hiện lại thì bước đúng một lần rồi chạy tiếp, gỡ thì sạch', () => {
+    try {
+      const { container, unmount } = render(<PixelCat rng={() => 0} />);
+      expect(vi.getTimerCount()).toBe(1);
+      setHidden(true);
+      expect(vi.getTimerCount()).toBe(0);
+      wait(60_000);
+      expect(states(container)).toEqual(['idle', 'idle']);
+      expect(vi.getTimerCount()).toBe(0);
+      setHidden(false); // tới hạn từ lâu: bước ngay một lần (roll 0 → settle)
+      expect(states(container)).toEqual(['settle', 'settle']);
+      expect(vi.getTimerCount()).toBe(1);
       unmount();
       expect(vi.getTimerCount()).toBe(0);
     } finally {

@@ -18,7 +18,7 @@ const CELLS = ROWS.flatMap((row, y) =>
   [...row].flatMap((ch, x) => (ch === '.' ? [] : [{ key: `${x}-${y}`, x, y, cls: ch === 't' ? 'y-f' : `y-${ch}` }])),
 );
 
-/** Cuộn len pixel dùng chung cho cả nhóm mèo. Góc quay lấy từ biến CSS `--roll` của `.pcat-row`. */
+/** Cuộn len pixel dùng chung cho cả nhóm mèo. Tự quay từng nấc khi `.pcat-row` có `data-play`, nảy khi `bounce`. */
 export function YarnBall({ bounce = false }: { bounce?: boolean }) {
   return (
     <div className="pcat-yarn" data-bounce={bounce ? '1' : '0'}>
