@@ -349,6 +349,11 @@ body {
 .pcat-once {
   animation: pcat-frames var(--ms, 800ms) steps(var(--steps), end) forwards;
 }
+/* Sheet 1 khung (vd. ngủ) không cần chạy khung hình. */
+.pcat-still {
+  animation: none;
+}
+/* .pcat-breathe loại trừ với .pcat-loop/.pcat-once (cùng đặt `animation`); trạng thái ngủ dùng sheet 1 khung nên không có hoạt họa khung. */
 .pcat-breathe {
   animation: pcat-breathe 2.4s ease-in-out infinite alternate;
 }

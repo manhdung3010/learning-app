@@ -72,7 +72,11 @@ export function catStateNext(cur: CatStep, i: CatInput): CatStep {
   }
 }
 
-/** Còn bao lâu nữa (ms) thì có con đổi trạng thái chỉ vì im lặng đủ lâu; `null` nếu không còn mốc nào. */
+/**
+ * Còn bao lâu nữa (ms) thì có con đổi trạng thái chỉ vì im lặng đủ lâu; `null` nếu không còn mốc nào.
+ * Trả `null` cho run/pounce/wake vì nơi gọi giữ rAF chạy suốt các trạng thái đó,
+ * và cho sleep vì chỉ có cuộn trang mới đánh thức con mèo.
+ */
 export function nextWakeMs(steps: readonly CatStep[], specs: readonly CatSpec[], idleMs: number): number | null {
   let best: number | null = null;
   for (let i = 0; i < steps.length; i++) {

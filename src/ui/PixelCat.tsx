@@ -24,9 +24,10 @@ const VIEW: Record<CatState, { sheet: SheetName; loop: boolean; ms: number }> = 
 export function PixelCat({ show, rng = Math.random }: { show?: boolean; rng?: () => number }) {
   const appData = useOptionalAppData();
   const enabled = show ?? (appData ? !appData.loading && appData.settings.showDecor !== false && appData.settings.showFx !== false : true);
-  // Chọn nhóm mèo đúng một lần cho mỗi lần mở app.
-  const specs = useMemo(() => pickCats(rng, AVAILABLE_CAT_IDS), []); // eslint-disable-line react-hooks/exhaustive-deps
-  const ok = enabled && specs.length > 0 && motionAllowed();
+  // Chọn nhóm mèo đúng một lần cho mỗi lần mở app: cố ý để mảng phụ thuộc rỗng, đổi `rng` về sau không chọn lại.
+  const specs = useMemo(() => pickCats(rng, AVAILABLE_CAT_IDS), []);
+  // Lớp `reduce-motion` chỉ được Shell gắn sau khi con render xong, nên phải đọc thẳng cài đặt để phản ứng ngay.
+  const ok = enabled && appData?.settings.reducedMotion !== true && specs.length > 0 && motionAllowed();
   const rootRef = useRef<HTMLDivElement>(null);
   const [steps, setSteps] = useState<readonly CatStep[]>(() => specs.map(() => ({ state: 'idle', since: 0 })));
 
@@ -51,6 +52,11 @@ export function PixelCat({ show, rng = Math.random }: { show?: boolean; rng?: ()
       timer = undefined;
     };
     const start = () => {
+      // Dọn timer đang chờ để không rò handle khi start() được gọi lại.
+      if (timer !== undefined) {
+        clearTimeout(timer);
+        timer = undefined;
+      }
       if (raf || document.hidden) return;
       lastT = performance.now() - 16;
       raf = requestAnimationFrame(frame);
@@ -122,7 +128,8 @@ export function PixelCat({ show, rng = Math.random }: { show?: boolean; rng?: ()
     window.addEventListener('scroll', onScroll, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
     // Không cuộn bao giờ thì vẫn tự nằm xuống rồi ngủ.
-    timer = setTimeout(kick, SETTLE_AFTER_MS + 16);
+    // Tab đang ẩn thì chưa đặt timer: visibilitychange → start() sẽ lo.
+    if (!document.hidden) timer = setTimeout(kick, SETTLE_AFTER_MS + 16);
     return () => {
       stop();
       window.removeEventListener('scroll', onScroll);

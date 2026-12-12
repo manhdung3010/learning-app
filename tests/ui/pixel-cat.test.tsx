@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
+import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render, waitFor } from '@testing-library/react';
+import { AppDataProvider, useAppData } from '../../src/app/AppData';
 import { PixelCat } from '../../src/ui/PixelCat';
+import { QuizDB } from '../../src/storage/db';
+import { updateSettings } from '../../src/storage/repo';
 
 let scrollY = 0;
 const FAKE = ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'Date'] as const;
@@ -78,6 +82,8 @@ describe('PixelCat', () => {
 
     wait(7000);
     expect(states(container)).toEqual(['sleep', 'sleep']);
+    // ngủ hết thì không còn timer/rAF nào chạy: lúc rảnh không tốn gì
+    expect(vi.getTimerCount()).toBe(0);
 
     scrollBy(40, 10);
     expect(states(container)[0]).toBe('wake');
@@ -114,5 +120,78 @@ describe('PixelCat', () => {
     unmount();
     expect(remove.mock.calls.some(([type]) => type === 'scroll')).toBe(true);
     expect(vi.getTimerCount()).toBe(0);
+    remove.mockRestore();
+  });
+
+  it('mở khi tab đang ẩn thì không đặt timer; hiện lại rồi gỡ thì không còn timer treo', () => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+    try {
+      const { unmount } = render(<PixelCat rng={() => 0} />);
+      expect(vi.getTimerCount()).toBe(0);
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+      act(() => {
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      unmount();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      delete (document as unknown as Record<string, unknown>).hidden;
+    }
+  });
+});
+
+describe('PixelCat theo cài đặt ứng dụng', () => {
+  let db: QuizDB;
+  let refresh: () => Promise<void>;
+  function Probe() {
+    refresh = useAppData().refresh;
+    return null;
+  }
+  const mount = () =>
+    render(
+      <AppDataProvider db={db}>
+        <Probe />
+        <PixelCat rng={() => 0} />
+      </AppDataProvider>,
+    );
+
+  let n = 0;
+  beforeEach(() => {
+    vi.useRealTimers();
+    db = new QuizDB(`pcat-settings-${n++}`);
+  });
+  afterEach(async () => {
+    await db.delete();
+  });
+
+  it('ẩn/hiện ngay khi bật/tắt "Giảm hiệu ứng", không cần render lại chỗ khác', async () => {
+    const { container } = mount();
+    await waitFor(() => expect(cats(container)).toHaveLength(2));
+    await updateSettings(db, { reducedMotion: true });
+    await act(() => refresh());
+    expect(cats(container)).toHaveLength(0);
+    await updateSettings(db, { reducedMotion: false });
+    await act(() => refresh());
+    expect(cats(container)).toHaveLength(2);
+  });
+
+  it('ẩn khi tắt "Hình trang trí"', async () => {
+    await updateSettings(db, { showDecor: false });
+    const { container } = mount();
+    await act(() => refresh()); // đợi nạp xong cài đặt rồi mới kiểm
+    expect(container.querySelector('.pcat-row')).toBeNull();
+    await updateSettings(db, { showDecor: true });
+    await act(() => refresh());
+    expect(cats(container)).toHaveLength(2);
+  });
+
+  it('ẩn khi tắt "Hiệu ứng động"', async () => {
+    await updateSettings(db, { showFx: false });
+    const { container } = mount();
+    await act(() => refresh()); // đợi nạp xong cài đặt rồi mới kiểm
+    expect(container.querySelector('.pcat-row')).toBeNull();
+    await updateSettings(db, { showFx: true });
+    await act(() => refresh());
+    expect(cats(container)).toHaveLength(2);
   });
 });
