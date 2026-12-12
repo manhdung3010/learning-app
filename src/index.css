@@ -553,6 +553,12 @@ body {
   }
 }
 
+@keyframes floatUp {
+  0%   { transform: translateX(-50%) translateY(0);   opacity: 1; }
+  60%  { transform: translateX(-50%) translateY(-36px); opacity: 1; }
+  100% { transform: translateX(-50%) translateY(-56px); opacity: 0; }
+}
+
 .reduce-motion *,
 .reduce-motion *::before,
 .reduce-motion *::after {

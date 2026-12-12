@@ -5,7 +5,7 @@ import { clampGroup, initialGroup, nextDueMs, pickCats, stepGroup, type Area, ty
 import { moving, spriteView } from '../../ui/pixelCatView';
 import { YarnBall } from '../../ui/YarnBall';
 import { PALETTE, artOf } from './playData';
-import { STAGE_W, STAGE_H, FLOOR, type PlacedItem, type PlayState } from './playState';
+import { STAGE_W, STAGE_H, type PlacedItem, type PlayState } from './playState';
 
 // ── Pixel art renderer ───────────────────────────────────────────────────────
 
@@ -87,19 +87,6 @@ interface StageChar {
 function pickRandom<T>(arr: T[], rng: () => number): T | undefined {
   if (arr.length === 0) return undefined;
   return arr[Math.floor(rng() * arr.length)];
-}
-
-function makeChar(uid: string, kind: CharKind, rng: () => number): StageChar | null {
-  const pool = GIF_CHARS[kind];
-  const src = pickRandom(pool, rng);
-  if (!src) return null;
-  const x = 10 + rng() * 80;
-  const size = kind === 'cat' ? 48 + rng() * 32 : 56 + rng() * 32;
-  const speed = 8 + rng() * 10; // % width per second
-  return {
-    uid, src, kind, x, y: 100, face: rng() < 0.5 ? 1 : -1,
-    size, speed, targetX: 10 + rng() * 80, moving: true, reactionKey: 0,
-  };
 }
 
 // ── Stage ────────────────────────────────────────────────────────────────────
@@ -216,16 +203,40 @@ export function PixelStage({
     return () => { if (gifTimerRef.current !== undefined) clearTimeout(gifTimerRef.current); };
   }, []);
 
+  // Reaction emoji nổi khi click nhân vật gif
+  const [reactions, setReactions] = useState<{ id: number; uid: string; emoji: string; x: number; y: number }[]>([]);
+  const reactionIdRef = useRef(0);
+
+  const REACTION_EMOJIS: Record<CharKind, string[]> = {
+    shin:  ['😆','🎉','💥','✨','🌟','😝','👊'],
+    nene:  ['😤','💢','🌸','✨','😡','🎀','💕'],
+    shiro: ['🐾','🦴','🐶','✨','❤️','🐕','😄'],
+    kamen: ['💥','⚡','🦸','🔥','💪','🌟','⚔️'],
+    cat:   ['😺','🐾','✨','💖','😸','🐱','🎵'],
+    other: ['✨','💖','🌟','🎉','🎊','💫','🌈'],
+  };
+
   const handleGifClick = useCallback((uid: string) => {
-    const updated = gifRef.current.map((c) =>
-      c.uid === uid ? { ...c, reactionKey: c.reactionKey + 1, moving: false } : c,
+    const c = gifRef.current.find((c) => c.uid === uid);
+    if (!c) return;
+
+    // Nổi emoji reaction
+    const pool = REACTION_EMOJIS[c.kind];
+    const emoji = pool[Math.floor(Math.random() * pool.length)];
+    const id = ++reactionIdRef.current;
+    setReactions((prev) => [...prev, { id, uid, emoji, x: c.x, y: 85 }]);
+    setTimeout(() => setReactions((prev) => prev.filter((r) => r.id !== id)), 1200);
+
+    // Dừng di chuyển tạm
+    const updated = gifRef.current.map((ch) =>
+      ch.uid === uid ? { ...ch, reactionKey: ch.reactionKey + 1, moving: false } : ch,
     );
     gifRef.current = updated;
     setGifChars([...updated]);
-    // Resume moving after 1.5s
+    // Resume sau 1.5s
     setTimeout(() => {
-      const resumed = gifRef.current.map((c) =>
-        c.uid === uid ? { ...c, moving: true } : c,
+      const resumed = gifRef.current.map((ch) =>
+        ch.uid === uid ? { ...ch, moving: true } : ch,
       );
       gifRef.current = resumed;
       setGifChars([...resumed]);
@@ -293,15 +304,14 @@ export function PixelStage({
 
       {/* Nhân vật gif */}
       {gifChars.map((c) => {
-        const left = `${c.x}%`;
-        const bottom = `3%`;
+        const reacting = c.reactionKey > 0 && !c.moving;
         return (
           <div
             key={c.uid}
             style={{
               position: 'absolute',
-              left,
-              bottom,
+              left: `${c.x}%`,
+              bottom: '3%',
               transform: `scaleX(${c.face})`,
               transformOrigin: 'center bottom',
               zIndex: 6,
@@ -320,12 +330,35 @@ export function PixelStage({
                 width: 'auto',
                 display: 'block',
                 imageRendering: 'pixelated',
-                filter: c.reactionKey > 0 && !c.moving ? 'drop-shadow(0 0 6px #f9a8d4)' : undefined,
+                filter: reacting ? 'drop-shadow(0 0 8px #fbbf24) brightness(1.15)' : undefined,
+                transform: reacting ? 'translateY(-6px)' : undefined,
+                transition: 'transform 0.15s ease, filter 0.15s ease',
               }}
             />
           </div>
         );
       })}
+
+      {/* Reaction emoji nổi */}
+      {reactions.map((r) => (
+        <div
+          key={r.id}
+          style={{
+            position: 'absolute',
+            left: `${r.x}%`,
+            bottom: `${r.y}%`,
+            zIndex: 20,
+            fontSize: 22,
+            lineHeight: 1,
+            pointerEvents: 'none',
+            animation: 'floatUp 1.2s ease-out forwards',
+            transform: 'translateX(-50%)',
+          }}
+          aria-hidden="true"
+        >
+          {r.emoji}
+        </div>
+      ))}
 
       {/* Mèo pixel */}
       {group.cats.map((c, i) => {

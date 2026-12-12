@@ -28,7 +28,7 @@ export interface PlayState {
 }
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
-const isSolid = (k: ItemKind) => k !== 'toy';
+const isSolid = (k: ItemKind) => k === 'block' || k === 'building';
 
 export function defaultState(): PlayState {
   return { catId: AVAILABLE_CAT_IDS[0] ?? 1, accessory: null, items: [] };
@@ -50,7 +50,7 @@ export function clampItem(it: PlacedItem): PlacedItem {
   return { ...it, x, y };
 }
 
-/** Trọng lực: khối/công trình rơi xuống sàn hoặc đậu lên đỉnh khối bên dưới; đồ chơi nằm yên. */
+/** Trọng lực: khối/công trình rơi xuống sàn hoặc đậu lên đỉnh khối bên dưới; đồ chơi và nhân vật nằm yên. */
 export function settleAll(items: readonly PlacedItem[]): PlacedItem[] {
   const out = new Map<string, PlacedItem>();
   const settled: Array<PlacedItem & { w: number; h: number }> = [];
@@ -87,7 +87,7 @@ export function addItem(state: PlayState, kind: ItemKind, art: string): { state:
     kind,
     art,
     x: 20 + spread * 120,
-    y: kind === 'toy' ? WALK_TOP + 6 + ((slot * 11) % 22) : 0,
+    y: kind === 'toy' || kind === 'char' ? WALK_TOP + 6 + ((slot * 11) % 22) : 0,
   };
   const items = settleAll([...state.items, clampItem(base)]);
   return { state: { ...state, items }, uid: base.uid };
@@ -129,7 +129,7 @@ export function sanitize(raw: unknown): PlayState {
       if (items.length >= MAX_ITEMS) break;
       if (!v || typeof v !== 'object') continue;
       const o = v as Record<string, unknown>;
-      if (o.kind !== 'toy' && o.kind !== 'block' && o.kind !== 'building') continue;
+      if (o.kind !== 'toy' && o.kind !== 'block' && o.kind !== 'building' && o.kind !== 'char') continue;
       if (typeof o.art !== 'string' || !artOf(o.kind, o.art)) continue;
       if (typeof o.x !== 'number' || typeof o.y !== 'number' || !Number.isFinite(o.x) || !Number.isFinite(o.y)) continue;
       items.push(clampItem({ uid: `i${items.length + 1}`, kind: o.kind, art: o.art, x: o.x, y: o.y }));
