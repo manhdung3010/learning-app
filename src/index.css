@@ -405,10 +405,13 @@ body {
 .y-h {
   fill: var(--yarn-h);
 }
-@media (max-width: 360px) {
+/* Điện thoại (≤430px): cỡ 2× để nhóm không chắn quá nửa chiều ngang; ≤360px thì ẩn thêm con thứ 3. */
+@media (max-width: 430px) {
   .pcat-row {
     --k: 2;
   }
+}
+@media (max-width: 360px) {
   .pcat-third {
     display: none;
   }

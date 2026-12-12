@@ -79,7 +79,7 @@ Chuyển trạng thái luôn kết thúc được: mọi trạng thái tạm (`p
 ## 6. Xử lý lỗi và trường hợp biên
 
 - **Giảm chuyển động** (OS hoặc cài đặt app): không hiện mèo (cùng quy ước `WanderingPal`). Nếu bật lại giữa chừng, component gắn lại từ `idle`.
-- **Màn hẹp (≤360 px)**: giảm cỡ xuống 2 lần (100×100 px), chỉ hiện **2 con** (ẩn con thứ 3, cùng cách đã làm với nhân vật ở Welcome) và đặt sát mép để không đè nút. Bề rộng nhóm tối đa khoảng 55% chiều rộng màn hình.
+- **Điện thoại (≤430 px)**: giảm cỡ xuống 2 lần (100×100 px) để nhóm không chắn quá nửa chiều ngang (kiểm tra thực tế: 3 con ở 3× chiếm ~76% bề rộng ở 390 px). **≤360 px** thì chỉ hiện **2 con** (ẩn con thứ 3, cùng cách đã làm với nhân vật ở Welcome). Bề rộng nhóm tối đa khoảng 55% chiều rộng màn hình.
 - **Cuộn bằng bàn phím, kéo thanh cuộn, `scrollTo` mượt**: đều qua sự kiện `scroll`, không phân biệt.
 - **Trang không cuộn được** (nội dung ngắn): mèo ở `idle` rồi ngủ như bình thường.
 - **Tab ẩn**: huỷ rAF, dừng timer ngủ.
