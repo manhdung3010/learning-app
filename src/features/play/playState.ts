@@ -28,7 +28,6 @@ export interface PlayState {
 }
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
-const isSolid = (k: ItemKind) => k === 'block' || k === 'building';
 
 export function defaultState(): PlayState {
   return { catId: AVAILABLE_CAT_IDS[0] ?? 1, accessory: null, items: [] };
@@ -40,35 +39,21 @@ function sizeOf(it: Pick<PlacedItem, 'kind' | 'art'>): { w: number; h: number } 
   return a ? { w: a.w, h: a.h } : null;
 }
 
-/** Kẹp vị trí vào sân và gióng lưới (khối/công trình 2 ô, đồ chơi 1 ô). */
+/** Kẹp vị trí vào sân: mọi loại đều đặt được ở bất cứ đâu, chỉ giữ cho hình nằm trọn trong sân. */
 export function clampItem(it: PlacedItem): PlacedItem {
   const s = sizeOf(it);
   if (!s) return it;
-  const snap = isSolid(it.kind) ? 2 : 1;
-  const x = clamp(Math.round(it.x / snap) * snap, Math.ceil(s.w / 2), STAGE_W - Math.ceil(s.w / 2));
-  const y = isSolid(it.kind) ? clamp(Math.round(it.y), s.h, FLOOR) : clamp(Math.round(it.y), WALK_TOP, FLOOR);
+  const x = clamp(Math.round(it.x), Math.ceil(s.w / 2), STAGE_W - Math.ceil(s.w / 2));
+  const y = clamp(Math.round(it.y), Math.min(s.h, STAGE_H), STAGE_H);
   return { ...it, x, y };
 }
 
-/** Trọng lực: khối/công trình rơi xuống sàn hoặc đậu lên đỉnh khối bên dưới; đồ chơi và nhân vật nằm yên. */
+/**
+ * Trước đây khối/công trình rơi xuống sàn ở đây, khiến không kéo lên cao được. Giờ vật nằm đúng chỗ người chơi thả,
+ * nên hàm này giữ nguyên danh sách (giữ lại để các nơi gọi không phải đổi).
+ */
 export function settleAll(items: readonly PlacedItem[]): PlacedItem[] {
-  const out = new Map<string, PlacedItem>();
-  const settled: Array<PlacedItem & { w: number; h: number }> = [];
-  const solid = items
-    .filter((i) => isSolid(i.kind) && sizeOf(i))
-    .sort((a, b) => b.y - a.y || a.uid.localeCompare(b.uid));
-  for (const it of solid) {
-    const { w, h } = sizeOf(it)!;
-    let rest = FLOOR;
-    for (const s of settled) {
-      const overlap = Math.abs(it.x - s.x) < (w + s.w) / 2;
-      if (overlap) rest = Math.min(rest, s.y - s.h);
-    }
-    const placed = { ...it, y: rest, w, h };
-    settled.push(placed);
-    out.set(it.uid, { uid: it.uid, kind: it.kind, art: it.art, x: it.x, y: rest });
-  }
-  return items.map((i) => out.get(i.uid) ?? i);
+  return [...items];
 }
 
 function nextUid(items: readonly PlacedItem[]): string {
@@ -87,7 +72,8 @@ export function addItem(state: PlayState, kind: ItemKind, art: string): { state:
     kind,
     art,
     x: 20 + spread * 120,
-    y: kind === 'toy' || kind === 'char' ? WALK_TOP + 6 + ((slot * 11) % 22) : 0,
+    // đồ chơi/nhân vật rải trong dải sàn; khối và công trình đặt trên sàn (không còn trọng lực kéo xuống)
+    y: kind === 'toy' || kind === 'char' ? WALK_TOP + 6 + ((slot * 11) % 22) : FLOOR,
   };
   const items = settleAll([...state.items, clampItem(base)]);
   return { state: { ...state, items }, uid: base.uid };

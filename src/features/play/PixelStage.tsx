@@ -406,9 +406,9 @@ export function PixelStage({
       groupRef.current = next;
       setGroup(next);
     } else {
-      // Thả xuống: nhân vật rơi về sàn rồi đi tiếp
+      // Thả xuống: nhân vật ở lại đúng chỗ thả (độ cao `by` giữ nguyên) rồi đi tiếp theo chiều ngang
       const uid = d.key as string;
-      gifRef.current = gifRef.current.map((c) => (c.uid === uid ? { ...c, by: 3, dragging: false, moving: true } : c));
+      gifRef.current = gifRef.current.map((c) => (c.uid === uid ? { ...c, dragging: false, moving: true } : c));
       setGifChars([...gifRef.current]);
     }
   }, []);
@@ -475,6 +475,7 @@ export function PixelStage({
               transition: c.dragging ? 'none' : 'left 0.1s linear, bottom 0.35s ease-in',
             }}
             onPointerDown={(e) => onActorPointerDown(e, 'gif', c.uid)}
+            onDragStart={(e) => e.preventDefault()}
             onClick={() => handleGifClick(c.uid)}
             title="Click để tương tác · kéo để di chuyển"
           >
@@ -482,7 +483,9 @@ export function PixelStage({
               key={c.reactionKey}
               src={c.src}
               alt=""
+              draggable={false}
               style={{
+                userSelect: 'none',
                 height: c.size,
                 width: 'auto',
                 display: 'block',
