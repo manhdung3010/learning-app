@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useAppData } from '../../app/AppData';
 import { navigate } from '../../app/route';
+import { newSeedItems, seedItems, SEED_TITLE } from '../../data/seed';
 import { todayString } from '../../domain/dates';
 import { questionFingerprint } from '../../domain/normalize';
 import type { Question } from '../../domain/types';
@@ -9,6 +10,7 @@ import { planImport } from '../../importer/plan';
 import { reviseParsed } from '../../importer/revise';
 import { addQuestions, mergeDuplicateQuestions } from '../../storage/repo';
 import { Button, Card, Chip } from '../../ui/Clay';
+import { Confetti } from '../../ui/Confetti';
 import { Icon } from '../../ui/Icon';
 import { ModalArt } from '../../ui/ModalArt';
 import { cx } from '../../ui/cx';
@@ -51,6 +53,30 @@ export function ImportScreen() {
       setError(null);
     } catch {
       setError('Trình duyệt không cho đọc bộ nhớ tạm. Hãy dán thủ công vào ô bên dưới.');
+    }
+  }
+
+  async function loadSeed() {
+    setSaving(true);
+    setError(null);
+    try {
+      const items = newSeedItems(existing, new Set(questions.map((q) => q.id)));
+      if (items.length === 0) {
+        setError('Bộ đề mẫu đã có đầy đủ trong thư viện.');
+        return;
+      }
+      await addQuestions(db, items, todayString());
+      await refresh();
+      setSaved({
+        added: items.length,
+        merged: 0,
+        wrong: items.filter((i) => i.previousResult === 'wrong').length,
+      });
+      setStage('done');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Không nạp được bộ đề mẫu.');
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -102,6 +128,7 @@ export function ImportScreen() {
   if (stage === 'done') {
     return (
       <Card className="mt-4 space-y-4 text-center">
+        {saved.added > 0 && <Confetti />}
         <ModalArt keyword="thanks" />
         <h1 className="text-2xl font-black">Đã nhập {saved.added} câu</h1>
         {saved.wrong > 0 && (
@@ -125,9 +152,14 @@ export function ImportScreen() {
         <p className="text-ink-soft">
           Mở trang xem lại bài làm trên LMS, chọn toàn bộ văn bản, sao chép rồi dán vào đây.
         </p>
-        <Button variant="blue" size="sm" onClick={() => void pasteFromClipboard()}>
-          <Icon name="paste" className="size-4" /> Dán từ bộ nhớ tạm
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="blue" size="sm" onClick={() => void pasteFromClipboard()}>
+            <Icon name="paste" className="size-4" /> Dán từ bộ nhớ tạm
+          </Button>
+          <Button variant="soft" size="sm" disabled={saving || loading || !!dataError} onClick={() => void loadSeed()}>
+            Nạp bộ đề {SEED_TITLE} ({seedItems().length} câu)
+          </Button>
+        </div>
         <label className="block space-y-1">
           <span className="text-sm font-extrabold text-ink-soft">Văn bản đề</span>
           <textarea

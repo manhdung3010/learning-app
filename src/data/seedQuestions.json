@@ -1,0 +1,2702 @@
+[
+  {
+    "id": "seed-ktct-001",
+    "type": "single",
+    "text": "Đối tượng nghiên cứu của chủ nghĩa trọng thương thuộc lĩnh vực nào dưới đây?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Sản xuất"
+      },
+      {
+        "id": "b",
+        "text": "Dịch vụ"
+      },
+      {
+        "id": "c",
+        "text": "Lưu thông"
+      },
+      {
+        "id": "d",
+        "text": "Tiền tệ"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "đối tượng nghiên cứu của chủ nghĩa trọng thương thuộc lĩnh vực nào dưới đây||dịch vụ|lưu thông|sản xuất|tiền tệ",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-002",
+    "type": "single",
+    "text": "Học thuyết nào dưới đây của C.Mác là cơ sở khoa học luận chứng về vai trò lịch sử của phương thức sản xuất tư bản chủ nghĩa?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Học thuyết tích lũy."
+      },
+      {
+        "id": "b",
+        "text": "Học thuyết giá trị thặng dư."
+      },
+      {
+        "id": "c",
+        "text": "Học thuyết giá trị."
+      },
+      {
+        "id": "d",
+        "text": "Học thuyết về lợi nhuận."
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "học thuyết nào dưới đây của c mác là cơ sở khoa học luận chứng về vai trò lịch sử của phương thức sản xuất tư bản chủ nghĩa||học thuyết giá trị|học thuyết giá trị thặng dư|học thuyết tích lũy|học thuyết về lợi nhuận",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-003",
+    "type": "single",
+    "text": "Khẳng định nào dưới đây là đúng khi nói về chức năng thực tiễn của Kinh tế chính trị Mác – Lênin đối với sinh viên?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Là cơ sở chủ quan để sinh viên giải quyết các vấn đề trong thực tiễn."
+      },
+      {
+        "id": "b",
+        "text": "Là cơ sở pháp lí để sinh viên thực hiện quyền và nghĩa vụ của mình."
+      },
+      {
+        "id": "c",
+        "text": "Là cơ sở khoa học giáo dục để sinh viên có thể giải quyết các vấn đề trong thực tiễn."
+      },
+      {
+        "id": "d",
+        "text": "Là cơ sở khoa học lí luận để nhận diện, định vị vai trò, trách nhiệm sáng tạo cao cả của sinh viên."
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "khẳng định nào dưới đây là đúng khi nói về chức năng thực tiễn của kinh tế chính trị mác lênin đối với sinh viên||là cơ sở chủ quan để sinh viên giải quyết các vấn đề trong thực tiễn|là cơ sở khoa học giáo dục để sinh viên có thể giải quyết các vấn đề trong thực tiễn|là cơ sở khoa học lí luận để nhận diện định vị vai trò trách nhiệm sáng tạo cao cả của sinh viên|là cơ sở pháp lí để sinh viên thực hiện quyền và nghĩa vụ của mình",
+    "previousResult": "wrong"
+  },
+  {
+    "id": "seed-ktct-004",
+    "type": "single",
+    "text": "Kinh tế chính trị chính thức trở thành một môn khoa học vào thời gian nào dưới đây?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "thế kỷ XIX"
+      },
+      {
+        "id": "b",
+        "text": "thế kỷ XVIII"
+      },
+      {
+        "id": "c",
+        "text": "thế kỷ XVI"
+      },
+      {
+        "id": "d",
+        "text": "thế kỷ XVII"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "kinh tế chính trị chính thức trở thành một môn khoa học vào thời gian nào dưới đây||thế kỷ xix|thế kỷ xvi|thế kỷ xvii|thế kỷ xviii",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-005",
+    "type": "single",
+    "text": "Kinh tế chính trị là môn khoa học kinh tế nghiên cứu",
+    "choices": [
+      {
+        "id": "a",
+        "text": "cách thức quản lí nền kinh tế của Nhà nước nhằm đạt được ổn định kinh tế vĩ mô, tăng trưởng kinh tế cao và phát triển bền vững."
+      },
+      {
+        "id": "b",
+        "text": "các quan hệ kinh tế để tìm ra các quy luật chi phối sự vận động của các hiện tượng và quá trình hoạt động kinh tế của con người tương ứng với những trình độ phát triển nhất định của nền sản xuất xã hội."
+      },
+      {
+        "id": "c",
+        "text": "các hoạt động sản xuất, trao đổi và tiêu dùng hàng hóa trong nền kinh tế thị trường hiện đại gắn với hội nhập kinh tế quốc tế."
+      },
+      {
+        "id": "d",
+        "text": "hành vi lựa chọn của các tổ chức, doanh nghiệp, cá nhân trong điều kiện nguồn lực đầu vào khan hiếm."
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "kinh tế chính trị là môn khoa học kinh tế nghiên cứu||các hoạt động sản xuất trao đổi và tiêu dùng hàng hóa trong nền kinh tế thị trường hiện đại gắn với hội nhập kinh tế quốc tế|các quan hệ kinh tế để tìm ra các quy luật chi phối sự vận động của các hiện tượng và quá trình hoạt động kinh tế của con người tương ứng với những trình độ phát triển nhất định của nền sản xuất xã hội|cách thức quản lí nền kinh tế của nhà nước nhằm đạt được ổn định kinh tế vĩ mô tăng trưởng kinh tế cao và phát triển bền vững|hành vi lựa chọn của các tổ chức doanh nghiệp cá nhân trong điều kiện nguồn lực đầu vào khan hiếm",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-006",
+    "type": "single",
+    "text": "Kinh tế chính trị Mác – Lênin có những chức năng cơ bản nào sau đây?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Chức năng nhận thức, chức năng thực tiễn, chức năng tư tưởng và chức năng phương pháp luận."
+      },
+      {
+        "id": "b",
+        "text": "Chức năng giáo dục, chức năng thực tiễn, chức năng phương pháp luận và chức năng quản lí."
+      },
+      {
+        "id": "c",
+        "text": "Chức năng dự báo, chức năng quản lí, chức năng điều tiết và chức năng phương pháp luận."
+      },
+      {
+        "id": "d",
+        "text": "Chức năng xây dựng kế hoạch, chức năng tổ chức, chức năng thực hiện và chức năng giám sát."
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "kinh tế chính trị mác lênin có những chức năng cơ bản nào sau đây||chức năng dự báo chức năng quản lí chức năng điều tiết và chức năng phương pháp luận|chức năng giáo dục chức năng thực tiễn chức năng phương pháp luận và chức năng quản lí|chức năng nhận thức chức năng thực tiễn chức năng tư tưởng và chức năng phương pháp luận|chức năng xây dựng kế hoạch chức năng tổ chức chức năng thực hiện và chức năng giám sát",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-007",
+    "type": "single",
+    "text": "Lý luận Kinh tế chính trị của C.Mác được kế thừa trực tiếp thành tựu của trường phái nào dưới đây?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Kinh tế chính trị cổ điển Anh"
+      },
+      {
+        "id": "b",
+        "text": "Kinh tế chính trị tiểu tư sản"
+      },
+      {
+        "id": "c",
+        "text": "Chủ nghĩa trọng nông"
+      },
+      {
+        "id": "d",
+        "text": "Chủ nghĩa trọng thương"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "lý luận kinh tế chính trị của c mác được kế thừa trực tiếp thành tựu của trường phái nào dưới đây||chủ nghĩa trọng nông|chủ nghĩa trọng thương|kinh tế chính trị cổ điển anh|kinh tế chính trị tiểu tư sản",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-008",
+    "type": "single",
+    "text": "Mục đích nghiên cứu ở cấp độ cao nhất của Kinh tế chính trị Mác - Lênin là nhằm:",
+    "choices": [
+      {
+        "id": "a",
+        "text": "vận dụng quy luật kinh tế để giải quyết các vấn đề thực tiễn trong đời sống xã hội."
+      },
+      {
+        "id": "b",
+        "text": "tìm ra các quy luật kinh tế chi phối sự vận động và phát triển của một phương thức sản xuất."
+      },
+      {
+        "id": "c",
+        "text": "phát hiện ra các quy luật chi phối các quan hệ giữa người với người trong sản xuất và trao đổi."
+      },
+      {
+        "id": "d",
+        "text": "hướng đến việc thúc đẩy sự giàu có và trình độ văn minh của các quốc gia trên thế giới."
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "mục đích nghiên cứu ở cấp độ cao nhất của kinh tế chính trị mác lênin là nhằm||hướng đến việc thúc đẩy sự giàu có và trình độ văn minh của các quốc gia trên thế giới|phát hiện ra các quy luật chi phối các quan hệ giữa người với người trong sản xuất và trao đổi|tìm ra các quy luật kinh tế chi phối sự vận động và phát triển của một phương thức sản xuất|vận dụng quy luật kinh tế để giải quyết các vấn đề thực tiễn trong đời sống xã hội",
+    "previousResult": "wrong"
+  },
+  {
+    "id": "seed-ktct-009",
+    "type": "single",
+    "text": "Quy luật kinh tế là:",
+    "choices": [
+      {
+        "id": "a",
+        "text": "chủ quan, tồn tại trong mọi phương thức sản xuất."
+      },
+      {
+        "id": "b",
+        "text": "những mối liên hệ phản ánh bản chất, khách quan, lặp đi lặp lại của các hiện tượng và quá trình kinh tế."
+      },
+      {
+        "id": "c",
+        "text": "sự phản ánh bản chất của các hiện tượng trong xã hội."
+      },
+      {
+        "id": "d",
+        "text": "khách quan, tồn tại trong mọi phương thức sản xuất."
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "quy luật kinh tế là||chủ quan tồn tại trong mọi phương thức sản xuất|khách quan tồn tại trong mọi phương thức sản xuất|những mối liên hệ phản ánh bản chất khách quan lặp đi lặp lại của các hiện tượng và quá trình kinh tế|sự phản ánh bản chất của các hiện tượng trong xã hội",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-010",
+    "type": "single",
+    "text": "Thuật ngữ khoa học “Kinh tế chính trị” xuất hiện lần đầu tiên vào năm:",
+    "choices": [
+      {
+        "id": "a",
+        "text": "1612."
+      },
+      {
+        "id": "b",
+        "text": "1610."
+      },
+      {
+        "id": "c",
+        "text": "1615."
+      },
+      {
+        "id": "d",
+        "text": "1618."
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "thuật ngữ khoa học kinh tế chính trị xuất hiện lần đầu tiên vào năm||1610|1612|1615|1618",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-011",
+    "type": "single",
+    "text": "Bản chất của tiền tệ là",
+    "choices": [
+      {
+        "id": "a",
+        "text": "hàng hóa đặc biệt, làm vật ngang giá chung cho thế giới hàng hóa và phản ánh lao động cá biệt"
+      },
+      {
+        "id": "b",
+        "text": "hàng hóa đặc biệt, làm vật ngang giá chung cho thế giới hàng hóa và phản ánh lao động tư nhân"
+      },
+      {
+        "id": "c",
+        "text": "hàng hóa đặc biệt, làm vật ngang giá chung cho thế giới hàng hóa và phản ánh lao động thủ công"
+      },
+      {
+        "id": "d",
+        "text": "hàng hóa đặc biệt, làm vật ngang giá chung cho thế giới hàng hóa và phản ánh lao động xã hội"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "bản chất của tiền tệ là||hàng hóa đặc biệt làm vật ngang giá chung cho thế giới hàng hóa và phản ánh lao động cá biệt|hàng hóa đặc biệt làm vật ngang giá chung cho thế giới hàng hóa và phản ánh lao động thủ công|hàng hóa đặc biệt làm vật ngang giá chung cho thế giới hàng hóa và phản ánh lao động tư nhân|hàng hóa đặc biệt làm vật ngang giá chung cho thế giới hàng hóa và phản ánh lao động xã hội",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-012",
+    "type": "single",
+    "text": "Căn cứ vào đối tượng trao đổi, thị trường được phân thành",
+    "choices": [
+      {
+        "id": "a",
+        "text": "thị trường cạnh tranh và độc quyền."
+      },
+      {
+        "id": "b",
+        "text": "thị trường hàng hóa và thị trường dịch vụ."
+      },
+      {
+        "id": "c",
+        "text": "thị trường trong nước và thế giới."
+      },
+      {
+        "id": "d",
+        "text": "thị trường tự do và có điều tiết."
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "căn cứ vào đối tượng trao đổi thị trường được phân thành||thị trường cạnh tranh và độc quyền|thị trường hàng hóa và thị trường dịch vụ|thị trường trong nước và thế giới|thị trường tự do và có điều tiết",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-013",
+    "type": "single",
+    "text": "Cơ chế thị trường là một kiểu cơ chế vận hành",
+    "choices": [
+      {
+        "id": "a",
+        "text": "mang tính khách quan."
+      },
+      {
+        "id": "b",
+        "text": "mang tính chủ quan."
+      },
+      {
+        "id": "c",
+        "text": "mang tính phụ thuộc."
+      },
+      {
+        "id": "d",
+        "text": "mang tính áp đặt."
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "cơ chế thị trường là một kiểu cơ chế vận hành||mang tính chủ quan|mang tính khách quan|mang tính phụ thuộc|mang tính áp đặt",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-014",
+    "type": "single",
+    "text": "Cơ sở để xác định giá cả của hàng hoá là",
+    "choices": [
+      {
+        "id": "a",
+        "text": "giá trị trao đổi của hàng hoá."
+      },
+      {
+        "id": "b",
+        "text": "giá trị của hàng hoá."
+      },
+      {
+        "id": "c",
+        "text": "giá trị sử dụng của hàng hoá."
+      },
+      {
+        "id": "d",
+        "text": "dự khan hiếm của hàng hoá."
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "cơ sở để xác định giá cả của hàng hoá là||dự khan hiếm của hàng hoá|giá trị của hàng hoá|giá trị sử dụng của hàng hoá|giá trị trao đổi của hàng hoá",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-015",
+    "type": "single",
+    "text": "Dịch vụ là",
+    "choices": [
+      {
+        "id": "a",
+        "text": "một loại hàng hoá hữu hình."
+      },
+      {
+        "id": "b",
+        "text": "một loại hàng hoá vật chất."
+      },
+      {
+        "id": "c",
+        "text": "một loại hàng hoá vô hình."
+      },
+      {
+        "id": "d",
+        "text": "một loại hàng hoá vật thể"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "dịch vụ là||một loại hàng hoá hữu hình|một loại hàng hoá vô hình|một loại hàng hoá vật chất|một loại hàng hoá vật thể",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-016",
+    "type": "single",
+    "text": "Đặc điểm nào dưới đây là đúng khi nói về hàng hoá dịch vụ?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Cất trữ được, sản xuất và tiêu dùng diễn ra đồng thời."
+      },
+      {
+        "id": "b",
+        "text": "Không cất trữ được, sản xuất và tiêu dùng tách rời nhau."
+      },
+      {
+        "id": "c",
+        "text": "Cất trữ được, sản xuất và tiêu dùng tách rời nhau."
+      },
+      {
+        "id": "d",
+        "text": "Không cất trữ được, sản xuất và tiêu dùng diễn ra đồng thời."
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "đặc điểm nào dưới đây là đúng khi nói về hàng hoá dịch vụ||cất trữ được sản xuất và tiêu dùng diễn ra đồng thời|cất trữ được sản xuất và tiêu dùng tách rời nhau|không cất trữ được sản xuất và tiêu dùng diễn ra đồng thời|không cất trữ được sản xuất và tiêu dùng tách rời nhau",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-017",
+    "type": "single",
+    "text": "Điều kiện cơ bản để thương hiệu có thể hình thành và có giá trị cao là",
+    "choices": [
+      {
+        "id": "a",
+        "text": "có thị trường tiêu thụ hàng hoá, dịch vụ rộng."
+      },
+      {
+        "id": "b",
+        "text": "có nhiều người nổi tiếng quảng bá."
+      },
+      {
+        "id": "c",
+        "text": "phải gắn với sản xuất hàng hóa, dịch vụ thực."
+      },
+      {
+        "id": "d",
+        "text": "doanh nghiệp có vốn sản xuất kinh doanh lớn."
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "điều kiện cơ bản để thương hiệu có thể hình thành và có giá trị cao là||có nhiều người nổi tiếng quảng bá|có thị trường tiêu thụ hàng hoá dịch vụ rộng|doanh nghiệp có vốn sản xuất kinh doanh lớn|phải gắn với sản xuất hàng hóa dịch vụ thực",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-018",
+    "type": "single",
+    "text": "Hiện tượng phân hóa giàu, nghèo trong nền kinh tế thị trường xuất phát chủ yếu từ nguyên nhân khách quan nào sau đây?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Do thiếu các nguồn lực đầu vào."
+      },
+      {
+        "id": "b",
+        "text": "Do tác động của các quy luật kinh tế."
+      },
+      {
+        "id": "c",
+        "text": "Do nhà nước quản lí chưa hiệu quả."
+      },
+      {
+        "id": "d",
+        "text": "Do chính sách phân phối không hợp lí."
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "hiện tượng phân hóa giàu nghèo trong nền kinh tế thị trường xuất phát chủ yếu từ nguyên nhân khách quan nào sau đây||do chính sách phân phối không hợp lí|do nhà nước quản lí chưa hiệu quả|do thiếu các nguồn lực đầu vào|do tác động của các quy luật kinh tế",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-019",
+    "type": "single",
+    "text": "Kinh tế thị trường là giai đoạn phát triển cao của",
+    "choices": [
+      {
+        "id": "a",
+        "text": "kinh tế hàng hóa."
+      },
+      {
+        "id": "b",
+        "text": "kinh tế tư bản chủ nghĩa."
+      },
+      {
+        "id": "c",
+        "text": "kinh tế tự nhiên."
+      },
+      {
+        "id": "d",
+        "text": "kinh tế hàng hóa giản đơn."
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "kinh tế thị trường là giai đoạn phát triển cao của||kinh tế hàng hóa|kinh tế hàng hóa giản đơn|kinh tế tư bản chủ nghĩa|kinh tế tự nhiên",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-020",
+    "type": "single",
+    "text": "Nhận định nào dưới đây thể hiện vai trò của thị trường đối với việc thực hiện giá trị của hàng hóa?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Xác định giá trị hàng hóa thông qua trao đổi và mua bán."
+      },
+      {
+        "id": "b",
+        "text": "Quyết định toàn bộ chi phí sản xuất hàng hóa."
+      },
+      {
+        "id": "c",
+        "text": "Loại bỏ hoàn toàn sự cạnh tranh giữa các nhà sản xuất."
+      },
+      {
+        "id": "d",
+        "text": "Đảm bảo mọi hàng hóa đều có giá trị như nhau."
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "nhận định nào dưới đây thể hiện vai trò của thị trường đối với việc thực hiện giá trị của hàng hóa||loại bỏ hoàn toàn sự cạnh tranh giữa các nhà sản xuất|quyết định toàn bộ chi phí sản xuất hàng hóa|xác định giá trị hàng hóa thông qua trao đổi và mua bán|đảm bảo mọi hàng hóa đều có giá trị như nhau",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-021",
+    "type": "single",
+    "text": "Nhận định nào sau đây giải thích đúng vì sao chứng khoán được gợi là tư bản giả?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Vì không có giá trị sử dụng."
+      },
+      {
+        "id": "b",
+        "text": "Vì không trực tiếp tham gia tạo ra giá trị mới."
+      },
+      {
+        "id": "c",
+        "text": "Vì không được pháp luật công nhận."
+      },
+      {
+        "id": "d",
+        "text": "Vì không gắn với tổ chức sản xuất thực."
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "nhận định nào sau đây giải thích đúng vì sao chứng khoán được gợi là tư bản giả||vì không có giá trị sử dụng|vì không gắn với tổ chức sản xuất thực|vì không trực tiếp tham gia tạo ra giá trị mới|vì không được pháp luật công nhận",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-022",
+    "type": "single",
+    "text": "Những khuyết tật của nền kinh tế thị trường là",
+    "choices": [
+      {
+        "id": "a",
+        "text": "tiềm ẩn rủi ro, khủng hoảng; tạo lập sự công bằng trong xã hội và xu hướng cạn kiệt tài nguyên không thể tái tạo được."
+      },
+      {
+        "id": "b",
+        "text": "tiềm ẩn rủi ro, khủng hoảng; phân hóa sâu sắc trong xã hội và xu hướng cạn kiệt tài nguyên không thể tái tạo được."
+      },
+      {
+        "id": "c",
+        "text": "tiềm ẩn rủi ro, khủng hoảng; phân hóa sâu sắc trong xã hội và xu hướng sử dụng hợp lí tài nguyên không thể tái tạo được."
+      },
+      {
+        "id": "d",
+        "text": "tiềm ẩn rủi ro, khủng hoảng; phân hóa sâu sắc trong xã hội và xu hướng phân bổ hợp lý tài nguyên không thể tái tạo được."
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "những khuyết tật của nền kinh tế thị trường là||tiềm ẩn rủi ro khủng hoảng phân hóa sâu sắc trong xã hội và xu hướng cạn kiệt tài nguyên không thể tái tạo được|tiềm ẩn rủi ro khủng hoảng phân hóa sâu sắc trong xã hội và xu hướng phân bổ hợp lý tài nguyên không thể tái tạo được|tiềm ẩn rủi ro khủng hoảng phân hóa sâu sắc trong xã hội và xu hướng sử dụng hợp lí tài nguyên không thể tái tạo được|tiềm ẩn rủi ro khủng hoảng tạo lập sự công bằng trong xã hội và xu hướng cạn kiệt tài nguyên không thể tái tạo được",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-023",
+    "type": "single",
+    "text": "Theo nghĩa rộng, thị trường được hiểu là",
+    "choices": [
+      {
+        "id": "a",
+        "text": "tổng hòa các mối quan hệ liên quan đến mua bán, trao đổi trong những điều kiện lịch sử, kinh tế, xã hội nhất định."
+      },
+      {
+        "id": "b",
+        "text": "nơi diễn ra hành vi mua bán, trao đổi như chợ, cửa hàng, siêu thị hay website thương mại điện tử."
+      },
+      {
+        "id": "c",
+        "text": "cơ chế do Nhà nước thiết lập để điều tiết giá cả và sản lượng hàng hóa một cách tập trung."
+      },
+      {
+        "id": "d",
+        "text": "sự kết nối giữa các nhà sản xuất với nhau để thống nhất về quy trình và công nghệ sản xuất."
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "theo nghĩa rộng thị trường được hiểu là||cơ chế do nhà nước thiết lập để điều tiết giá cả và sản lượng hàng hóa một cách tập trung|nơi diễn ra hành vi mua bán trao đổi như chợ cửa hàng siêu thị hay website thương mại điện tử|sự kết nối giữa các nhà sản xuất với nhau để thống nhất về quy trình và công nghệ sản xuất|tổng hòa các mối quan hệ liên quan đến mua bán trao đổi trong những điều kiện lịch sử kinh tế xã hội nhất định",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-024",
+    "type": "single",
+    "text": "Thực chất của việc mua bán quyền sử dụng đất là",
+    "choices": [
+      {
+        "id": "a",
+        "text": "trao đổi, mua bán quyền sở hữu đất."
+      },
+      {
+        "id": "b",
+        "text": "trao đổi, mua bán đất đai."
+      },
+      {
+        "id": "c",
+        "text": "trao đổi với nhau quyền chiếm hữu đất."
+      },
+      {
+        "id": "d",
+        "text": "trao đổi với nhau quyền sử dụng đất."
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "thực chất của việc mua bán quyền sử dụng đất là||trao đổi mua bán quyền sở hữu đất|trao đổi mua bán đất đai|trao đổi với nhau quyền chiếm hữu đất|trao đổi với nhau quyền sử dụng đất",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-025",
+    "type": "single",
+    "text": "Thực hiện chức năng phương tiện thanh toán, tiền được dùng để",
+    "choices": [
+      {
+        "id": "a",
+        "text": "đo lường giá trị các hàng hóa."
+      },
+      {
+        "id": "b",
+        "text": "trả nợ, nộp thuế, trả tiền mua hàng chịu."
+      },
+      {
+        "id": "c",
+        "text": "môi giới trong quá trình trao đổi hàng hóa."
+      },
+      {
+        "id": "d",
+        "text": "phương tiện mua hàng hoá."
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "thực hiện chức năng phương tiện thanh toán tiền được dùng để||môi giới trong quá trình trao đổi hàng hóa|phương tiện mua hàng hoá|trả nợ nộp thuế trả tiền mua hàng chịu|đo lường giá trị các hàng hóa",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-026",
+    "type": "single",
+    "text": "Thực hiện chức năng thước đo giá trị, tiền được dùng để:",
+    "choices": [
+      {
+        "id": "a",
+        "text": "làm phương tiện thanh toán và trả nợ."
+      },
+      {
+        "id": "b",
+        "text": "làm phương tiện nộp thuế và trả nợ."
+      },
+      {
+        "id": "c",
+        "text": "đo lường biểu hiện giá trị của các hàng hóa khác."
+      },
+      {
+        "id": "d",
+        "text": "làm phương tiện mua bán hàng hóa."
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "thực hiện chức năng thước đo giá trị tiền được dùng để||làm phương tiện mua bán hàng hóa|làm phương tiện nộp thuế và trả nợ|làm phương tiện thanh toán và trả nợ|đo lường biểu hiện giá trị của các hàng hóa khác",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-027",
+    "type": "single",
+    "text": "Thực hiện chức năng tiền tệ thế giới, tiền được dùng làm",
+    "choices": [
+      {
+        "id": "a",
+        "text": "thanh toán quốc tế"
+      },
+      {
+        "id": "b",
+        "text": "đo lường giá trị các hàng hóa"
+      },
+      {
+        "id": "c",
+        "text": "di chuyển của cải."
+      },
+      {
+        "id": "d",
+        "text": "phương tiện mua bán."
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "thực hiện chức năng tiền tệ thế giới tiền được dùng làm||di chuyển của cải|phương tiện mua bán|thanh toán quốc tế|đo lường giá trị các hàng hóa",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-028",
+    "type": "single",
+    "text": "Ưu thế của nền kinh tế thị trường là",
+    "choices": [
+      {
+        "id": "a",
+        "text": "thị trường đóng vai trò quyết định trong việc phân bổ các nguồn lực và tạo ra các phương thức để thỏa mãn tối đa nhu cầu của con người."
+      },
+      {
+        "id": "b",
+        "text": "luôn tạo động lực cho chủ thể kinh tế, thị trường đóng vai trò quyết định trong việc phân bổ các nguồn lực và tạo ra các phương thức để thỏa mãn tối đa nhu cầu của con người."
+      },
+      {
+        "id": "c",
+        "text": "luôn tạo động lực cho chủ thể kinh tế, phát huy tốt tiềm năng của mọi chủ thể kinh tế và tạo ra sự đa dạng của các chủ thể kinh tế."
+      },
+      {
+        "id": "d",
+        "text": "luôn tạo động lực cho chủ thể kinh tế, phát huy tốt tiềm năng của mọi chủ thể kinh tế và tạo ra các phương thức để thỏa mãn tối đa nhu cầu của con người."
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "ưu thế của nền kinh tế thị trường là||luôn tạo động lực cho chủ thể kinh tế phát huy tốt tiềm năng của mọi chủ thể kinh tế và tạo ra các phương thức để thỏa mãn tối đa nhu cầu của con người|luôn tạo động lực cho chủ thể kinh tế phát huy tốt tiềm năng của mọi chủ thể kinh tế và tạo ra sự đa dạng của các chủ thể kinh tế|luôn tạo động lực cho chủ thể kinh tế thị trường đóng vai trò quyết định trong việc phân bổ các nguồn lực và tạo ra các phương thức để thỏa mãn tối đa nhu cầu của con người|thị trường đóng vai trò quyết định trong việc phân bổ các nguồn lực và tạo ra các phương thức để thỏa mãn tối đa nhu cầu của con người",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-029",
+    "type": "single",
+    "text": "Vai trò chủ yếu của thị trường là",
+    "choices": [
+      {
+        "id": "a",
+        "text": "thực hiện giá cả hàng hoá, kích thích sự sáng tạo, phân bổ nguồn lực hiệu quả và gắn kết nền kinh tế thành một chỉnh thể."
+      },
+      {
+        "id": "b",
+        "text": "thực hiện giá trị của hàng hoá, kích thích sự sáng tạo, tập trung nguồn lực và gắn kết nền kinh tế thành một chỉnh thể."
+      },
+      {
+        "id": "c",
+        "text": "thực hiện giá cả sản xuất, kích thích sự sáng tạo, độc chiếm nguồn lực và gắn kết nền kinh tế thành một chỉnh thể."
+      },
+      {
+        "id": "d",
+        "text": "thực hiện giá trị của hàng hoá, kích thích sự sáng tạo, phân bổ nguồn lực hiệu quả và gắn kết nền kinh tế thành một chỉnh thể."
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "vai trò chủ yếu của thị trường là||thực hiện giá cả hàng hoá kích thích sự sáng tạo phân bổ nguồn lực hiệu quả và gắn kết nền kinh tế thành một chỉnh thể|thực hiện giá cả sản xuất kích thích sự sáng tạo độc chiếm nguồn lực và gắn kết nền kinh tế thành một chỉnh thể|thực hiện giá trị của hàng hoá kích thích sự sáng tạo phân bổ nguồn lực hiệu quả và gắn kết nền kinh tế thành một chỉnh thể|thực hiện giá trị của hàng hoá kích thích sự sáng tạo tập trung nguồn lực và gắn kết nền kinh tế thành một chỉnh thể",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-030",
+    "type": "single",
+    "text": "Việc phân chia thị trường thành thị trường tư liệu sản xuất và thị trường tư liệu tiêu dùng dựa vào căn cứ nào dưới đây?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Tính chất và cơ chế vận hành của thị trường."
+      },
+      {
+        "id": "b",
+        "text": "Đối tượng hàng hóa đưa ra trao đổi, mua bán."
+      },
+      {
+        "id": "c",
+        "text": "Vai trò của các yếu tố được trao đổi, mua bán."
+      },
+      {
+        "id": "d",
+        "text": "Đầu vào, đầu ra của quá trình sản xuất."
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "việc phân chia thị trường thành thị trường tư liệu sản xuất và thị trường tư liệu tiêu dùng dựa vào căn cứ nào dưới đây||tính chất và cơ chế vận hành của thị trường|vai trò của các yếu tố được trao đổi mua bán|đầu vào đầu ra của quá trình sản xuất|đối tượng hàng hóa đưa ra trao đổi mua bán",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-031",
+    "type": "single",
+    "text": "Chính sách giao ruộng đất lâu dài cho người nông dân ở nước ta dựa trên cơ sở lí luận địa tô nào dưới đây?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Địa tô chênh lệch II."
+      },
+      {
+        "id": "b",
+        "text": "Địa tô độc quyền."
+      },
+      {
+        "id": "c",
+        "text": "Địa tô chênh lệch I."
+      },
+      {
+        "id": "d",
+        "text": "Địa tô tuyệt đối."
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "chính sách giao ruộng đất lâu dài cho người nông dân ở nước ta dựa trên cơ sở lí luận địa tô nào dưới đây||địa tô chênh lệch i|địa tô chênh lệch ii|địa tô tuyệt đối|địa tô độc quyền",
+    "previousResult": "wrong"
+  },
+  {
+    "id": "seed-ktct-032",
+    "type": "single",
+    "text": "Chu chuyển của tư bản là",
+    "choices": [
+      {
+        "id": "a",
+        "text": "sự tuần hoàn của tư bản nếu xét nó là một quá trình định kì đổi mới, không thường xuyên lặp đi lặp lại và đổi mới theo thời gian."
+      },
+      {
+        "id": "b",
+        "text": "sự tuần hoàn của tư bản được xét với tư cách là quá trình định kì, thường xuyên lặp đi lặp lại và đổi mới theo thời gian."
+      },
+      {
+        "id": "c",
+        "text": "sự lưu thông của tư bản nếu xét nó là một quá trình định kì đổi mới, lặp đi lặp lại và đổi mới theo thời gian."
+      },
+      {
+        "id": "d",
+        "text": "sự sản xuất của tư bản nếu xét nó là một quá trình định kì đổi mới, lặp đi lặp lại và đổi mới theo thời gian."
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "chu chuyển của tư bản là||sự lưu thông của tư bản nếu xét nó là một quá trình định kì đổi mới lặp đi lặp lại và đổi mới theo thời gian|sự sản xuất của tư bản nếu xét nó là một quá trình định kì đổi mới lặp đi lặp lại và đổi mới theo thời gian|sự tuần hoàn của tư bản nếu xét nó là một quá trình định kì đổi mới không thường xuyên lặp đi lặp lại và đổi mới theo thời gian|sự tuần hoàn của tư bản được xét với tư cách là quá trình định kì thường xuyên lặp đi lặp lại và đổi mới theo thời gian",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-033",
+    "type": "single",
+    "text": "Có bao nhiêu nhân tố ảnh hưởng trực tiếp đến quy mô tích luỹ tư bản?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "2"
+      },
+      {
+        "id": "b",
+        "text": "3"
+      },
+      {
+        "id": "c",
+        "text": "5"
+      },
+      {
+        "id": "d",
+        "text": "4"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "có bao nhiêu nhân tố ảnh hưởng trực tiếp đến quy mô tích luỹ tư bản||2|3|4|5",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-034",
+    "type": "single",
+    "text": "Công thức chung của tư bản là",
+    "choices": [
+      {
+        "id": "a",
+        "text": "H - T - H'."
+      },
+      {
+        "id": "b",
+        "text": "T - H - T'."
+      },
+      {
+        "id": "c",
+        "text": "H - T – H."
+      },
+      {
+        "id": "d",
+        "text": "T - H – T."
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "công thức chung của tư bản là||h t h|h t h|t h t|t h t",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-035",
+    "type": "single",
+    "text": "Dựa vào căn cứ nào dưới đây để phân chia tư bản thành tư bản cố định và tư bản lưu động?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Phương thức khấu hao tư bản cố định trong quá trình sản xuất."
+      },
+      {
+        "id": "b",
+        "text": "Tốc độ chu chuyển của tư bản."
+      },
+      {
+        "id": "c",
+        "text": "Căn cứ vào nguồn gốc tạo ra giá trị thặng dư."
+      },
+      {
+        "id": "d",
+        "text": "Phương thức chu chuyển giá trị của tư bản sản xuất vào giá trị sản phẩm."
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "dựa vào căn cứ nào dưới đây để phân chia tư bản thành tư bản cố định và tư bản lưu động||căn cứ vào nguồn gốc tạo ra giá trị thặng dư|phương thức chu chuyển giá trị của tư bản sản xuất vào giá trị sản phẩm|phương thức khấu hao tư bản cố định trong quá trình sản xuất|tốc độ chu chuyển của tư bản",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-036",
+    "type": "single",
+    "text": "Địa tô chênh lệch II thu được trên",
+    "choices": [
+      {
+        "id": "a",
+        "text": "ruộng đất có vị trí thuận lợi."
+      },
+      {
+        "id": "b",
+        "text": "ruộng đất đã được đầu tư, thâm canh."
+      },
+      {
+        "id": "c",
+        "text": "ruộng đất có độ màu mỡ trung bình."
+      },
+      {
+        "id": "d",
+        "text": "ruộng đất có độ màu mỡ tốt."
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "địa tô chênh lệch ii thu được trên||ruộng đất có vị trí thuận lợi|ruộng đất có độ màu mỡ trung bình|ruộng đất có độ màu mỡ tốt|ruộng đất đã được đầu tư thâm canh",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-037",
+    "type": "single",
+    "text": "Giải pháp quan trọng nhất để giảm thời gian sản xuất, tăng tốc độ chu chuyển của tư bản là",
+    "choices": [
+      {
+        "id": "a",
+        "text": "sử dụng máy móc thiết bị công nghệ hiện đại"
+      },
+      {
+        "id": "b",
+        "text": "Sử dụng nguồn lao động có tay nghề thành thạo"
+      },
+      {
+        "id": "c",
+        "text": "cải tiến, thay đổi các biện pháp tổ chức quản lí sản xuất"
+      },
+      {
+        "id": "d",
+        "text": "chính sách thưởng, phạt hợp lý đối với người lao động"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "giải pháp quan trọng nhất để giảm thời gian sản xuất tăng tốc độ chu chuyển của tư bản là||chính sách thưởng phạt hợp lý đối với người lao động|cải tiến thay đổi các biện pháp tổ chức quản lí sản xuất|sử dụng máy móc thiết bị công nghệ hiện đại|sử dụng nguồn lao động có tay nghề thành thạo",
+    "previousResult": "wrong"
+  },
+  {
+    "id": "seed-ktct-038",
+    "type": "single",
+    "text": "Hai hình thức cơ bản của tiền công là",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Tiền công theo nhiệm vụ và tiền công theo sản phẩm."
+      },
+      {
+        "id": "b",
+        "text": "tiền công theo thời gian và tiền công theo thời vụ."
+      },
+      {
+        "id": "c",
+        "text": "tiền công theo thời gian và tiền công theo sản phẩm."
+      },
+      {
+        "id": "d",
+        "text": "tiền công theo tháng và tiền công khoán sản phẩm."
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "hai hình thức cơ bản của tiền công là||tiền công theo nhiệm vụ và tiền công theo sản phẩm|tiền công theo tháng và tiền công khoán sản phẩm|tiền công theo thời gian và tiền công theo sản phẩm|tiền công theo thời gian và tiền công theo thời vụ",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-039",
+    "type": "single",
+    "text": "Hình thức nào dưới đây không phải biểu hiện của giá trị thặng dư?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Địa tô"
+      },
+      {
+        "id": "b",
+        "text": "Tiền lương"
+      },
+      {
+        "id": "c",
+        "text": "Lợi tức"
+      },
+      {
+        "id": "d",
+        "text": "Lợi nhuận"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "hình thức nào dưới đây không phải biểu hiện của giá trị thặng dư||lợi nhuận|lợi tức|tiền lương|địa tô",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-040",
+    "type": "single",
+    "text": "Khi tham gia vào hoạt động trao đổi, mỗi người cần có trách nhiệm nào dưới đây?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Chỉ thực hiện trao đổi với các doanh nghiệp lớn để đảm bảo chất lượng sản phẩm."
+      },
+      {
+        "id": "b",
+        "text": "Mua và bán phù hợp với nhu cầu và điều kiện của mình, tuân thủ pháp luật."
+      },
+      {
+        "id": "c",
+        "text": "Quan tâm đến lợi ích cá nhân, không cần tuân thủ quy định pháp luật."
+      },
+      {
+        "id": "d",
+        "text": "Mua sắm không giới hạn để tích trữ nhiều hàng hoá, dịch vụ nhất có thể."
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "khi tham gia vào hoạt động trao đổi mỗi người cần có trách nhiệm nào dưới đây||chỉ thực hiện trao đổi với các doanh nghiệp lớn để đảm bảo chất lượng sản phẩm|mua sắm không giới hạn để tích trữ nhiều hàng hoá dịch vụ nhất có thể|mua và bán phù hợp với nhu cầu và điều kiện của mình tuân thủ pháp luật|quan tâm đến lợi ích cá nhân không cần tuân thủ quy định pháp luật",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-041",
+    "type": "single",
+    "text": "Mục đích trong lưu thông của tư bản là",
+    "choices": [
+      {
+        "id": "a",
+        "text": "giá trị lớn hơn."
+      },
+      {
+        "id": "b",
+        "text": "giá trị sử dụng."
+      },
+      {
+        "id": "c",
+        "text": "giá cả thị trường."
+      },
+      {
+        "id": "d",
+        "text": "giá trị trao đổi."
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "mục đích trong lưu thông của tư bản là||giá cả thị trường|giá trị lớn hơn|giá trị sử dụng|giá trị trao đổi",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-042",
+    "type": "single",
+    "text": "Mục đích trong lưu thông hàng hoá giản đơn là",
+    "choices": [
+      {
+        "id": "a",
+        "text": "giá trị lớn hơn."
+      },
+      {
+        "id": "b",
+        "text": "giá trị sử dụng."
+      },
+      {
+        "id": "c",
+        "text": "giá trị trao đổi."
+      },
+      {
+        "id": "d",
+        "text": "giá cả thị trường."
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "mục đích trong lưu thông hàng hoá giản đơn là||giá cả thị trường|giá trị lớn hơn|giá trị sử dụng|giá trị trao đổi",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-043",
+    "type": "single",
+    "text": "Nhân tố nào dưới đây không ảnh hưởng đến quy mô tích lũy tư bản?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Quy mô dân số của một quốc gia."
+      },
+      {
+        "id": "b",
+        "text": "Trình độ khai thác sức lao động."
+      },
+      {
+        "id": "c",
+        "text": "Năng suất lao động xã hội."
+      },
+      {
+        "id": "d",
+        "text": "Sử dụng hiệu quả máy móc."
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "nhân tố nào dưới đây không ảnh hưởng đến quy mô tích lũy tư bản||năng suất lao động xã hội|quy mô dân số của một quốc gia|sử dụng hiệu quả máy móc|trình độ khai thác sức lao động",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-044",
+    "type": "single",
+    "text": "Phát biểu nào dưới đây là sai khi nói về bản chất của lợi nhuận?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "được tạo ra trong lĩnh vực lưu thông hàng hoá trên thị trường."
+      },
+      {
+        "id": "b",
+        "text": "là hình thức biểu hiện ra bên ngoài của giá trị thặng dư."
+      },
+      {
+        "id": "c",
+        "text": "Là hình thức biến tướng của giá trị thặng dư."
+      },
+      {
+        "id": "d",
+        "text": "là do lao động không công của công nhân làm thuê tạo ra."
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "phát biểu nào dưới đây là sai khi nói về bản chất của lợi nhuận||là do lao động không công của công nhân làm thuê tạo ra|là hình thức biến tướng của giá trị thặng dư|là hình thức biểu hiện ra bên ngoài của giá trị thặng dư|được tạo ra trong lĩnh vực lưu thông hàng hoá trên thị trường",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-045",
+    "type": "single",
+    "text": "Sự vận động của tư bản không trải qua hình thái tư bản nào dưới đây?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Tư bản tiền tệ"
+      },
+      {
+        "id": "b",
+        "text": "Tư bản sản xuất"
+      },
+      {
+        "id": "c",
+        "text": "Tư bản hàng hoá"
+      },
+      {
+        "id": "d",
+        "text": "Tư bản cho vay"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "sự vận động của tư bản không trải qua hình thái tư bản nào dưới đây||tư bản cho vay|tư bản hàng hoá|tư bản sản xuất|tư bản tiền tệ",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-046",
+    "type": "single",
+    "text": "Sự vận động của tư bản lần lượt trải qua ba giai đoạn dưới ba hình thái kế tiếp nhau gắn với thực hiện những chức năng tương ứng và quay trở về hình thái ban đầu cùng với giá trị thặng dư là nội dung của khái niệm nào dưới đây?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Tích luỹ tư bản"
+      },
+      {
+        "id": "b",
+        "text": "Chu chuyển tư bản"
+      },
+      {
+        "id": "c",
+        "text": "Tập trung tư bản"
+      },
+      {
+        "id": "d",
+        "text": "Tuần hoàn tư bản"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "sự vận động của tư bản lần lượt trải qua ba giai đoạn dưới ba hình thái kế tiếp nhau gắn với thực hiện những chức năng tương ứng và quay trở về hình thái ban đầu cùng với giá trị thặng dư là nội dung của khái niệm nào dưới đây||chu chuyển tư bản|tuần hoàn tư bản|tích luỹ tư bản|tập trung tư bản",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-047",
+    "type": "single",
+    "text": "Thời gian chu chuyển của tư bản bao gồm những bộ phận nào dưới đây?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Thời gian lao động và thời gian lưu thông."
+      },
+      {
+        "id": "b",
+        "text": "Thời gian sản xuất và thời gian lưu thông."
+      },
+      {
+        "id": "c",
+        "text": "Thời gian sản xuất và thời gian vận chuyển."
+      },
+      {
+        "id": "d",
+        "text": "Thời gian sản xuất và thời gian bán hàng."
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "thời gian chu chuyển của tư bản bao gồm những bộ phận nào dưới đây||thời gian lao động và thời gian lưu thông|thời gian sản xuất và thời gian bán hàng|thời gian sản xuất và thời gian lưu thông|thời gian sản xuất và thời gian vận chuyển",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-048",
+    "type": "single",
+    "text": "Tỉ suất lợi nhuận là chỉ tiêu đánh giá",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Hiệu quả sử dụng lao động quá khứ"
+      },
+      {
+        "id": "b",
+        "text": "Hiệu quả sử dụng vốn đầu tư"
+      },
+      {
+        "id": "c",
+        "text": "Trình độ bóc lột lao động làm thuê"
+      },
+      {
+        "id": "d",
+        "text": "Hiệu quả sử dụng lao động sống"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "tỉ suất lợi nhuận là chỉ tiêu đánh giá||hiệu quả sử dụng lao động quá khứ|hiệu quả sử dụng lao động sống|hiệu quả sử dụng vốn đầu tư|trình độ bóc lột lao động làm thuê",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-049",
+    "type": "single",
+    "text": "Tích luỹ tư bản là:",
+    "choices": [
+      {
+        "id": "a",
+        "text": "sự chuyển hoá một phần giá trị thặng dư thành tư bản phụ thêm."
+      },
+      {
+        "id": "b",
+        "text": "quá trình doanh nghiệp thu hẹp sản xuất để tiết kiệm tư bản."
+      },
+      {
+        "id": "c",
+        "text": "quá trình nhà tư bản sử dụng lợi nhuận để tiêu dùng cá nhân."
+      },
+      {
+        "id": "d",
+        "text": "quá trình làm tăng nguồn dự trữ của cải của nhà tư bản."
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "tích luỹ tư bản là||quá trình doanh nghiệp thu hẹp sản xuất để tiết kiệm tư bản|quá trình làm tăng nguồn dự trữ của cải của nhà tư bản|quá trình nhà tư bản sử dụng lợi nhuận để tiêu dùng cá nhân|sự chuyển hoá một phần giá trị thặng dư thành tư bản phụ thêm",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-050",
+    "type": "single",
+    "text": "Tích tụ và tập trung tư bản giống nhau ở điểm nào dưới đây?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Đều làm tăng quy mô tư bản cá biệt."
+      },
+      {
+        "id": "b",
+        "text": "Có vai trò quan trọng như nhau."
+      },
+      {
+        "id": "c",
+        "text": "Có nguồn gốc trực tiếp giống nhau."
+      },
+      {
+        "id": "d",
+        "text": "Đều làm tăng quy mô tư bản xã hội."
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "tích tụ và tập trung tư bản giống nhau ở điểm nào dưới đây||có nguồn gốc trực tiếp giống nhau|có vai trò quan trọng như nhau|đều làm tăng quy mô tư bản cá biệt|đều làm tăng quy mô tư bản xã hội",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-051",
+    "type": "single",
+    "text": "Tiền chuyển hoá thành tư bản khi",
+    "choices": [
+      {
+        "id": "a",
+        "text": "được sử dụng để thoả mãn nhu cầu tiêu dùng cá nhân."
+      },
+      {
+        "id": "b",
+        "text": "được sử dụng để mang lại giá trị thặng dư."
+      },
+      {
+        "id": "c",
+        "text": "được sử dụng để mang lại giá trị trao đổi cho bản thân."
+      },
+      {
+        "id": "d",
+        "text": "được sử dụng để mang lại giá trị sử dụng."
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "tiền chuyển hoá thành tư bản khi||được sử dụng để mang lại giá trị sử dụng|được sử dụng để mang lại giá trị thặng dư|được sử dụng để mang lại giá trị trao đổi cho bản thân|được sử dụng để thoả mãn nhu cầu tiêu dùng cá nhân",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-052",
+    "type": "single",
+    "text": "Tiền công trong CNTB là",
+    "choices": [
+      {
+        "id": "a",
+        "text": "giá trị của lao động làm thuê."
+      },
+      {
+        "id": "b",
+        "text": "giá trị của sức lao động làm thuê."
+      },
+      {
+        "id": "c",
+        "text": "giá cả của hàng hóa sức lao động."
+      },
+      {
+        "id": "d",
+        "text": "giá cả của hàng hoá lao động."
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "tiền công trong cntb là||giá cả của hàng hoá lao động|giá cả của hàng hóa sức lao động|giá trị của lao động làm thuê|giá trị của sức lao động làm thuê",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-053",
+    "type": "single",
+    "text": "Trong công thức chung của tư bản T – H – T', ký hiệu T’ có ý nghĩa gì?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Số tiền thu được bằng đúng số tiền ban đầu."
+      },
+      {
+        "id": "b",
+        "text": "Số tiền thu được có giá trị ít hơn số tiền ban đầu."
+      },
+      {
+        "id": "c",
+        "text": "Số tiền thu được nhiều hơn số tiền ban đầu."
+      },
+      {
+        "id": "d",
+        "text": "Số tiền thu được ít hơn số tiền ban đầu."
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "trong công thức chung của tư bản t h t ký hiệu t có ý nghĩa gì||số tiền thu được bằng đúng số tiền ban đầu|số tiền thu được có giá trị ít hơn số tiền ban đầu|số tiền thu được nhiều hơn số tiền ban đầu|số tiền thu được ít hơn số tiền ban đầu",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-054",
+    "type": "single",
+    "text": "Trong mô hình tuần hoàn của tư bản, H’ bao gồm những bộ phận nào dưới đây?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Giá trị tư liệu sản phẩm và tiền công"
+      },
+      {
+        "id": "b",
+        "text": "Giá trị tư liệu sản xuất và giá trị mới"
+      },
+      {
+        "id": "c",
+        "text": "Giá trị tư liệu sản xuất và giá trị thặng dư"
+      },
+      {
+        "id": "d",
+        "text": "Giá trị tư liệu sản xuất và giá trị lao động."
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "trong mô hình tuần hoàn của tư bản h bao gồm những bộ phận nào dưới đây||giá trị tư liệu sản phẩm và tiền công|giá trị tư liệu sản xuất và giá trị lao động|giá trị tư liệu sản xuất và giá trị mới|giá trị tư liệu sản xuất và giá trị thặng dư",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-055",
+    "type": "single",
+    "text": "Tỷ suất lợi nhuận phản ánh",
+    "choices": [
+      {
+        "id": "a",
+        "text": "mức doanh lợi đầu tư tư bản."
+      },
+      {
+        "id": "b",
+        "text": "trình độ bóc lột của tư bản đối với lao động."
+      },
+      {
+        "id": "c",
+        "text": "phạm vi bóc lột của tư bản đối với lao động."
+      },
+      {
+        "id": "d",
+        "text": "tính chất bóc lột của tư bản đối với lao động."
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "tỷ suất lợi nhuận phản ánh||mức doanh lợi đầu tư tư bản|phạm vi bóc lột của tư bản đối với lao động|trình độ bóc lột của tư bản đối với lao động|tính chất bóc lột của tư bản đối với lao động",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-056",
+    "type": "single",
+    "text": "Vai trò cơ bản nhất của các chủ thể trung gian khi tham gia vào thị trường:",
+    "choices": [
+      {
+        "id": "a",
+        "text": "định hướng cạnh tranh trong nền kinh tế."
+      },
+      {
+        "id": "b",
+        "text": "kết nối những người môi giới với nhau."
+      },
+      {
+        "id": "c",
+        "text": "kết nối thông tin trong quan hệ mua, bán."
+      },
+      {
+        "id": "d",
+        "text": "định hướng tiêu dùng hàng hoá, dịch vụ."
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "vai trò cơ bản nhất của các chủ thể trung gian khi tham gia vào thị trường||kết nối những người môi giới với nhau|kết nối thông tin trong quan hệ mua bán|định hướng cạnh tranh trong nền kinh tế|định hướng tiêu dùng hàng hoá dịch vụ",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-057",
+    "type": "single",
+    "text": "Vai trò cơ bản nhất của người sản xuất khi tham gia vào thị trường",
+    "choices": [
+      {
+        "id": "a",
+        "text": "định hướng sản xuất và tiêu dùng hàng hoá, dịch vụ."
+      },
+      {
+        "id": "b",
+        "text": "trực tiếp tạo ra của cải vật chất, sản phẩm cho xã hội."
+      },
+      {
+        "id": "c",
+        "text": "kết nối thông tin trong quan hệ mua, bán."
+      },
+      {
+        "id": "d",
+        "text": "tìm kiếm lợi ích kinh tế cho mình"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "vai trò cơ bản nhất của người sản xuất khi tham gia vào thị trường||kết nối thông tin trong quan hệ mua bán|trực tiếp tạo ra của cải vật chất sản phẩm cho xã hội|tìm kiếm lợi ích kinh tế cho mình|định hướng sản xuất và tiêu dùng hàng hoá dịch vụ",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-058",
+    "type": "single",
+    "text": "Vai trò kinh tế của Nhà nước trong nền kinh tế thị trường:",
+    "choices": [
+      {
+        "id": "a",
+        "text": "định hướng sản xuất, tiêu dùng trong thị trường."
+      },
+      {
+        "id": "b",
+        "text": "điều tiết cung cầu hàng hóa, dịch vụ."
+      },
+      {
+        "id": "c",
+        "text": "kết nối thông tin trong quan hệ mua, bán của thị trường."
+      },
+      {
+        "id": "d",
+        "text": "quản lí nhà nước về kinh tế, khắc phục những khuyết tật của thị trường."
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "vai trò kinh tế của nhà nước trong nền kinh tế thị trường||kết nối thông tin trong quan hệ mua bán của thị trường|quản lí nhà nước về kinh tế khắc phục những khuyết tật của thị trường|điều tiết cung cầu hàng hóa dịch vụ|định hướng sản xuất tiêu dùng trong thị trường",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-059",
+    "type": "single",
+    "text": "Vai trò quan trọng nhất của người tiêu dùng khi tham gia vào thị trường:",
+    "choices": [
+      {
+        "id": "a",
+        "text": "định hướng sản xuất."
+      },
+      {
+        "id": "b",
+        "text": "định hướng tiêu dùng."
+      },
+      {
+        "id": "c",
+        "text": "điều tiết cung cầu hàng hóa."
+      },
+      {
+        "id": "d",
+        "text": "tìm kiếm lợi ích cho mình"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "vai trò quan trọng nhất của người tiêu dùng khi tham gia vào thị trường||tìm kiếm lợi ích cho mình|điều tiết cung cầu hàng hóa|định hướng sản xuất|định hướng tiêu dùng",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-060",
+    "type": "single",
+    "text": "Về mặt lượng, tiền công trong CNTB là",
+    "choices": [
+      {
+        "id": "a",
+        "text": "bộ phận của giá trị mới do hao phí sức lao động của người công nhân làm thuê tạo ra."
+      },
+      {
+        "id": "b",
+        "text": "toàn bộ giá trị mới do hao phí sức lao động của người công nhân làm thuê tạo ra."
+      },
+      {
+        "id": "c",
+        "text": "toàn bộ giá trị cũ do hao phí sức lao động của người công nhân làm thuê tạo ra."
+      },
+      {
+        "id": "d",
+        "text": "bộ phận của giá trị cũ do hao phí sức lao động của người công nhân làm thuê tạo ra."
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "về mặt lượng tiền công trong cntb là||bộ phận của giá trị cũ do hao phí sức lao động của người công nhân làm thuê tạo ra|bộ phận của giá trị mới do hao phí sức lao động của người công nhân làm thuê tạo ra|toàn bộ giá trị cũ do hao phí sức lao động của người công nhân làm thuê tạo ra|toàn bộ giá trị mới do hao phí sức lao động của người công nhân làm thuê tạo ra",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-061",
+    "type": "single",
+    "text": "Hình thức đầu tư thông qua việc cho vay để thu lợi tức, mua cổ phần, cổ phiếu, trái phiếu, các giấy tờ có giá khác mà nhà đầu tư không trực tiếp tham gia quản lí hoạt động đầu tư là",
+    "choices": [
+      {
+        "id": "a",
+        "text": "hỗ trợ phát triển chính thức."
+      },
+      {
+        "id": "b",
+        "text": "đầu tư gián tiếp."
+      },
+      {
+        "id": "c",
+        "text": "đầu tư trực tiếp."
+      },
+      {
+        "id": "d",
+        "text": "viện trợ không hoàn lại."
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "hình thức đầu tư thông qua việc cho vay để thu lợi tức mua cổ phần cổ phiếu trái phiếu các giấy tờ có giá khác mà nhà đầu tư không trực tiếp tham gia quản lí hoạt động đầu tư là||hỗ trợ phát triển chính thức|viện trợ không hoàn lại|đầu tư gián tiếp|đầu tư trực tiếp",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-062",
+    "type": "single",
+    "text": "Những hình thức tổ chức độc quyền mới xuất hiện trong điều kiện ngày nay là",
+    "choices": [
+      {
+        "id": "a",
+        "text": "concern, consortium"
+      },
+      {
+        "id": "b",
+        "text": "concern, conglomerate."
+      },
+      {
+        "id": "c",
+        "text": "trust, consortium"
+      },
+      {
+        "id": "d",
+        "text": "concern, syndicate"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "những hình thức tổ chức độc quyền mới xuất hiện trong điều kiện ngày nay là||concern conglomerate|concern consortium|concern syndicate|trust consortium",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-063",
+    "type": "single",
+    "text": "Nhận định nào dưới đây là sai khi nói về biểu hiện mới của xuất khẩu tư bản?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Đại bộ phận dòng đầu tư chảy qua lại giữa các nước tư bản phát triển với nhau."
+      },
+      {
+        "id": "b",
+        "text": "Hình thức xuất khẩu tư bản đa dạng, đan xen giữa xuất khẩu tư bản và xuất khẩu hàng hoá."
+      },
+      {
+        "id": "c",
+        "text": "Đại bộ phận dòng đầu tư chảy từ các nước tư bản phát triển sang các nước đang phát triển."
+      },
+      {
+        "id": "d",
+        "text": "Vai trò của TNCs tăng lên và xuất hiện chủ thể xuất khẩu tư bản từ các nước đang phát triển."
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "nhận định nào dưới đây là sai khi nói về biểu hiện mới của xuất khẩu tư bản||hình thức xuất khẩu tư bản đa dạng đan xen giữa xuất khẩu tư bản và xuất khẩu hàng hoá|vai trò của tncs tăng lên và xuất hiện chủ thể xuất khẩu tư bản từ các nước đang phát triển|đại bộ phận dòng đầu tư chảy qua lại giữa các nước tư bản phát triển với nhau|đại bộ phận dòng đầu tư chảy từ các nước tư bản phát triển sang các nước đang phát triển",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-064",
+    "type": "single",
+    "text": "Một biểu hiện mới trong vai trò công cụ điều tiết kinh tế của độc quyền nhà nước là",
+    "choices": [
+      {
+        "id": "a",
+        "text": "viện trợ ưu đãi từ nguồn lực nhà nước có xu hướng giảm."
+      },
+      {
+        "id": "b",
+        "text": "viện trợ ưu đãi từ nguồn lực nhà nước có xu hướng gia tăng."
+      },
+      {
+        "id": "c",
+        "text": "viện trợ ưu đãi từ doanh nghiệp tư nhân có xu hướng gia tăng."
+      },
+      {
+        "id": "d",
+        "text": "viện trợ ưu đãi từ doanh nghiệp tư nhân có xu hướng giảm."
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "một biểu hiện mới trong vai trò công cụ điều tiết kinh tế của độc quyền nhà nước là||viện trợ ưu đãi từ doanh nghiệp tư nhân có xu hướng gia tăng|viện trợ ưu đãi từ doanh nghiệp tư nhân có xu hướng giảm|viện trợ ưu đãi từ nguồn lực nhà nước có xu hướng gia tăng|viện trợ ưu đãi từ nguồn lực nhà nước có xu hướng giảm",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-065",
+    "type": "single",
+    "text": "Khẳng định nào dưới đây là sai khi nói về vai trò tích cực của chủ nghĩa tư bản?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Thực hiện xã hội hóa sản xuất."
+      },
+      {
+        "id": "b",
+        "text": "Thúc đẩy lực lượng sản xuất phát triển nhanh chóng."
+      },
+      {
+        "id": "c",
+        "text": "Chuyển nền sản xuất nhỏ thành nền sản xuất lớn hiện đại."
+      },
+      {
+        "id": "d",
+        "text": "Thực hiện tư nhân hóa sản xuất."
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "khẳng định nào dưới đây là sai khi nói về vai trò tích cực của chủ nghĩa tư bản||chuyển nền sản xuất nhỏ thành nền sản xuất lớn hiện đại|thúc đẩy lực lượng sản xuất phát triển nhanh chóng|thực hiện tư nhân hóa sản xuất|thực hiện xã hội hóa sản xuất",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-066",
+    "type": "single",
+    "text": "Ở các nước tư bản phát triển hiện nay, sự xuất hiện của các doanh nghiệp vừa và nhỏ là do",
+    "choices": [
+      {
+        "id": "a",
+        "text": "các doanh nghiệp có quy mô lớn bị phá sản, các doanh nghiệp vừa và nhỏ có cơ hội nắm bắt nhu cầu của thị trường."
+      },
+      {
+        "id": "b",
+        "text": "các doanh nghiệp quy mô nhỏ có lợi thế về vốn, độc lập trong sản xuất kinh doanh."
+      },
+      {
+        "id": "c",
+        "text": "quá trình tích tụ và tập trung sản xuất dẫn đến hình thành các xí nghiệp quy mô vừa và nhỏ, có lợi thế trong cạnh tranh."
+      },
+      {
+        "id": "d",
+        "text": "việc ứng dụng thành tựu khoa học và công nghệ cho phép tiêu chuẩn hóa và chuyên môn hóa sản xuất sâu, dẫn đến hình thành hệ thống gia công; các doanh nghiệp nhỏ có những thế mạnh riêng."
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "ở các nước tư bản phát triển hiện nay sự xuất hiện của các doanh nghiệp vừa và nhỏ là do||các doanh nghiệp có quy mô lớn bị phá sản các doanh nghiệp vừa và nhỏ có cơ hội nắm bắt nhu cầu của thị trường|các doanh nghiệp quy mô nhỏ có lợi thế về vốn độc lập trong sản xuất kinh doanh|quá trình tích tụ và tập trung sản xuất dẫn đến hình thành các xí nghiệp quy mô vừa và nhỏ có lợi thế trong cạnh tranh|việc ứng dụng thành tựu khoa học và công nghệ cho phép tiêu chuẩn hóa và chuyên môn hóa sản xuất sâu dẫn đến hình thành hệ thống gia công các doanh nghiệp nhỏ có những thế mạnh riêng",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-067",
+    "type": "single",
+    "text": "Biểu hiện mới của tích tụ và tập trung tư bản trong điều kiện ngày nay là",
+    "choices": [
+      {
+        "id": "a",
+        "text": "sự xuất hiện các công ty độc quyền xuyên quốc gia bên cạnh sự phát triển của các xí nghiệp vừa và nhỏ."
+      },
+      {
+        "id": "b",
+        "text": "sự xuất hiện các công ty độc quyền xuyên quốc gia bên cạnh sự phát triển của các xí nghiệp lớn."
+      },
+      {
+        "id": "c",
+        "text": "sự xuất hiện liên kết giữa Nhà nước và các doanh nghiệp vừa và nhỏ"
+      },
+      {
+        "id": "d",
+        "text": "sự xuất hiện liên kết của Nhà nước và các công ty xuyên quốc gia"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "biểu hiện mới của tích tụ và tập trung tư bản trong điều kiện ngày nay là||sự xuất hiện các công ty độc quyền xuyên quốc gia bên cạnh sự phát triển của các xí nghiệp lớn|sự xuất hiện các công ty độc quyền xuyên quốc gia bên cạnh sự phát triển của các xí nghiệp vừa và nhỏ|sự xuất hiện liên kết của nhà nước và các công ty xuyên quốc gia|sự xuất hiện liên kết giữa nhà nước và các doanh nghiệp vừa và nhỏ",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-068",
+    "type": "single",
+    "text": "Hình thức xuất khẩu tư bản để xây dựng xí nghiệp mới hoặc mua lại những xí nghiệp đang hoạt động ở nước nhận đầu tư là",
+    "choices": [
+      {
+        "id": "a",
+        "text": "cho vay để thu lợi tức."
+      },
+      {
+        "id": "b",
+        "text": "đầu tư gián tiếp"
+      },
+      {
+        "id": "c",
+        "text": "đầu tư trực tiếp"
+      },
+      {
+        "id": "d",
+        "text": "viện trợ không hoàn lại"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "hình thức xuất khẩu tư bản để xây dựng xí nghiệp mới hoặc mua lại những xí nghiệp đang hoạt động ở nước nhận đầu tư là||cho vay để thu lợi tức|viện trợ không hoàn lại|đầu tư gián tiếp|đầu tư trực tiếp",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-069",
+    "type": "single",
+    "text": "Chế độ nào dưới đây của tư bản tài chính, theo đó những đại cổ đông được thay mặt cho đa số cổ đông có ít cổ phiếu quyết định phương hướng hoạt động của công ty cổ phần?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Chế độ tham dự"
+      },
+      {
+        "id": "b",
+        "text": "Cơ chế tham dự"
+      },
+      {
+        "id": "c",
+        "text": "Chế độ tham gia"
+      },
+      {
+        "id": "d",
+        "text": "Chế độ uỷ nhiệm"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "chế độ nào dưới đây của tư bản tài chính theo đó những đại cổ đông được thay mặt cho đa số cổ đông có ít cổ phiếu quyết định phương hướng hoạt động của công ty cổ phần||chế độ tham dự|chế độ tham gia|chế độ uỷ nhiệm|cơ chế tham dự",
+    "previousResult": "wrong"
+  },
+  {
+    "id": "seed-ktct-070",
+    "type": "single",
+    "text": "Nhận định nào dưới đây là sai khi nói về giới hạn phát triển của chủ nghĩa tư bản?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "chủ nghĩa tư bản đã và đang tiếp tục tham gia gây chiến tranh và xung đột ở nhiều nơi trên thế giới."
+      },
+      {
+        "id": "b",
+        "text": "mục đích của nền sản xuất tư bản chủ nghĩa hiện nay tập trung chủ yếu vì lợi ích chung của tất cả các giai cấp."
+      },
+      {
+        "id": "c",
+        "text": "sự phân hóa giàu – nghèo trong lòng các nước tư bản và có xu hướng ngày càng sâu sắc."
+      },
+      {
+        "id": "d",
+        "text": "mục đích của nền sản xuất tư bản chủ nghĩa vẫn tập trung chủ yếu vì lợi ích của thiểu số giai cấp tư sản."
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "nhận định nào dưới đây là sai khi nói về giới hạn phát triển của chủ nghĩa tư bản||chủ nghĩa tư bản đã và đang tiếp tục tham gia gây chiến tranh và xung đột ở nhiều nơi trên thế giới|mục đích của nền sản xuất tư bản chủ nghĩa hiện nay tập trung chủ yếu vì lợi ích chung của tất cả các giai cấp|mục đích của nền sản xuất tư bản chủ nghĩa vẫn tập trung chủ yếu vì lợi ích của thiểu số giai cấp tư sản|sự phân hóa giàu nghèo trong lòng các nước tư bản và có xu hướng ngày càng sâu sắc",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-071",
+    "type": "single",
+    "text": "Biểu hiện lợi ích kinh tế của người lao động trước hết là yếu tố nào dưới đây?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "trách nhiệm"
+      },
+      {
+        "id": "b",
+        "text": "thu nhập"
+      },
+      {
+        "id": "c",
+        "text": "chất lượng"
+      },
+      {
+        "id": "d",
+        "text": "lợi nhuận"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "biểu hiện lợi ích kinh tế của người lao động trước hết là yếu tố nào dưới đây||chất lượng|lợi nhuận|thu nhập|trách nhiệm",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-072",
+    "type": "single",
+    "text": "Hệ thống quy tắc, luật pháp, bộ máy quản lý và cơ chế vận hành nhằm điều chỉnh hành vi của các chủ thể kinh tế, các hành vi sản xuất kinh doanh và các quan hệ kinh tế là nội dung thể hiện khái niệm nào dưới đây?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Cơ cấu giai cấp."
+      },
+      {
+        "id": "b",
+        "text": "Thể chế chính trị."
+      },
+      {
+        "id": "c",
+        "text": "Cơ cấu kinh tế."
+      },
+      {
+        "id": "d",
+        "text": "Thể chế kinh tế."
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "hệ thống quy tắc luật pháp bộ máy quản lý và cơ chế vận hành nhằm điều chỉnh hành vi của các chủ thể kinh tế các hành vi sản xuất kinh doanh và các quan hệ kinh tế là nội dung thể hiện khái niệm nào dưới đây||cơ cấu giai cấp|cơ cấu kinh tế|thể chế chính trị|thể chế kinh tế",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-073",
+    "type": "single",
+    "text": "Khẳng định nào dưới đây là đúng khi nói về vai trò của lợi ích kinh tế đối với các chủ thể kinh tế - xã hội?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "lợi ích kinh tế là động lực gián tiếp của các chủ thể và hoạt động kinh tế - xã hội; là động lực mạnh mẽ để phát triển kinh tế - xã hội."
+      },
+      {
+        "id": "b",
+        "text": "lợi ích kinh tế mang tính chủ quan và phụ thuộc vào sự phát triển của các lợi ích khác."
+      },
+      {
+        "id": "c",
+        "text": "lợi ích kinh tế là động lực gián tiếp của các chủ thể và hoạt động kinh tế - xã hội; là cơ sở thúc đẩy sự phát triển các lợi ích khác."
+      },
+      {
+        "id": "d",
+        "text": "lợi ích kinh tế là động lực trực tiếp của các chủ thể và hoạt động kinh tế - xã hội; là cơ sở thúc đẩy sự phát triển các lợi ích khác."
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "khẳng định nào dưới đây là đúng khi nói về vai trò của lợi ích kinh tế đối với các chủ thể kinh tế xã hội||lợi ích kinh tế là động lực gián tiếp của các chủ thể và hoạt động kinh tế xã hội là cơ sở thúc đẩy sự phát triển các lợi ích khác|lợi ích kinh tế là động lực gián tiếp của các chủ thể và hoạt động kinh tế xã hội là động lực mạnh mẽ để phát triển kinh tế xã hội|lợi ích kinh tế là động lực trực tiếp của các chủ thể và hoạt động kinh tế xã hội là cơ sở thúc đẩy sự phát triển các lợi ích khác|lợi ích kinh tế mang tính chủ quan và phụ thuộc vào sự phát triển của các lợi ích khác",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-074",
+    "type": "single",
+    "text": "Lợi ích vật chất đóng vai trò gì đối với hoạt động của mỗi cá nhân, tổ chức và xã hội?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "bổ trợ"
+      },
+      {
+        "id": "b",
+        "text": "độc lập"
+      },
+      {
+        "id": "c",
+        "text": "quyết định"
+      },
+      {
+        "id": "d",
+        "text": "phụ thuộc"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "lợi ích vật chất đóng vai trò gì đối với hoạt động của mỗi cá nhân tổ chức và xã hội||bổ trợ|phụ thuộc|quyết định|độc lập",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-075",
+    "type": "single",
+    "text": "Lý do nào KHÔNG phải là nguyên nhân cần phải tiếp tục hoàn thiện thể chế kinh tế thị trường định hướng xã hội chủ nghĩa ở nước ta hiện nay:",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Do thể chế kinh tế thị trường định hướng xã hội chủ nghĩa nước ta chưa đầy đủ."
+      },
+      {
+        "id": "b",
+        "text": "Do thể chế kinh tế thị trường định hướng xã hội chủ nghĩa nước ta là sản phẩm của Nhà nước pháp quyền xã hội chủ nghĩa."
+      },
+      {
+        "id": "c",
+        "text": "Do thể chế kinh tế thị trường định hướng xã hội chủ nghĩa nước ta còn kém hiệu lực, hiệu quả, thiếu các yếu tố thị trường và các loại thị trường."
+      },
+      {
+        "id": "d",
+        "text": "Do thể chế kinh tế thị trường định hướng xã hội chủ nghĩa nước ta chưa đồng bộ."
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "lý do nào không phải là nguyên nhân cần phải tiếp tục hoàn thiện thể chế kinh tế thị trường định hướng xã hội chủ nghĩa ở nước ta hiện nay||do thể chế kinh tế thị trường định hướng xã hội chủ nghĩa nước ta chưa đầy đủ|do thể chế kinh tế thị trường định hướng xã hội chủ nghĩa nước ta chưa đồng bộ|do thể chế kinh tế thị trường định hướng xã hội chủ nghĩa nước ta còn kém hiệu lực hiệu quả thiếu các yếu tố thị trường và các loại thị trường|do thể chế kinh tế thị trường định hướng xã hội chủ nghĩa nước ta là sản phẩm của nhà nước pháp quyền xã hội chủ nghĩa",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-076",
+    "type": "single",
+    "text": "Quan điểm của Đảng và Nhà nước ta về lợi ích kinh tế là: Coi lợi ích kinh tế là…",
+    "choices": [
+      {
+        "id": "a",
+        "text": "trở ngại của các hoạt động kinh tế; phải nhấn mạnh lợi ích tập thể chính đáng."
+      },
+      {
+        "id": "b",
+        "text": "động lực của các hoạt động kinh tế; phải tôn trọng lợi ích cá nhân chính đáng."
+      },
+      {
+        "id": "c",
+        "text": "yếu tố không quyết định hoạt động kinh tế; phải tôn trọng lợi ích cá nhân chính đáng."
+      },
+      {
+        "id": "d",
+        "text": "nhân tố phụ thuộc hoạt động kinh tế; phải đảm bảo lợi ích doanh nghiệp chính đáng."
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "quan điểm của đảng và nhà nước ta về lợi ích kinh tế là coi lợi ích kinh tế là||nhân tố phụ thuộc hoạt động kinh tế phải đảm bảo lợi ích doanh nghiệp chính đáng|trở ngại của các hoạt động kinh tế phải nhấn mạnh lợi ích tập thể chính đáng|yếu tố không quyết định hoạt động kinh tế phải tôn trọng lợi ích cá nhân chính đáng|động lực của các hoạt động kinh tế phải tôn trọng lợi ích cá nhân chính đáng",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-077",
+    "type": "single",
+    "text": "Về bản chất, lợi ích phản ánh mục đích và động cơ của các quan hệ kinh tế giữa các chủ thể trong nền sản xuất xã hội là",
+    "choices": [
+      {
+        "id": "a",
+        "text": "lợi ích kinh tế"
+      },
+      {
+        "id": "b",
+        "text": "lợi ích tinh thần"
+      },
+      {
+        "id": "c",
+        "text": "lợi ích xã hội"
+      },
+      {
+        "id": "d",
+        "text": "lợi ích công cộng"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "về bản chất lợi ích phản ánh mục đích và động cơ của các quan hệ kinh tế giữa các chủ thể trong nền sản xuất xã hội là||lợi ích công cộng|lợi ích kinh tế|lợi ích tinh thần|lợi ích xã hội",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-078",
+    "type": "single",
+    "text": "Việc hoàn thiện thể chế kinh tế thị trường định hướng xã hội chủ nghĩa ở Việt Nam không bao gồm nội dung nào dưới đây?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "hoàn thiện thể chế để hạn chế sự đồng bộ các yếu tố thị trường và các loại thị trường."
+      },
+      {
+        "id": "b",
+        "text": "hoàn thiện thể chế gắn tăng trưởng kinh tế với đảm bảo phát triển bền vững, tiến bộ và công bằng xã hội và thúc đẩy hội nhập quốc tế."
+      },
+      {
+        "id": "c",
+        "text": "hoàn thiện thể chế về sở hữu, phát triển các thành phần kinh tế, các loại hình doanh nghiệp."
+      },
+      {
+        "id": "d",
+        "text": "hoàn thiện thể chế, đẩy mạnh, nâng cao năng lực lãnh đạo của Đảng và hệ thống chính trị."
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "việc hoàn thiện thể chế kinh tế thị trường định hướng xã hội chủ nghĩa ở việt nam không bao gồm nội dung nào dưới đây||hoàn thiện thể chế gắn tăng trưởng kinh tế với đảm bảo phát triển bền vững tiến bộ và công bằng xã hội và thúc đẩy hội nhập quốc tế|hoàn thiện thể chế về sở hữu phát triển các thành phần kinh tế các loại hình doanh nghiệp|hoàn thiện thể chế đẩy mạnh nâng cao năng lực lãnh đạo của đảng và hệ thống chính trị|hoàn thiện thể chế để hạn chế sự đồng bộ các yếu tố thị trường và các loại thị trường",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-079",
+    "type": "single",
+    "text": "Việc hoàn thiện thể chế kinh tế thị trường định hướng xã hội chủ nghĩa xuất phát từ lí do nào dưới đây?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "do thể chế còn chưa đồng bộ, hệ thống thể chế chưa đầy đủ, kém hiệu lực."
+      },
+      {
+        "id": "b",
+        "text": "do hệ thống thể chế hiệu quả, đồng bộ các yếu tố thị trường và các loại thị trường."
+      },
+      {
+        "id": "c",
+        "text": "do hệ thống đã đầy đủ các yếu tố thị trường, các loại thị trường nên cần phải hoàn thiện."
+      },
+      {
+        "id": "d",
+        "text": "do thể chế kinh tế thị trường đã đồng bộ, hệ thống thể chế đầy đủ nhưng còn kém hiệu lực."
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "việc hoàn thiện thể chế kinh tế thị trường định hướng xã hội chủ nghĩa xuất phát từ lí do nào dưới đây||do hệ thống thể chế hiệu quả đồng bộ các yếu tố thị trường và các loại thị trường|do hệ thống đã đầy đủ các yếu tố thị trường các loại thị trường nên cần phải hoàn thiện|do thể chế còn chưa đồng bộ hệ thống thể chế chưa đầy đủ kém hiệu lực|do thể chế kinh tế thị trường đã đồng bộ hệ thống thể chế đầy đủ nhưng còn kém hiệu lực",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-080",
+    "type": "single",
+    "text": "Yếu tố nào dưới đây không phải là bộ phận cơ bản của thể chế kinh tế?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Các quy tắc xã hội không được nhà nước thừa nhận."
+      },
+      {
+        "id": "b",
+        "text": "Các cơ chế, phương pháp thực hiện, vận hành nền kinh tế."
+      },
+      {
+        "id": "c",
+        "text": "Hệ thống pháp luật về kinh tế của nhà nước."
+      },
+      {
+        "id": "d",
+        "text": "Hệ thống các chủ thể thực hiện các hoạt động kinh tế."
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "yếu tố nào dưới đây không phải là bộ phận cơ bản của thể chế kinh tế||các cơ chế phương pháp thực hiện vận hành nền kinh tế|các quy tắc xã hội không được nhà nước thừa nhận|hệ thống các chủ thể thực hiện các hoạt động kinh tế|hệ thống pháp luật về kinh tế của nhà nước",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-081",
+    "type": "single",
+    "text": "Cách mạng công nghiệp lần thứ tư có sự xuất hiện các công nghệ mới nào dưới đây?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Ngành chế tạo ôtô, điện thoại."
+      },
+      {
+        "id": "b",
+        "text": "Trí tuệ nhân tạo, big data, in 3D."
+      },
+      {
+        "id": "c",
+        "text": "Động cơ điện, động cơ đốt trong."
+      },
+      {
+        "id": "d",
+        "text": "Công nghệ thông tin và máy tính."
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "cách mạng công nghiệp lần thứ tư có sự xuất hiện các công nghệ mới nào dưới đây||công nghệ thông tin và máy tính|ngành chế tạo ôtô điện thoại|trí tuệ nhân tạo big data in 3d|động cơ điện động cơ đốt trong",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-082",
+    "type": "single",
+    "text": "Chuyển từ lao động thủ công thành lao động sử dụng máy móc, thực hiện cơ giới hóa sản xuất bằng việc sử dụng năng lượng nước và hơi nước là nội dung cơ bản của cuộc cách mạng công nghiệp nào dưới đây?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Cách mạng công nghiệp lần thứ nhất."
+      },
+      {
+        "id": "b",
+        "text": "Cách mạng công nghiệp lần thứ hai."
+      },
+      {
+        "id": "c",
+        "text": "Cách mạng công nghiệp lần thứ tư."
+      },
+      {
+        "id": "d",
+        "text": "Cách mạng công nghiệp lần thứ ba."
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "chuyển từ lao động thủ công thành lao động sử dụng máy móc thực hiện cơ giới hóa sản xuất bằng việc sử dụng năng lượng nước và hơi nước là nội dung cơ bản của cuộc cách mạng công nghiệp nào dưới đây||cách mạng công nghiệp lần thứ ba|cách mạng công nghiệp lần thứ hai|cách mạng công nghiệp lần thứ nhất|cách mạng công nghiệp lần thứ tư",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-083",
+    "type": "single",
+    "text": "Đặc trưng cơ bản của cuộc Cách mạng công nghiệp lần thứ tư là:",
+    "choices": [
+      {
+        "id": "a",
+        "text": "sử dụng năng lượng nước và hơi nước để cơ khí hóa sản xuất."
+      },
+      {
+        "id": "b",
+        "text": "sử dụng công nghệ thông tin và máy tính để tự động hóa sản xuất."
+      },
+      {
+        "id": "c",
+        "text": "sử dụng năng lượng điện và động cơ điện để tạo ra dây chuyền sản xuất hàng loạt."
+      },
+      {
+        "id": "d",
+        "text": "liên kết giữa thế giới thực và ảo để thực hiện công việc thông minh và hiệu quả nhất."
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "đặc trưng cơ bản của cuộc cách mạng công nghiệp lần thứ tư là||liên kết giữa thế giới thực và ảo để thực hiện công việc thông minh và hiệu quả nhất|sử dụng công nghệ thông tin và máy tính để tự động hóa sản xuất|sử dụng năng lượng nước và hơi nước để cơ khí hóa sản xuất|sử dụng năng lượng điện và động cơ điện để tạo ra dây chuyền sản xuất hàng loạt",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-084",
+    "type": "single",
+    "text": "Ngày nay, các nước đi sau nếu muốn rút ngắn thời gian thực hiện quá trình công nghiệp hóa, hiện đại hóa cần chú ý đến cách làm nào sau đây?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Chú trọng tiếp nhận chuyển giao công nghệ từ các nước tiên tiến, chỉ dựa vào nguồn lực từ các nước phát triển."
+      },
+      {
+        "id": "b",
+        "text": "Khai thác tốt lợi thế trong nước và tận dụng, tiếp thu những nguồn lực, thành tựu khoa học, công nghệ mới của các nước tiên tiến."
+      },
+      {
+        "id": "c",
+        "text": "Khai thác triệt để, tối đa các nguồn lực trong nước không nên tiếp nhận chuyển giao công nghệ từ các nước khác."
+      },
+      {
+        "id": "d",
+        "text": "Dựa vào nguồn lực vốn có của quốc gia, thực hiện các bước đi tuần tự từ công nghiệp hóa rồi đến hiện đại hóa."
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "ngày nay các nước đi sau nếu muốn rút ngắn thời gian thực hiện quá trình công nghiệp hóa hiện đại hóa cần chú ý đến cách làm nào sau đây||chú trọng tiếp nhận chuyển giao công nghệ từ các nước tiên tiến chỉ dựa vào nguồn lực từ các nước phát triển|dựa vào nguồn lực vốn có của quốc gia thực hiện các bước đi tuần tự từ công nghiệp hóa rồi đến hiện đại hóa|khai thác triệt để tối đa các nguồn lực trong nước không nên tiếp nhận chuyển giao công nghệ từ các nước khác|khai thác tốt lợi thế trong nước và tận dụng tiếp thu những nguồn lực thành tựu khoa học công nghệ mới của các nước tiên tiến",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-085",
+    "type": "single",
+    "text": "Nhật Bản và các nước công nghiệp mới (NICs) đã sử dụng con đường nào dưới đây để tiến hành công nghiệp hóa, hiện đại hóa?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Đầu tư nghiên cứu, chế tạo và hoàn thiện dần dần từ trình độ thấp đến trình độ cao."
+      },
+      {
+        "id": "b",
+        "text": "Thực hiện công nghiệp hóa tách rời với hiện đại hóa, ưu tiên đầu tư các ngành công nghiệp nặng."
+      },
+      {
+        "id": "c",
+        "text": "Xây dựng chiến lược phát triển khoa học - công nghệ nhiều tầng, kết hợp cả công nghệ truyền thống và công nghệ hiện đại."
+      },
+      {
+        "id": "d",
+        "text": "Tiếp nhận đầu tư công nghệ hiện đại từ các nước phát triển hơn."
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "nhật bản và các nước công nghiệp mới nics đã sử dụng con đường nào dưới đây để tiến hành công nghiệp hóa hiện đại hóa||thực hiện công nghiệp hóa tách rời với hiện đại hóa ưu tiên đầu tư các ngành công nghiệp nặng|tiếp nhận đầu tư công nghệ hiện đại từ các nước phát triển hơn|xây dựng chiến lược phát triển khoa học công nghệ nhiều tầng kết hợp cả công nghệ truyền thống và công nghệ hiện đại|đầu tư nghiên cứu chế tạo và hoàn thiện dần dần từ trình độ thấp đến trình độ cao",
+    "previousResult": "wrong"
+  },
+  {
+    "id": "seed-ktct-086",
+    "type": "single",
+    "text": "Nội dung “Xây dựng nền kinh tế tự chủ phải trên cơ sở làm chủ công nghệ và chủ động, tích cực hội nhập, đa dạng hóa thị trường, nâng cao khả năng thích ứng của nền kinh tế” được Đảng ta nêu rõ trong văn bản nào dưới đây?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Chiến lược phát triển kinh tế - xã hội 2011 – 2020."
+      },
+      {
+        "id": "b",
+        "text": "Chiến lược phát triển kinh tế - xã hội 1991 – 2000."
+      },
+      {
+        "id": "c",
+        "text": "Chiến lược phát triển kinh tế - xã hội 2001 – 2010."
+      },
+      {
+        "id": "d",
+        "text": "Chiến lược phát triển kinh tế - xã hội 2021 - 2030."
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "nội dung xây dựng nền kinh tế tự chủ phải trên cơ sở làm chủ công nghệ và chủ động tích cực hội nhập đa dạng hóa thị trường nâng cao khả năng thích ứng của nền kinh tế được đảng ta nêu rõ trong văn bản nào dưới đây||chiến lược phát triển kinh tế xã hội 1991 2000|chiến lược phát triển kinh tế xã hội 2001 2010|chiến lược phát triển kinh tế xã hội 2011 2020|chiến lược phát triển kinh tế xã hội 2021 2030",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-087",
+    "type": "single",
+    "text": "Nội dung của hội nhập kinh tế quốc tế ở nước ta là:",
+    "choices": [
+      {
+        "id": "a",
+        "text": "thực hiện các hình thức, các mức độ hội nhập kinh tế quốc tế và phát huy nội lực."
+      },
+      {
+        "id": "b",
+        "text": "chuẩn bị các điều kiện để thực hiện hội nhập hiệu quả, thành công và thực hiện đa phương hoá các quan hệ đối ngoại."
+      },
+      {
+        "id": "c",
+        "text": "chuẩn bị các điều kiện để thực hiện hội nhập hiệu quả, thành công và thực hiện đa dạng các hình thức, các mức độ hội nhập kinh tế quốc tế."
+      },
+      {
+        "id": "d",
+        "text": "đa phương hoá các quan hệ đối ngoại và thực hiện các hình thức, các mức độ hội nhập kinh tế quốc tế."
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "nội dung của hội nhập kinh tế quốc tế ở nước ta là||chuẩn bị các điều kiện để thực hiện hội nhập hiệu quả thành công và thực hiện đa dạng các hình thức các mức độ hội nhập kinh tế quốc tế|chuẩn bị các điều kiện để thực hiện hội nhập hiệu quả thành công và thực hiện đa phương hoá các quan hệ đối ngoại|thực hiện các hình thức các mức độ hội nhập kinh tế quốc tế và phát huy nội lực|đa phương hoá các quan hệ đối ngoại và thực hiện các hình thức các mức độ hội nhập kinh tế quốc tế",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-088",
+    "type": "single",
+    "text": "Nội dung nào dưới đây không phải là biện pháp mà nước ta cần thực hiện để xây dựng thành công nền kinh tế độc lập, tự chủ đi đôi với tích cực và chủ động hội nhập kinh tế quốc tế?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Tăng cường mối quan hệ hợp tác với các nước phát triển trên thế giới bằng mọi giá."
+      },
+      {
+        "id": "b",
+        "text": "Đẩy mạnh quan hệ kinh tế đối ngoại và chủ động hội nhập kinh tế quốc tế."
+      },
+      {
+        "id": "c",
+        "text": "Tăng cường năng lực cạnh tranh của nền kinh tế bằng đổi mới, hoàn thiện thể chế kinh tế, hành chính."
+      },
+      {
+        "id": "d",
+        "text": "Hoàn thiện, bổ sung đường lối chung và đường lối kinh tế, xây dựng và phát triển đất nước."
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "nội dung nào dưới đây không phải là biện pháp mà nước ta cần thực hiện để xây dựng thành công nền kinh tế độc lập tự chủ đi đôi với tích cực và chủ động hội nhập kinh tế quốc tế||hoàn thiện bổ sung đường lối chung và đường lối kinh tế xây dựng và phát triển đất nước|tăng cường mối quan hệ hợp tác với các nước phát triển trên thế giới bằng mọi giá|tăng cường năng lực cạnh tranh của nền kinh tế bằng đổi mới hoàn thiện thể chế kinh tế hành chính|đẩy mạnh quan hệ kinh tế đối ngoại và chủ động hội nhập kinh tế quốc tế",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-089",
+    "type": "single",
+    "text": "Nội dung nào dưới đây không thể hiện vai trò của cách mạng công nghiệp đối với sự phát triển?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Thúc đẩy sự phát triển lực lượng sản xuất."
+      },
+      {
+        "id": "b",
+        "text": "Thúc đẩy hoàn thiện quan hệ sản xuất."
+      },
+      {
+        "id": "c",
+        "text": "Thúc đẩy sự ra đời của các tổ chức độc quyền."
+      },
+      {
+        "id": "d",
+        "text": "Thúc đẩy đổi mới phương thức quản trị phát triển."
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "nội dung nào dưới đây không thể hiện vai trò của cách mạng công nghiệp đối với sự phát triển||thúc đẩy hoàn thiện quan hệ sản xuất|thúc đẩy sự phát triển lực lượng sản xuất|thúc đẩy sự ra đời của các tổ chức độc quyền|thúc đẩy đổi mới phương thức quản trị phát triển",
+    "previousResult": "correct"
+  },
+  {
+    "id": "seed-ktct-090",
+    "type": "single",
+    "text": "Quá trình chuyển đổi nền sản xuất xã hội từ dựa trên lao động thủ công là chính sang nền sản xuất xã hội dựa chủ yếu trên lao động bằng máy móc nhằm tạo ra năng suất lao động xã hội cao là nội dung của khái niệm nào dưới đây?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Phát triển kinh tế."
+      },
+      {
+        "id": "b",
+        "text": "Công nghiệp hóa."
+      },
+      {
+        "id": "c",
+        "text": "Tăng trưởng kinh tế."
+      },
+      {
+        "id": "d",
+        "text": "Hiện đại hóa."
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "acceptedAnswers": [],
+    "explanation": "",
+    "fingerprint": "quá trình chuyển đổi nền sản xuất xã hội từ dựa trên lao động thủ công là chính sang nền sản xuất xã hội dựa chủ yếu trên lao động bằng máy móc nhằm tạo ra năng suất lao động xã hội cao là nội dung của khái niệm nào dưới đây||công nghiệp hóa|hiện đại hóa|phát triển kinh tế|tăng trưởng kinh tế",
+    "previousResult": "correct"
+  }
+]

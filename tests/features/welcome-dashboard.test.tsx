@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AppDataProvider } from '../../src/app/AppData';
 import { HomeScreen } from '../../src/features/home/HomeScreen';
@@ -39,16 +39,27 @@ afterEach(async () => {
 });
 
 describe('WelcomeScreen (khi chưa có dữ liệu)', () => {
-  it('hiển thị màn chào có linh vật, nút Nhập đề, thẻ môn học mẫu và demo tiến độ', async () => {
+  it('hiển thị bộ đề có sẵn; bấm Bắt đầu học nạp toàn bộ câu và vào làm bài ngay', async () => {
     render(
       <AppDataProvider db={db}>
         <HomeScreen />
       </AppDataProvider>,
     );
     expect(await screen.findByRole('heading', { name: /Ôn luyện trắc nghiệm/ })).toBeTruthy();
-    expect(screen.getByText(/Bản xem trước mẫu/)).toBeTruthy();
-    expect(screen.getByText(/Theo dõi tiến độ/)).toBeTruthy();
-    await userEvent.click(screen.getByRole('button', { name: /Bắt đầu học \/ Nhập đề/ }));
+    expect(screen.getByText(/90 câu trắc nghiệm/)).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: /Bắt đầu học ngay/ }));
+    await waitFor(() => expect(window.location.hash).toMatch(/^#\/practice\/run/));
+    expect(await db.questions.count()).toBe(90);
+    expect(await db.progress.count()).toBe(90);
+  });
+
+  it('vẫn có đường vào màn Nhập đề', async () => {
+    render(
+      <AppDataProvider db={db}>
+        <HomeScreen />
+      </AppDataProvider>,
+    );
+    await userEvent.click(await screen.findByRole('button', { name: /Nhập bộ đề khác/ }));
     expect(window.location.hash).toBe('#/import');
   });
 });
@@ -128,3 +139,4 @@ describe('HomeScreen Dashboard (khi đã có dữ liệu thật)', () => {
     }
   });
 });
+
