@@ -102,7 +102,9 @@ export function PlayScreen() {
     update(removeItem(state, uid));
   }, [state, update]);
 
-  const handleMeow = useCallback((_idx: number) => {}, []);
+  const handleMeow = useCallback((_idx: number) => {
+    // meow sound / feedback có thể thêm sau
+  }, []);
 
   // ── Tab content ──────────────────────────────────────────────────────────
 
@@ -306,6 +308,7 @@ export function PlayScreen() {
       <div className="relative min-h-0 flex-1">
         <PixelStage
           state={state}
+          catId={state.catId}
           rng={rng}
           onKickBall={() => {}}
           onMeowCat={handleMeow}

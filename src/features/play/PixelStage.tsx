@@ -100,6 +100,8 @@ interface PixelStageProps {
   onRemoveItem?: (uid: string) => void;
   /** Nhân vật gif được chọn để hiển thị trên sân (uid → {kind, src}) */
   stageChars?: StageCharSpec[];
+  /** ID mèo đã chọn — đảm bảo mèo này luôn xuất hiện trong nhóm */
+  catId?: number;
 }
 
 export interface StageCharSpec {
@@ -123,9 +125,18 @@ export function PixelStage({
   onMoveItem,
   onRemoveItem,
   stageChars = [],
+  catId,
 }: PixelStageProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const specs = useMemo(() => pickCats(rng, AVAILABLE_CAT_IDS), []);
+
+  // Đảm bảo catId đã chọn luôn có trong nhóm mèo; rebuild khi catId thay đổi
+  const catIdList = useMemo<readonly number[]>(() => {
+    if (catId === undefined) return AVAILABLE_CAT_IDS;
+    const rest = AVAILABLE_CAT_IDS.filter((id) => id !== catId);
+    return [catId, ...rest];
+  }, [catId]);
+
+  const specs = useMemo(() => pickCats(rng, catIdList), [catIdList]); // eslint-disable-line react-hooks/exhaustive-deps
   const groupRef = useRef<Group>({
     cats: specs.map(() => ({ state: 'idle' as const, since: 0, x: 0, y: 0, face: 1 as const })),
     ball: { x: 0, y: 0, since: 0, dur: 0, kick: 0 },
@@ -243,7 +254,16 @@ export function PixelStage({
     }, 1500);
   }, []);
 
-  // Kéo thả đồ vật
+  // Kéo thả đồ vật — dùng ref để tránh stale closure khi onMoveItem thay đổi
+  const onMoveItemRef = useRef(onMoveItem);
+  onMoveItemRef.current = onMoveItem;
+  const onRemoveItemRef = useRef(onRemoveItem);
+  onRemoveItemRef.current = onRemoveItem;
+  const onKickBallRef = useRef(onKickBall);
+  onKickBallRef.current = onKickBall;
+  const onMeowCatRef = useRef(onMeowCat);
+  onMeowCatRef.current = onMeowCat;
+
   const dragging = useRef<{ uid: string } | null>(null);
   const onItemPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>, uid: string) => {
     e.preventDefault();
@@ -255,14 +275,14 @@ export function PixelStage({
     const rect = containerRef.current.getBoundingClientRect();
     const lx = ((e.clientX - rect.left) / rect.width) * STAGE_W;
     const ly = ((e.clientY - rect.top) / rect.height) * STAGE_H;
-    onMoveItem?.(dragging.current.uid, lx, ly);
-  }, [onMoveItem]);
+    onMoveItemRef.current?.(dragging.current.uid, lx, ly);
+  }, []);
   const onPointerUp = useCallback(() => { dragging.current = null; }, []);
 
   // Click bóng → đá
   const handleBallClick = useCallback(() => {
-    onKickBall?.();
-  }, [onKickBall]);
+    onKickBallRef.current?.();
+  }, []);
 
   const { ball } = group;
   const el = containerRef.current;
@@ -294,7 +314,7 @@ export function PixelStage({
             key={item.uid}
             style={{ position: 'absolute', left, top, cursor: 'grab', touchAction: 'none', zIndex: 3 }}
             onPointerDown={(e) => onItemPointerDown(e, item.uid)}
-            onDoubleClick={() => onRemoveItem?.(item.uid)}
+            onDoubleClick={() => onRemoveItemRef.current?.(item.uid)}
             title={`${def.name} — nhấn đúp để xóa`}
           >
             <PixelArt def={def} scale={Math.max(1, scale)} />
@@ -379,7 +399,7 @@ export function PixelStage({
                   data-state={c.state}
                   className={cx(`pcat ${anim}`, c.state === 'sleep' ? 'pcat-breathe' : '', i === 2 ? 'pcat-third' : '', 'cursor-pointer')}
                   style={style}
-                  onClick={() => onMeowCat?.(i)}
+                  onClick={() => onMeowCatRef.current?.(i)}
                   title="Click mèo để kêu meow!"
                 />
               </div>
