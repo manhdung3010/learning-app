@@ -46,7 +46,7 @@ Tiêu chí thành công:
 - Lắng nghe `scroll` (`passive: true`) trên `window`; mỗi lần chỉ ghi `scrollY` và đặt cờ; rAF đọc cờ, tính vận tốc làm mượt, gọi `catStateNext`, rồi cập nhật `data-state` trên phần tử gốc và biến CSS `--roll` (góc quay cuộn len = `scrollY` × hệ số).
 - rAF chỉ chạy khi đang cuộn hoặc đang chuyển trạng thái; đứng yên thì chỉ còn một `setTimeout` đếm tới lúc ngủ.
 - Tạm dừng khi `document.hidden`; dọn listener và timer khi gỡ.
-- Cố định `position: fixed`, `bottom: var(--nav-h)`, góc dưới phải, `pointer-events-none`, `aria-hidden`, `z-10`. Mèo xếp thành hàng ngang có chồng nhẹ lên nhau (âm margin), cuộn len nằm giữa/gần đầu hàng; các con đứng lệch dọc vài px để không thành hàng thẳng đơ.
+- Cố định `position: fixed`, `bottom: var(--nav-h)`, góc dưới phải, `pointer-events-none`, `aria-hidden`, `z-10`. Mèo xếp thành hàng ngang có chồng nhẹ lên nhau (âm margin), cuộn len nằm ở đầu bên trái hàng; các con đứng lệch dọc vài px để không thành hàng thẳng đơ.
 - Một listener và một rAF duy nhất cho cả nhóm (không mỗi con một listener).
 - Ở chế độ toàn màn hình thì `Shell` truyền `show={false}` (giống `WanderingPal`).
 
@@ -65,14 +65,14 @@ Tiêu chí thành công:
 
 | Trạng thái | Điều kiện vào | Sheet | Hành vi |
 |---|---|---|---|
-| `idle` | mặc định, sau vồ | Sitting rồi Idle | ngồi, vẫy đuôi; cuộn len nằm cạnh |
-| `run` | vận tốc cuộn ≥ `RUN_VELOCITY` | Run | mèo chạy tại chỗ, cuộn len lăn theo `scrollY`; lật hướng theo chiều cuộn (xuống: quay mặt về phía cuộn len) |
+| `idle` | mặc định, sau vồ | Idle | ngồi, vẫy đuôi; cuộn len nằm cạnh |
+| `run` | vận tốc cuộn ≥ `RUN_VELOCITY` | Run | mèo chạy tại chỗ, cuộn len lăn theo `scrollY`; (quay từng nấc 45°); mèo luôn quay mặt về phía cuộn len ở bên trái nhóm |
 | `pounce` | vừa dừng cuộn sau khi cuộn nhanh | Meow | cuộn len nảy lên, mèo kêu một lần, ~0,8 s rồi về `idle` |
 | `settle` | không cuộn ~2 s | Laying | mèo nằm xuống, chuyển tiếp trước khi ngủ |
 | `sleep` | không cuộn ≥ `SLEEP_AFTER_MS` | Sleeping1 | mèo ngủ, thở nhẹ |
 | `wake` | cuộn khi đang ngủ | Stretching | vươn vai (≈1 s), sau đó vào `run` hoặc `idle` |
 
-**Chơi chung:** mọi con nhìn/chạy về phía cuộn len. Khi vồ, cuộn len nảy một lần và chỉ con có `delayMs` nhỏ nhất vồ trúng, các con còn lại kêu Meow hoặc ngồi nhìn. Hướng lật của mỗi con theo vị trí của nó so với cuộn len.
+**Chơi chung:** mọi con nhìn/chạy về phía cuộn len. Khi vồ, cuộn len nảy một lần và chỉ con có `delayMs` nhỏ nhất vồ trúng, các con còn lại ngồi nhìn (về `idle`). Cuộn len nằm ở phía trái nhóm nên mọi con đều quay mặt sang trái.
 
 Chuyển trạng thái luôn kết thúc được: mọi trạng thái tạm (`pounce`, `settle`, `wake`) có thời lượng cố định rồi quay về `idle`, không kẹt.
 
