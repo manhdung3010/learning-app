@@ -383,6 +383,17 @@ body {
   height: 100%;
   transform: rotate(calc(var(--roll, 0) * 1deg));
 }
+.pcat-row[data-play='1'] .pcat-yarn svg {
+  animation: pcat-yarn-spin 0.8s steps(8) infinite;
+}
+@keyframes pcat-yarn-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
 .pcat-yarn[data-bounce='1'] {
   animation: pcat-yarn-hop 0.7s ease-out 1;
 }

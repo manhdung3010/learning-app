@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ACTION_MS,
   POUNCE_MS,
   SETTLE_AFTER_MS,
+  SLEEP_BASE_MS,
   WAKE_MS,
   catStateNext,
   nextWakeMs,
@@ -11,7 +13,7 @@ import {
   type CatStep,
 } from '../../src/ui/pixelCatPlan';
 
-const base: CatInput = { now: 0, moving: false, movingForMs: 0, peak: 0, idleMs: 0, delayMs: 0, sleepAfterMs: 7000, lead: true };
+const base: CatInput = { now: 0, moving: false, movingForMs: 0, peak: 0, idleMs: 0, delayMs: 0, sleepAfterMs: SLEEP_BASE_MS, lead: true, actAfterMs: 3000, roll: 0 };
 const at = (state: CatStep['state'], since = 0): CatStep => ({ state, since });
 const mulberry = (seed: number) => () => {
   seed |= 0;
@@ -45,8 +47,57 @@ describe('catStateNext', () => {
   it('idle → settle sau SETTLE_AFTER_MS; settle → sleep sau sleepAfterMs', () => {
     expect(catStateNext(at('idle'), { ...base, idleMs: SETTLE_AFTER_MS - 1 }).state).toBe('idle');
     expect(catStateNext(at('idle'), { ...base, idleMs: SETTLE_AFTER_MS }).state).toBe('settle');
-    expect(catStateNext(at('settle'), { ...base, idleMs: 6999, sleepAfterMs: 7000 }).state).toBe('settle');
-    expect(catStateNext(at('settle'), { ...base, idleMs: 7000, sleepAfterMs: 7000 }).state).toBe('sleep');
+    expect(catStateNext(at('settle'), { ...base, idleMs: SLEEP_BASE_MS - 1 }).state).toBe('settle');
+    expect(catStateNext(at('settle'), { ...base, idleMs: SLEEP_BASE_MS }).state).toBe('sleep');
+  });
+  it('idle giữ nguyên khi chưa tới actAfterMs', () => {
+    expect(catStateNext(at('idle', 0), { ...base, now: 3000 - 1, idleMs: 3000 - 1 })).toEqual(at('idle', 0));
+  });
+  it('idle → hành động sau actAfterMs, đúng dải roll: liếm 35% (2 kiểu), meo 20%, vươn vai 15%, chơi 30%', () => {
+    const run = (roll: number, now = 3000) => catStateNext(at('idle', 0), { ...base, now, idleMs: now, roll });
+    expect(run(0, 2999)).toEqual(at('idle', 0));
+    const bands: [number, string][] = [
+      [0, 'lick1'],
+      [0.174, 'lick1'],
+      [0.175, 'lick2'],
+      [0.349, 'lick2'],
+      [0.35, 'meow'],
+      [0.549, 'meow'],
+      [0.55, 'stretch'],
+      [0.699, 'stretch'],
+      [0.7, 'play'],
+      [0.999, 'play'],
+    ];
+    for (const [roll, state] of bands) expect(run(roll), String(roll)).toEqual({ state, since: 3000 });
+  });
+  it('hành động giữ đủ ACTION_MS rồi về idle với since mới; không sớm hơn', () => {
+    for (const [state, ms] of Object.entries(ACTION_MS)) {
+      const cur = at(state as CatStep['state'], 1000);
+      expect(catStateNext(cur, { ...base, now: 1000 + ms - 1, idleMs: 3000 }), state).toBe(cur);
+      expect(catStateNext(cur, { ...base, now: 1000 + ms, idleMs: 3000 }), state).toEqual({ state: 'idle', since: 1000 + ms });
+    }
+  });
+  it('cuộn giữa lúc làm hành động thì chạy (sau độ trễ phản ứng)', () => {
+    for (const state of Object.keys(ACTION_MS) as CatStep['state'][]) {
+      const cur = at(state, 0);
+      expect(catStateNext(cur, { ...base, now: 100, moving: true, movingForMs: 50, delayMs: 200 }), state).toBe(cur);
+      expect(catStateNext(cur, { ...base, now: 300, moving: true, movingForMs: 250, delayMs: 200 }), state).toEqual({ state: 'run', since: 300 });
+    }
+  });
+  it('đang làm hành động mà quá ngưỡng nằm: làm xong về idle rồi mới settle', () => {
+    const cur = at('lick1', 0);
+    const idle = catStateNext(cur, { ...base, now: ACTION_MS.lick1, idleMs: SETTLE_AFTER_MS + 5000 });
+    expect(idle.state).toBe('idle');
+    expect(catStateNext(idle, { ...base, now: ACTION_MS.lick1 + 16, idleMs: SETTLE_AFTER_MS + 5016 }).state).toBe('settle');
+  });
+  it('settle → idle khi vừa mới cuộn (idleMs < SETTLE_AFTER_MS), không kẹt qua lại với idle → settle', () => {
+    expect(catStateNext(at('settle'), { ...base, idleMs: SETTLE_AFTER_MS - 1 }).state).toBe('idle');
+    expect(catStateNext(at('settle'), { ...base, idleMs: SETTLE_AFTER_MS }).state).toBe('settle');
+  });
+  it('sleep → wake khi vừa cuộn (idleMs < 300) dù vận tốc làm mượt còn thấp', () => {
+    expect(catStateNext(at('sleep', 0), { ...base, now: 9000, idleMs: 299, moving: false })).toEqual({ state: 'wake', since: 9000 });
+    const cur = at('sleep', 0);
+    expect(catStateNext(cur, { ...base, now: 9000, idleMs: 300, moving: false })).toBe(cur);
   });
   it('sleep → wake khi cuộn; wake giữ đủ WAKE_MS kể cả khi dừng cuộn', () => {
     const woke = catStateNext(at('sleep'), { ...base, now: 5000, moving: true, movingForMs: 0 });
@@ -72,18 +123,25 @@ describe('catStateNext', () => {
 
 describe('nextWakeMs', () => {
   const specs: CatSpec[] = [
-    { id: 1, delayMs: 0, sleepAfterMs: 7000, offsetY: 0 },
-    { id: 2, delayMs: 200, sleepAfterMs: 8500, offsetY: 0 },
+    { id: 1, delayMs: 0, sleepAfterMs: SLEEP_BASE_MS, actAfterMs: 3000, offsetY: 0 },
+    { id: 2, delayMs: 200, sleepAfterMs: SLEEP_BASE_MS + 5000, actAfterMs: 4500, offsetY: 0 },
   ];
-  it('lấy mốc gần nhất: idle → settle, settle → sleep', () => {
-    expect(nextWakeMs([at('idle'), at('idle')], specs, 500)).toBe(SETTLE_AFTER_MS - 500);
-    expect(nextWakeMs([at('settle'), at('idle')], specs, 1500)).toBe(500);
-    expect(nextWakeMs([at('settle'), at('settle')], specs, 2500)).toBe(4500);
+  it('lấy mốc gần nhất: idle → hành động (actAfterMs tính từ lúc vào idle), settle → sleep', () => {
+    expect(nextWakeMs([at('idle'), at('idle')], specs, 500, 500)).toBe(2500);
+    // con 1 vào idle lúc 1000, con 2 lúc 0: còn 3000-(2000-1000)=2000 và 4500-2000=2500
+    expect(nextWakeMs([at('idle', 1000), at('idle', 0)], specs, 2000, 2000)).toBe(2000);
+    expect(nextWakeMs([at('settle'), at('settle')], specs, SETTLE_AFTER_MS + 500, SETTLE_AFTER_MS + 500)).toBe(SLEEP_BASE_MS - SETTLE_AFTER_MS - 500);
+    expect(nextWakeMs([at('settle'), at('idle', 9000)], specs, 9500, 9500)).toBe(500);
   });
-  it('quá hạn thì 0; mọi con đã ngủ/đang chuyển tiếp thì null', () => {
-    expect(nextWakeMs([at('idle'), at('idle')], specs, 99_999)).toBe(0);
-    expect(nextWakeMs([at('sleep'), at('sleep')], specs, 0)).toBeNull();
-    expect(nextWakeMs([at('run'), at('pounce')], specs, 0)).toBeNull();
+  it('mốc settle gần hơn mốc hành động thì lấy settle', () => {
+    const now = SETTLE_AFTER_MS - 100;
+    expect(nextWakeMs([at('idle', now)], specs, now, now)).toBe(100);
+  });
+  it('quá hạn thì 0; mọi con đã ngủ/đang chuyển tiếp/đang làm hành động thì null', () => {
+    expect(nextWakeMs([at('idle'), at('idle')], specs, 99_999, 99_999)).toBe(0);
+    expect(nextWakeMs([at('sleep'), at('sleep')], specs, 0, 0)).toBeNull();
+    expect(nextWakeMs([at('run'), at('pounce')], specs, 0, 0)).toBeNull();
+    expect(nextWakeMs([at('play'), at('lick1')], specs, 0, 0)).toBeNull();
   });
 });
 
@@ -103,7 +161,9 @@ describe('pickCats', () => {
         expect(c.delayMs).toBeLessThanOrEqual(350);
       });
       cats.forEach((c, i) => {
-        expect(c.sleepAfterMs).toBe(7000 + i * 1500);
+        expect(c.sleepAfterMs).toBe(30000 + i * 5000);
+        expect(c.actAfterMs).toBeGreaterThanOrEqual(2500);
+        expect(c.actAfterMs).toBeLessThanOrEqual(5000);
         expect(c.offsetY).toBeGreaterThanOrEqual(0);
         expect(c.offsetY).toBeLessThanOrEqual(6);
       });

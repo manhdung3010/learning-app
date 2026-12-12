@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useOptionalAppData } from '../app/AppData';
 import { motionAllowed } from './motion';
 import { AVAILABLE_CAT_IDS, SHEET_FRAMES, catSheetUrl, type SheetName } from './pixelCatAssets';
-import { RUN_VELOCITY, SETTLE_AFTER_MS, catStateNext, nextWakeMs, pickCats, type CatState, type CatStep } from './pixelCatPlan';
+import { RUN_VELOCITY, catStateNext, nextWakeMs, pickCats, type CatState, type CatStep } from './pixelCatPlan';
 import { YarnBall } from './YarnBall';
 
 /** Mỗi trạng thái dùng sheet nào, có lặp không, và một vòng hoạt họa kéo dài bao lâu (ms). */
@@ -13,11 +13,19 @@ const VIEW: Record<CatState, { sheet: SheetName; loop: boolean; ms: number }> = 
   settle: { sheet: 'laying', loop: false, ms: 900 },
   sleep: { sheet: 'sleeping1', loop: true, ms: 2400 },
   wake: { sheet: 'stretching', loop: false, ms: 1000 },
+  lick1: { sheet: 'licking1', loop: false, ms: 1500 },
+  lick2: { sheet: 'licking2', loop: false, ms: 1500 },
+  meow: { sheet: 'meow', loop: false, ms: 700 },
+  stretch: { sheet: 'stretching', loop: false, ms: 1000 },
+  play: { sheet: 'run', loop: true, ms: 560 },
 };
+
+/** Trạng thái tạm (thời lượng cố định): rAF phải chạy tiếp để thoát khỏi chúng. */
+const TRANSIENT: ReadonlySet<CatState> = new Set<CatState>(['pounce', 'wake', 'lick1', 'lick2', 'meow', 'stretch', 'play']);
 
 /**
  * Nhóm 2–3 con mèo pixel chơi chung một cuộn len ở góc dưới: cuộn trang thì chạy, dừng thì vồ,
- * im lâu thì nằm rồi ngủ, cuộn lại thì vươn vai. Một listener scroll + một vòng rAF cho cả nhóm;
+ * rảnh thì tự liếm lông/meo/vươn vai/chơi len, im rất lâu thì nằm rồi ngủ, cuộn lại thì vươn vai. Một listener scroll + một vòng rAF cho cả nhóm;
  * rAF tự dừng khi đứng yên (chỉ còn một setTimeout tới mốc ngủ kế tiếp).
  * Không hiện khi giảm chuyển động, khi tắt "Hình trang trí"/"Hiệu ứng động", hay thiếu ảnh.
  */
@@ -96,6 +104,8 @@ export function PixelCat({ show, rng = Math.random }: { show?: boolean; rng?: ()
           delayMs: specs[i]!.delayMs,
           sleepAfterMs: specs[i]!.sleepAfterMs,
           lead: i === 0,
+          actAfterMs: specs[i]!.actAfterMs,
+          roll: rng(),
         }),
       );
       if (next.some((n, i) => n !== cur[i])) {
@@ -106,11 +116,11 @@ export function PixelCat({ show, rng = Math.random }: { show?: boolean; rng?: ()
         movingSince = null;
         peak = 0;
       }
-      if (moving || v >= 1 || cur.some((c) => c.state === 'pounce' || c.state === 'wake')) {
+      if (moving || v >= 1 || cur.some((c) => TRANSIENT.has(c.state))) {
         raf = requestAnimationFrame(frame);
         return;
       }
-      const ms = nextWakeMs(cur, specs, idleMs);
+      const ms = nextWakeMs(cur, specs, idleMs, now);
       if (ms !== null) timer = setTimeout(kick, ms + 16);
     };
     const onScroll = () => {
@@ -127,9 +137,9 @@ export function PixelCat({ show, rng = Math.random }: { show?: boolean; rng?: ()
 
     window.addEventListener('scroll', onScroll, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
-    // Không cuộn bao giờ thì vẫn tự nằm xuống rồi ngủ.
+    // Không cuộn bao giờ thì vẫn tự chơi, rồi nằm xuống và ngủ.
     // Tab đang ẩn thì chưa đặt timer: visibilitychange → start() sẽ lo.
-    if (!document.hidden) timer = setTimeout(kick, SETTLE_AFTER_MS + 16);
+    if (!document.hidden) timer = setTimeout(kick, (nextWakeMs(cur, specs, 0, performance.now()) ?? 0) + 16);
     return () => {
       stop();
       window.removeEventListener('scroll', onScroll);
@@ -139,7 +149,7 @@ export function PixelCat({ show, rng = Math.random }: { show?: boolean; rng?: ()
 
   if (!ok) return null;
   return (
-    <div ref={rootRef} aria-hidden="true" className="pcat-row pointer-events-none">
+    <div ref={rootRef} aria-hidden="true" className="pcat-row pointer-events-none" data-play={steps.some((c) => c.state === 'play') ? '1' : undefined}>
       <YarnBall bounce={steps[0]?.state === 'pounce'} />
       {steps.map((c, i) => {
         const view = VIEW[c.state];

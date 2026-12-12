@@ -26,9 +26,9 @@ Tiêu chí thành công:
 ## 3. Hình ảnh (assets)
 
 - Sao chép từ gói sang **`assets/pixelcat/cat-1` … `cat-6`** (không dùng `assets/cat/`, vì thư mục đó bị `.gitignore` và `WanderingPal` đang quét `assets/cat/*/*` để làm nhóm ảnh chạy ngang).
-- Chỉ lấy các sheet cần dùng: `Idle`, `Run`, `Sitting`, `Laying`, `Sleeping1`, `Stretching`, `Meow`. Giữ nguyên tên file. Thêm `License.txt` của gói và ghi nguồn vào `assets/pixelcat/README.md`.
+- Chỉ lấy các sheet cần dùng: `Idle`, `Run`, `Sitting`, `Laying`, `Sleeping1`, `Stretching`, `Meow`, `Licking1`, `Licking2` (hai sheet liếm lông, đổi tên bỏ dấu cách từ `Licking 1/2`). Giữ nguyên tên file. Thêm `License.txt` của gói và ghi nguồn vào `assets/pixelcat/README.md`.
 - Ảnh CC0 nên **được commit** (khác ảnh cá nhân của Shin).
-- Mỗi sheet là dải ngang, khung **50×50 px**: Idle 10 khung, Run 8, Laying 8, Stretching 13, Meow 4, Sitting 1, Sleeping1 1.
+- Mỗi sheet là dải ngang, khung **50×50 px**: Idle 10 khung, Run 8, Laying 8, Stretching 13, Meow 4, Licking1 5, Licking2 5, Sitting 1, Sleeping1 1.
 - Hiển thị bằng `image-rendering: pixelated`, phóng 3 lần (150×150 px hiển thị, con mèo thực chiếm khoảng 60×42 px).
 - Nạp bằng `import.meta.glob` (eager) như các tài nguyên khác. Thiếu ảnh thì component không hiện gì, app vẫn chạy.
 
@@ -36,9 +36,9 @@ Tiêu chí thành công:
 
 ### 4.1 `src/ui/pixelCatPlan.ts` (hàm thuần, dễ test)
 - `catStateNext(state, input)`: nhận trạng thái hiện tại và `{ velocity, idleMs, now }`, trả trạng thái mới. Không đụng DOM.
-- Hằng số: `RUN_VELOCITY` (px/giây coi là đang cuộn), `POUNCE_MIN_VELOCITY`, `SLEEP_AFTER_MS = 7000`, `POUNCE_MS`.
+- Hằng số: `RUN_VELOCITY` (px/giây coi là đang cuộn), `POUNCE_MIN_VELOCITY`, `SLEEP_BASE_MS = 30000`, `POUNCE_MS`.
 - `pickCats(rng)`: chọn 2 hoặc 3 con **khác nhau** trong 6 con (số con cũng ngẫu nhiên), kèm cho mỗi con một `delayMs` phản ứng (0–350 ms), một độ lệch vị trí và một nhịp riêng.
-- `catStateNext` chạy **riêng cho từng con** nhưng cùng nhận một tín hiệu cuộn; `delayMs` và ngưỡng ngủ hơi khác nhau (ví dụ 7 s, 8,5 s, 10 s) làm cả nhóm lệch pha tự nhiên: con này vồ trước, con kia ngủ sau.
+- `catStateNext` chạy **riêng cho từng con** nhưng cùng nhận một tín hiệu cuộn; `delayMs` và ngưỡng ngủ hơi khác nhau (30 s, 35 s, 40 s) làm cả nhóm lệch pha tự nhiên: con này vồ trước, con kia ngủ sau.
 
 ### 4.2 `src/ui/PixelCat.tsx`
 - Props: `show?`, `rng?` (để test), giống `WanderingPal`.
@@ -65,16 +65,19 @@ Tiêu chí thành công:
 
 | Trạng thái | Điều kiện vào | Sheet | Hành vi |
 |---|---|---|---|
-| `idle` | mặc định, sau vồ | Idle | ngồi, vẫy đuôi; cuộn len nằm cạnh |
-| `run` | vận tốc cuộn ≥ `RUN_VELOCITY` | Run | mèo chạy tại chỗ, cuộn len lăn theo `scrollY`; (quay từng nấc 45°); mèo luôn quay mặt về phía cuộn len ở bên trái nhóm |
+| `idle` | mặc định, sau vồ, sau mỗi hành động | Idle | ngồi, vẫy đuôi; cuộn len nằm cạnh; sau `actAfterMs` (2,5–5 s, mỗi con một giá trị) thì tự làm một hành động |
+| `run` | vận tốc cuộn ≥ `RUN_VELOCITY` (40 px/giây, cuộn chậm cũng chạy) | Run | mèo chạy tại chỗ, cuộn len lăn theo `scrollY`; (quay từng nấc 45°); mèo luôn quay mặt về phía cuộn len ở bên trái nhóm |
 | `pounce` | vừa dừng cuộn sau khi cuộn nhanh | Meow | cuộn len nảy lên, mèo kêu một lần, ~0,8 s rồi về `idle` |
-| `settle` | không cuộn ~2 s | Laying | mèo nằm xuống, chuyển tiếp trước khi ngủ |
-| `sleep` | không cuộn ≥ `SLEEP_AFTER_MS` | Sleeping1 | mèo ngủ, thở nhẹ |
-| `wake` | cuộn khi đang ngủ | Stretching | vươn vai (≈1 s), sau đó vào `run` hoặc `idle` |
+| `lick1` / `lick2` / `meow` / `stretch` / `play` | `idle` đủ `actAfterMs` (xem "Hành vi khi rảnh") | Licking1 / Licking2 / Meow / Stretching / Run tại chỗ | hành động tạm, thời lượng cố định rồi về `idle`; cuộn thì chuyển ngay sang `run` |
+| `settle` | không cuộn ≥ `SETTLE_AFTER_MS` = 10 s | Laying | mèo nằm xuống, chuyển tiếp trước khi ngủ; cuộn lại (`idleMs` < 10 s) thì về `idle` |
+| `sleep` | không cuộn ≥ `sleepAfterMs`: 30 s, 35 s, 40 s theo thứ tự con | Sleeping1 | mèo ngủ, thở nhẹ |
+| `wake` | cuộn khi đang ngủ (kể cả cuộn chậm: vừa cuộn trong vòng 300 ms) | Stretching | vươn vai (≈1 s), sau đó vào `run` hoặc `idle` |
+
+**Hành vi khi rảnh:** con đang `idle` (không cuộn) sau `actAfterMs` tự chọn ngẫu nhiên một hành động: **liếm lông 35%** (`lick1`/`lick2`, sheet Licking1 hoặc Licking2, 5 khung, 1,5 s), **meo 20%** (Meow, 4 khung, 0,7 s), **vươn vai 15%** (Stretching, 13 khung, 1 s), **chơi 30%** (Run chạy tại chỗ, lặp, 2,2 s; cuộn len tự quay từng nấc 45° trong lúc có con đang chơi). Xong thì về `idle` và đếm lại. Nếu quá 10 s im lặng giữa lúc đang làm thì làm xong, về `idle`, rồi mới nằm xuống.
 
 **Chơi chung:** mọi con nhìn/chạy về phía cuộn len. Khi vồ, cuộn len nảy một lần và chỉ con có `delayMs` nhỏ nhất vồ trúng, các con còn lại ngồi nhìn (về `idle`). Cuộn len nằm ở phía trái nhóm nên mọi con đều quay mặt sang trái.
 
-Chuyển trạng thái luôn kết thúc được: mọi trạng thái tạm (`pounce`, `settle`, `wake`) có thời lượng cố định rồi quay về `idle`, không kẹt.
+Chuyển trạng thái luôn kết thúc được: mọi trạng thái tạm (`pounce`, `wake`, các hành động khi rảnh) có thời lượng cố định rồi quay về `idle`, không kẹt.
 
 ## 6. Xử lý lỗi và trường hợp biên
 

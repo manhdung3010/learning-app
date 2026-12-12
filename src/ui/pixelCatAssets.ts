@@ -7,6 +7,8 @@ export const SHEET_FRAMES = {
   sleeping1: 1,
   stretching: 13,
   meow: 4,
+  licking1: 5,
+  licking2: 5,
 } as const;
 
 export type SheetName = keyof typeof SHEET_FRAMES;

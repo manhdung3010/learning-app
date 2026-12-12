@@ -22,6 +22,7 @@ afterEach(() => {
   document.documentElement.classList.remove('reduce-motion');
 });
 
+const ACTIONS: readonly string[] = ['lick1', 'lick2', 'meow', 'stretch', 'play'];
 const cats = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>('.pcat')];
 const states = (c: HTMLElement) => cats(c).map((e) => e.dataset.state);
 const wait = (ms: number) =>
@@ -77,10 +78,19 @@ describe('PixelCat', () => {
     expect(states(container)).toEqual(['idle', 'idle']);
     expect(container.querySelector('.pcat-yarn')!.getAttribute('data-bounce')).toBe('0');
 
-    wait(1000);
+    // ngồi rảnh chưa tới 10 s thì chỉ tự chơi (idle/hành động), chưa nằm xuống
+    wait(2600);
+    expect(states(container).every((s) => s === 'idle' || ACTIONS.includes(s as string))).toBe(true);
+    expect(states(container).some((s) => ACTIONS.includes(s as string))).toBe(true);
+
+    // quá 10 s im lặng (đợi các hành động đang dở xong) thì nằm xuống
+    wait(9500);
     expect(states(container)).toEqual(['settle', 'settle']);
 
-    wait(7000);
+    // con đầu ngủ sau 30 s, con sau 35 s
+    wait(17500);
+    expect(states(container)).toEqual(['sleep', 'settle']);
+    wait(5000);
     expect(states(container)).toEqual(['sleep', 'sleep']);
     // ngủ hết thì không còn timer/rAF nào chạy: lúc rảnh không tốn gì
     expect(vi.getTimerCount()).toBe(0);
@@ -91,10 +101,47 @@ describe('PixelCat', () => {
 
   it('không cuộn bao giờ thì vẫn tự nằm xuống rồi ngủ', () => {
     const { container } = render(<PixelCat rng={() => 0} />);
-    wait(2100);
+    wait(14000);
     expect(states(container)).toEqual(['settle', 'settle']);
-    wait(7000);
+    wait(22000);
     expect(states(container)).toEqual(['sleep', 'sleep']);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('rảnh thì tự làm một hành động rồi về idle', () => {
+    const { container } = render(<PixelCat rng={() => 0} />);
+    wait(2400);
+    expect(states(container)).toEqual(['idle', 'idle']);
+    wait(200);
+    expect(states(container)).toEqual(['lick1', 'lick1']);
+    expect(cats(container)[0]!.className).toContain('pcat-once');
+    expect(cats(container)[0]!.style.getPropertyValue('--frames')).toBe('5');
+    expect(cats(container)[0]!.style.getPropertyValue('--steps')).toBe('4');
+    expect(cats(container)[0]!.style.backgroundImage).toContain('Licking1');
+    wait(1700);
+    expect(states(container)).toEqual(['idle', 'idle']);
+  });
+
+  it('mèo chơi len: .pcat-row có data-play=1 khi có con đang chơi và mất sau đó', () => {
+    let r = 0; // 0 lúc chọn nhóm (2 con); 0.9 lúc chọn hành động → play
+    const { container } = render(<PixelCat rng={() => r} />);
+    const row = container.querySelector('.pcat-row')!;
+    expect(row.hasAttribute('data-play')).toBe(false);
+    r = 0.9;
+    wait(2700);
+    expect(states(container)).toEqual(['play', 'play']);
+    expect(row.getAttribute('data-play')).toBe('1');
+    expect(cats(container)[0]!.style.backgroundImage).toContain('Run');
+    r = 0; // lần sau chỉ liếm
+    wait(2200);
+    expect(states(container)).toEqual(['idle', 'idle']);
+    expect(row.hasAttribute('data-play')).toBe(false);
+  });
+
+  it('cuộn chậm (~100 px/s) cũng làm mèo chạy', () => {
+    const { container } = render(<PixelCat rng={() => 0} />);
+    scrollBy(2, 30); // 2px/16ms = 125px/s
+    expect(states(container)[0]).toBe('run');
   });
 
   it('con trễ phản ứng chạy sau con dẫn đầu', () => {
