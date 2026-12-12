@@ -26,7 +26,7 @@ Tiêu chí thành công:
 ## 3. Hình ảnh (assets)
 
 - Sao chép từ gói sang **`assets/pixelcat/cat-1` … `cat-6`** (không dùng `assets/cat/`, vì thư mục đó bị `.gitignore` và `WanderingPal` đang quét `assets/cat/*/*` để làm nhóm ảnh chạy ngang).
-- Chỉ lấy các sheet cần dùng: `Idle`, `Run`, `Sitting`, `Laying`, `Sleeping1`, `Stretching`, `Meow`, `Licking1`, `Licking2` (hai sheet liếm lông, đổi tên bỏ dấu cách từ `Licking 1/2`). Giữ nguyên tên file. Thêm `License.txt` của gói và ghi nguồn vào `assets/pixelcat/README.md`.
+- Chỉ lấy các sheet cần dùng: `Idle`, `Run`, `Sitting`, `Laying`, `Sleeping1`, `Stretching`, `Meow`, `Licking1`, `Licking2` (hai sheet liếm lông, đổi tên bỏ dấu cách từ `Licking 1/2`). Giữ nguyên tên file, trừ hai sheet liếm lông được đổi tên bỏ dấu cách (`Licking1`, `Licking2`). Thêm `License.txt` của gói và ghi nguồn vào `assets/pixelcat/README.md`.
 - Ảnh CC0 nên **được commit** (khác ảnh cá nhân của Shin).
 - Mỗi sheet là dải ngang, khung **50×50 px**: Idle 10 khung, Run 8, Laying 8, Stretching 13, Meow 4, Licking1 5, Licking2 5, Sitting 1, Sleeping1 1.
 - Hiển thị bằng `image-rendering: pixelated`, phóng 3 lần (150×150 px hiển thị, con mèo thực chiếm khoảng 60×42 px).
@@ -44,7 +44,7 @@ Tiêu chí thành công:
 - Props: `show?`, `rng?` (để test), giống `WanderingPal`.
 - Điều kiện hiện: `show ?? (appData đã nạp && showDecor !== false && showFx !== false)` và `motionAllowed()` và có ảnh.
 - Lắng nghe `scroll` (`passive: true`) trên `window`; mỗi lần chỉ ghi `scrollY` và đặt cờ; rAF đọc cờ, tính vận tốc làm mượt, gọi `catStateNext`, rồi cập nhật `data-state` trên phần tử gốc và biến CSS `--roll` (góc quay cuộn len = `scrollY` × hệ số).
-- rAF chỉ chạy khi đang cuộn hoặc đang chuyển trạng thái; đứng yên thì chỉ còn một `setTimeout` đếm tới lúc ngủ.
+- rAF chỉ chạy khi đang cuộn hoặc đang chuyển trạng thái; đứng yên thì chỉ còn một `setTimeout` đếm tới hành động rảnh kế tiếp hoặc mốc nằm xuống/ngủ kế tiếp.
 - Tạm dừng khi `document.hidden`; dọn listener và timer khi gỡ.
 - Cố định `position: fixed`, `bottom: var(--nav-h)`, góc dưới phải, `pointer-events-none`, `aria-hidden`, `z-10`. Mèo xếp thành hàng ngang có chồng nhẹ lên nhau (âm margin), cuộn len nằm ở đầu bên trái hàng; các con đứng lệch dọc vài px để không thành hàng thẳng đơ.
 - Một listener và một rAF duy nhất cho cả nhóm (không mỗi con một listener).

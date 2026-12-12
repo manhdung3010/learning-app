@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { AppDataProvider, useAppData } from '../../src/app/AppData';
 import { PixelCat } from '../../src/ui/PixelCat';
+import { ACT_AFTER_MIN_MS, RUN_VELOCITY, SLEEP_STEP_MS } from '../../src/ui/pixelCatPlan';
 import { QuizDB } from '../../src/storage/db';
 import { updateSettings } from '../../src/storage/repo';
 
@@ -90,7 +91,7 @@ describe('PixelCat', () => {
     // con đầu ngủ sau 30 s, con sau 35 s
     wait(17500);
     expect(states(container)).toEqual(['sleep', 'settle']);
-    wait(5000);
+    wait(SLEEP_STEP_MS);
     expect(states(container)).toEqual(['sleep', 'sleep']);
     // ngủ hết thì không còn timer/rAF nào chạy: lúc rảnh không tốn gì
     expect(vi.getTimerCount()).toBe(0);
@@ -110,7 +111,7 @@ describe('PixelCat', () => {
 
   it('rảnh thì tự làm một hành động rồi về idle', () => {
     const { container } = render(<PixelCat rng={() => 0} />);
-    wait(2400);
+    wait(ACT_AFTER_MIN_MS - 100);
     expect(states(container)).toEqual(['idle', 'idle']);
     wait(200);
     expect(states(container)).toEqual(['lick1', 'lick1']);
@@ -128,7 +129,7 @@ describe('PixelCat', () => {
     const row = container.querySelector('.pcat-row')!;
     expect(row.hasAttribute('data-play')).toBe(false);
     r = 0.9;
-    wait(2700);
+    wait(ACT_AFTER_MIN_MS + 200);
     expect(states(container)).toEqual(['play', 'play']);
     expect(row.getAttribute('data-play')).toBe('1');
     expect(cats(container)[0]!.style.backgroundImage).toContain('Run');
@@ -138,10 +139,24 @@ describe('PixelCat', () => {
     expect(row.hasAttribute('data-play')).toBe(false);
   });
 
-  it('cuộn chậm (~100 px/s) cũng làm mèo chạy', () => {
+  it('cuộn chậm (~62 px/s, giữa RUN_VELOCITY và ngưỡng cũ 120) cũng làm mèo chạy', () => {
+    const slow = 1 / 0.016; // 1px/16ms ≈ 62.5 px/s
+    expect(slow).toBeGreaterThan(RUN_VELOCITY);
+    expect(slow).toBeLessThan(120); // ngưỡng cũ: tốc độ này không đủ làm mèo chạy
     const { container } = render(<PixelCat rng={() => 0} />);
-    scrollBy(2, 30); // 2px/16ms = 125px/s
+    scrollBy(1, 40);
     expect(states(container)[0]).toBe('run');
+  });
+
+  it('cuộn rất chậm (~15 px/s, dưới RUN_VELOCITY) thì mèo không chạy', () => {
+    const verySlow = 1 / (4 * 0.016); // 1px mỗi 4 khung ≈ 15.6 px/s
+    expect(verySlow).toBeLessThan(RUN_VELOCITY);
+    const { container } = render(<PixelCat rng={() => 0} />);
+    for (let i = 0; i < 20; i++) {
+      scrollBy(1, 1);
+      scrollBy(0, 3);
+      expect(states(container)[0]).not.toBe('run');
+    }
   });
 
   it('con trễ phản ứng chạy sau con dẫn đầu', () => {

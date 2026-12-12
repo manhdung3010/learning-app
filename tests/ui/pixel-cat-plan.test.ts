@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   ACTION_MS,
+  ACT_AFTER_MAX_MS,
+  ACT_AFTER_MIN_MS,
   POUNCE_MS,
   SETTLE_AFTER_MS,
   SLEEP_BASE_MS,
+  SLEEP_STEP_MS,
+  WAKE_IDLE_MS,
   WAKE_MS,
   catStateNext,
   nextWakeMs,
@@ -94,10 +98,10 @@ describe('catStateNext', () => {
     expect(catStateNext(at('settle'), { ...base, idleMs: SETTLE_AFTER_MS - 1 }).state).toBe('idle');
     expect(catStateNext(at('settle'), { ...base, idleMs: SETTLE_AFTER_MS }).state).toBe('settle');
   });
-  it('sleep → wake khi vừa cuộn (idleMs < 300) dù vận tốc làm mượt còn thấp', () => {
-    expect(catStateNext(at('sleep', 0), { ...base, now: 9000, idleMs: 299, moving: false })).toEqual({ state: 'wake', since: 9000 });
+  it('sleep → wake khi vừa cuộn (idleMs < WAKE_IDLE_MS) dù vận tốc làm mượt còn thấp', () => {
+    expect(catStateNext(at('sleep', 0), { ...base, now: 9000, idleMs: WAKE_IDLE_MS - 1, moving: false })).toEqual({ state: 'wake', since: 9000 });
     const cur = at('sleep', 0);
-    expect(catStateNext(cur, { ...base, now: 9000, idleMs: 300, moving: false })).toBe(cur);
+    expect(catStateNext(cur, { ...base, now: 9000, idleMs: WAKE_IDLE_MS, moving: false })).toBe(cur);
   });
   it('sleep → wake khi cuộn; wake giữ đủ WAKE_MS kể cả khi dừng cuộn', () => {
     const woke = catStateNext(at('sleep'), { ...base, now: 5000, moving: true, movingForMs: 0 });
@@ -124,7 +128,7 @@ describe('catStateNext', () => {
 describe('nextWakeMs', () => {
   const specs: CatSpec[] = [
     { id: 1, delayMs: 0, sleepAfterMs: SLEEP_BASE_MS, actAfterMs: 3000, offsetY: 0 },
-    { id: 2, delayMs: 200, sleepAfterMs: SLEEP_BASE_MS + 5000, actAfterMs: 4500, offsetY: 0 },
+    { id: 2, delayMs: 200, sleepAfterMs: SLEEP_BASE_MS + SLEEP_STEP_MS, actAfterMs: 4500, offsetY: 0 },
   ];
   it('lấy mốc gần nhất: idle → hành động (actAfterMs tính từ lúc vào idle), settle → sleep', () => {
     expect(nextWakeMs([at('idle'), at('idle')], specs, 500, 500)).toBe(2500);
@@ -161,9 +165,9 @@ describe('pickCats', () => {
         expect(c.delayMs).toBeLessThanOrEqual(350);
       });
       cats.forEach((c, i) => {
-        expect(c.sleepAfterMs).toBe(30000 + i * 5000);
-        expect(c.actAfterMs).toBeGreaterThanOrEqual(2500);
-        expect(c.actAfterMs).toBeLessThanOrEqual(5000);
+        expect(c.sleepAfterMs).toBe(SLEEP_BASE_MS + i * SLEEP_STEP_MS);
+        expect(c.actAfterMs).toBeGreaterThanOrEqual(ACT_AFTER_MIN_MS);
+        expect(c.actAfterMs).toBeLessThanOrEqual(ACT_AFTER_MAX_MS);
         expect(c.offsetY).toBeGreaterThanOrEqual(0);
         expect(c.offsetY).toBeLessThanOrEqual(6);
       });

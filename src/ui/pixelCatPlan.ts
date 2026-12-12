@@ -73,7 +73,7 @@ const isAction = (s: CatState): s is CatAction => s in ACTION_MS;
 
 /**
  * Trạng thái kế tiếp của MỘT con mèo. Hàm thuần; trả đúng `cur` khi không có gì đổi
- * để nơi gọi so sánh bằng `===`. Trạng thái tạm (pounce, wake) luôn có thời lượng cố định rồi thoát.
+ * để nơi gọi so sánh bằng `===`. Trạng thái tạm (pounce, wake và các hành động rảnh lick1, lick2, meow, stretch, play) luôn có thời lượng cố định rồi thoát.
  */
 export function catStateNext(cur: CatStep, i: CatInput): CatStep {
   const to = (state: CatState): CatStep => (state === cur.state ? cur : { state, since: i.now });
