@@ -13,6 +13,7 @@ import { ReviewRun } from '../features/review/ReviewRun';
 import { ReviewScreen } from '../features/review/ReviewScreen';
 import { SettingsScreen } from '../features/settings/SettingsScreen';
 import { StatsScreen } from '../features/stats/StatsScreen';
+import { PlayScreen } from '../features/play/PlayScreen';
 import { EmptyState } from '../ui/EmptyState';
 import type { Route } from './route';
 
@@ -52,6 +53,8 @@ function routeElement(route: Route): ReactNode {
       return <FlashcardScreen />;
     case '/flashcard/run':
       return <FlashcardRun params={route.params} />;
+    case '/play':
+      return <PlayScreen />;
     default:
       return <EmptyState title="Không tìm thấy trang" />;
   }

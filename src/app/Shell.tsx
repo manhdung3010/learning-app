@@ -68,7 +68,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
       <BackgroundFX />
       <ClickSparkles />
       <WanderingPal show={fullscreen ? false : undefined} />
-      <PixelCat show={fullscreen ? false : undefined} />
+      <PixelCat show={fullscreen ? false : undefined} interactive />
       {!fullscreen && (
         <header className="flex items-center justify-between px-4 pb-2 pt-[max(1rem,env(safe-area-inset-top))]">
           <a href={hrefFor('/')} className="inline-flex min-h-11 items-center text-xl font-black text-primary">

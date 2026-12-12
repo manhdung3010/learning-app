@@ -34,6 +34,10 @@ export interface Group {
 export interface Area {
   readonly maxX: number;
   readonly maxY: number;
+  /** Tuỳ chọn: lệch x (so với góc trái cuộn len) của chỗ mèo đứng khi đuổi len, [bên trái, bên phải]. Mặc định [-20, 20]. */
+  readonly chaseDx?: readonly [number, number];
+  /** Tuỳ chọn: lệch y của chỗ mèo đứng khi đuổi len. Mặc định 0. */
+  readonly chaseDy?: number;
 }
 
 export interface CatInput {
@@ -138,7 +142,7 @@ const clampTo = (n: number, max: number) => Math.min(Math.max(0, max), Math.max(
 const clamp01 = (n: number) => Math.min(0.999999, Math.max(0, n));
 
 /** Chạy tới (x,y): tính thời gian (≥ MIN_TRAVEL_MS) và hướng mặt (giữ hướng cũ nếu không đổi theo trục x). */
-function goTo(cur: CatStep, state: 'roam' | 'chase', now: number, x: number, y: number, speed: number): CatStep {
+export function goTo(cur: CatStep, state: 'roam' | 'chase', now: number, x: number, y: number, speed: number): CatStep {
   const dx = x - cur.x;
   const dy = y - cur.y;
   const dur = Math.max(MIN_TRAVEL_MS, (Math.hypot(dx, dy) / speed) * 1000);
@@ -163,7 +167,9 @@ export function catStateNext(cur: CatStep, i: CatInput): CatStep {
       }
       if (next === 'chase') {
         const side = i.rng() < 0.5 ? -1 : 1;
-        return goTo(cur, 'chase', i.now, clampTo(i.ball.x + side * CHASE_OFFSET_PX, i.area.maxX), clampTo(i.ball.y, i.area.maxY), i.speed);
+        const dx = i.area.chaseDx ?? [-CHASE_OFFSET_PX, CHASE_OFFSET_PX];
+        const x = clampTo(i.ball.x + (side === -1 ? dx[0] : dx[1]), i.area.maxX);
+        return goTo(cur, 'chase', i.now, x, clampTo(i.ball.y + (i.area.chaseDy ?? 0), i.area.maxY), i.speed);
       }
       return to(next);
     }
