@@ -4,10 +4,10 @@ Ngày: 2026-12-12. Trạng thái: chờ người dùng duyệt. Nhánh: `feat/pi
 
 ## 1. Mục tiêu
 
-Thêm một con mèo pixel nhỏ ở góc dưới màn hình, **phản ứng theo việc cuộn trang**: cuộn thì cuộn len lăn và mèo đuổi theo, dừng cuộn thì mèo vồ, để yên lâu thì mèo ngủ. Bổ sung cho `WanderingPal` và `BackgroundFX` hiện có, không thay thế.
+Thêm **một nhóm 2–3 con mèo pixel** nhỏ ở góc dưới màn hình cùng chơi một cuộn len, **phản ứng theo việc cuộn trang**: cuộn thì cuộn len lăn và cả nhóm đuổi theo, dừng cuộn thì vồ, để yên lâu thì lần lượt ngủ. Bổ sung cho `WanderingPal` và `BackgroundFX` hiện có, không thay thế.
 
 Tiêu chí thành công:
-- Cuộn trang thì mèo chạy, cuộn len lăn theo quãng đường cuộn; dừng cuộn thì mèo vồ rồi ngồi; im lâu thì ngủ; cuộn lại thì thức dậy.
+- Cuộn trang thì cả nhóm chạy, cuộn len lăn theo quãng đường cuộn; dừng cuộn thì vồ rồi ngồi; im lâu thì lần lượt ngủ; cuộn lại thì lần lượt thức dậy. Các con không hành động đồng loạt như nhân bản.
 - Không che nội dung hay nút ở 320, 360, 390 px và ở màn rộng; không gây tràn ngang.
 - Không hiện khi bật giảm chuyển động, khi tắt "Hình trang trí" hoặc "Hiệu ứng động", ở chế độ toàn màn hình (thi/chạy bài) hoặc khi tab ẩn.
 - Không tốn CPU khi trang đứng yên.
@@ -19,8 +19,8 @@ Tiêu chí thành công:
 |---|---|
 | Kiểu chơi | Mèo chơi với **cuộn len** |
 | Hình mèo | Gói **Pet Cats Pack của LuizMelo**, giấy phép CC0 (nguồn: luizmelo.itch.io/pet-cat-pack) |
-| Số mèo | Dùng **cả 6 con**, chọn ngẫu nhiên mỗi lần mở app |
-| Cuộn len | Tự vẽ bằng SVG pixel (gói không có) |
+| Số mèo | Dùng **cả 6 con** làm nhóm chung; mỗi lần mở app chọn ngẫu nhiên **2–3 con khác nhau** chơi cùng nhau, người dùng không phải chọn |
+| Cuộn len | Tự vẽ bằng SVG pixel (gói không có); **một cuộn len chung** cho cả nhóm |
 | Cách chạy | JS nhẹ (listener `scroll` thụ động qua rAF) + máy trạng thái; hoạt họa khung hình bằng CSS `steps()` |
 
 ## 3. Hình ảnh (assets)
@@ -37,7 +37,8 @@ Tiêu chí thành công:
 ### 4.1 `src/ui/pixelCatPlan.ts` (hàm thuần, dễ test)
 - `catStateNext(state, input)`: nhận trạng thái hiện tại và `{ velocity, idleMs, now }`, trả trạng thái mới. Không đụng DOM.
 - Hằng số: `RUN_VELOCITY` (px/giây coi là đang cuộn), `POUNCE_MIN_VELOCITY`, `SLEEP_AFTER_MS = 7000`, `POUNCE_MS`.
-- `pickCat(rng)`: chọn 1 trong 6 con.
+- `pickCats(rng)`: chọn 2 hoặc 3 con **khác nhau** trong 6 con (số con cũng ngẫu nhiên), kèm cho mỗi con một `delayMs` phản ứng (0–350 ms), một độ lệch vị trí và một nhịp riêng.
+- `catStateNext` chạy **riêng cho từng con** nhưng cùng nhận một tín hiệu cuộn; `delayMs` và ngưỡng ngủ hơi khác nhau (ví dụ 7 s, 8,5 s, 10 s) làm cả nhóm lệch pha tự nhiên: con này vồ trước, con kia ngủ sau.
 
 ### 4.2 `src/ui/PixelCat.tsx`
 - Props: `show?`, `rng?` (để test), giống `WanderingPal`.
@@ -45,7 +46,8 @@ Tiêu chí thành công:
 - Lắng nghe `scroll` (`passive: true`) trên `window`; mỗi lần chỉ ghi `scrollY` và đặt cờ; rAF đọc cờ, tính vận tốc làm mượt, gọi `catStateNext`, rồi cập nhật `data-state` trên phần tử gốc và biến CSS `--roll` (góc quay cuộn len = `scrollY` × hệ số).
 - rAF chỉ chạy khi đang cuộn hoặc đang chuyển trạng thái; đứng yên thì chỉ còn một `setTimeout` đếm tới lúc ngủ.
 - Tạm dừng khi `document.hidden`; dọn listener và timer khi gỡ.
-- Cố định `position: fixed`, `bottom: var(--nav-h)`, góc dưới phải, `pointer-events-none`, `aria-hidden`, `z-10`.
+- Cố định `position: fixed`, `bottom: var(--nav-h)`, góc dưới phải, `pointer-events-none`, `aria-hidden`, `z-10`. Mèo xếp thành hàng ngang có chồng nhẹ lên nhau (âm margin), cuộn len nằm giữa/gần đầu hàng; các con đứng lệch dọc vài px để không thành hàng thẳng đơ.
+- Một listener và một rAF duy nhất cho cả nhóm (không mỗi con một listener).
 - Ở chế độ toàn màn hình thì `Shell` truyền `show={false}` (giống `WanderingPal`).
 
 ### 4.3 `src/ui/YarnBall.tsx`
@@ -70,12 +72,14 @@ Tiêu chí thành công:
 | `sleep` | không cuộn ≥ `SLEEP_AFTER_MS` | Sleeping1 | mèo ngủ, thở nhẹ |
 | `wake` | cuộn khi đang ngủ | Stretching | vươn vai (≈1 s), sau đó vào `run` hoặc `idle` |
 
+**Chơi chung:** mọi con nhìn/chạy về phía cuộn len. Khi vồ, cuộn len nảy một lần và chỉ con có `delayMs` nhỏ nhất vồ trúng, các con còn lại kêu Meow hoặc ngồi nhìn. Hướng lật của mỗi con theo vị trí của nó so với cuộn len.
+
 Chuyển trạng thái luôn kết thúc được: mọi trạng thái tạm (`pounce`, `settle`, `wake`) có thời lượng cố định rồi quay về `idle`, không kẹt.
 
 ## 6. Xử lý lỗi và trường hợp biên
 
 - **Giảm chuyển động** (OS hoặc cài đặt app): không hiện mèo (cùng quy ước `WanderingPal`). Nếu bật lại giữa chừng, component gắn lại từ `idle`.
-- **Màn hẹp (≤360 px)**: giảm cỡ xuống 2 lần (100×100 px) và đặt sát mép để không đè nút.
+- **Màn hẹp (≤360 px)**: giảm cỡ xuống 2 lần (100×100 px), chỉ hiện **2 con** (ẩn con thứ 3, cùng cách đã làm với nhân vật ở Welcome) và đặt sát mép để không đè nút. Bề rộng nhóm tối đa khoảng 55% chiều rộng màn hình.
 - **Cuộn bằng bàn phím, kéo thanh cuộn, `scrollTo` mượt**: đều qua sự kiện `scroll`, không phân biệt.
 - **Trang không cuộn được** (nội dung ngắn): mèo ở `idle` rồi ngủ như bình thường.
 - **Tab ẩn**: huỷ rAF, dừng timer ngủ.
@@ -83,14 +87,14 @@ Chuyển trạng thái luôn kết thúc được: mọi trạng thái tạm (`p
 
 ## 7. Kiểm thử
 
-- `tests/ui/pixelCatPlan.test.ts`: `catStateNext` cho mọi chuyển trạng thái (idle→run, run→pounce, idle→settle→sleep, sleep→wake→run), kể cả giữ ổn định ở ngưỡng và mọi trạng thái tạm đều thoát được.
-- `tests/ui/pixel-cat.test.tsx`: không render khi `show={false}`; không render khi `showDecor`/`showFx` tắt; không render khi `reduce-motion`; render khi đủ điều kiện; `data-state` đổi theo sự kiện `scroll` giả lập (dùng fake timers); gỡ component thì gỡ listener.
+- `tests/ui/pixelCatPlan.test.ts`: `pickCats` luôn trả 2–3 con khác nhau và ổn định theo `rng`; `catStateNext` cho mọi chuyển trạng thái (idle→run, run→pounce, idle→settle→sleep, sleep→wake→run), kể cả giữ ổn định ở ngưỡng và mọi trạng thái tạm đều thoát được.
+- `tests/ui/pixel-cat.test.tsx`: không render khi `show={false}`; không render khi `showDecor`/`showFx` tắt; không render khi `reduce-motion`; render đủ 2–3 con khi đủ điều kiện (ẩn con thứ 3 ở màn hẹp); `data-state` đổi theo sự kiện `scroll` giả lập (dùng fake timers); gỡ component thì gỡ listener.
 - Bộ test hiện có phải còn đạt (test setup đang mặc định bật giảm chuyển động, nên mèo mặc định không hiện trong các test khác).
 - Kiểm tra trực quan trong Chrome ở 320, 390 và màn rộng, ở giao diện sáng và tối: mèo không đè nội dung, cuộn nhanh/chậm/dừng đều đúng trạng thái.
 
 ## 8. Ngoài phạm vi
 
-- Chọn mèo trong Cài đặt (hiện chọn ngẫu nhiên; thêm sau nếu cần).
+- Chọn mèo hay số lượng mèo trong Cài đặt (hiện ngẫu nhiên 2–3 con; thêm sau nếu cần).
 - Mèo phản ứng khi chạm/bấm (vẫn `pointer-events-none`).
 - Mèo leo lên thẻ nội dung hay nhảy giữa các thành phần trang.
 - Các thay đổi chưa commit của Welcome, Import và `src/data/` đang nằm trong working tree: không đụng tới, không commit cùng.
