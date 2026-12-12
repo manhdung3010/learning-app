@@ -2,11 +2,14 @@ import { useCallback, useState } from 'react';
 import { cx } from '../../ui/cx';
 import { Icon } from '../../ui/Icon';
 import { hrefFor } from '../../app/route';
-import { addItem, clearItems, loadPlay, moveItem, removeItem, savePlay, setCat, toggleAccessory } from './playState';
+import { addItem, clearItems, loadPlay, moveItem, removeItem, savePlay, toggleAccessory } from './playState';
 import type { PlayState } from './playState';
 import { TOYS, ACCESSORIES, BLOCKS, BUILDINGS, PALETTE, CAT_NAMES, type ItemKind, type PixelArtDef } from './playData';
 import { AVAILABLE_CAT_IDS } from '../../ui/pixelCatAssets';
-import { PixelStage, GIF_CHARS, type StageCharSpec, type CharKind } from './PixelStage';
+import { PixelStage, GIF_CHARS, type StageCharSpec, type StageCatSpec, type CharKind } from './PixelStage';
+
+/** Số mèo pixel tối đa trên sân. */
+const MAX_STAGE_CATS = 12;
 
 // ── Pixel art thumb ──────────────────────────────────────────────────────────
 
@@ -58,7 +61,7 @@ type PanelTab = 'char' | 'cat' | 'toy' | 'accessory' | 'block' | 'building';
 
 const TABS: { id: PanelTab; emoji: string; label: string }[] = [
   { id: 'char',      emoji: '🧑‍🤝‍🧑', label: 'Nhân vật'   },
-  { id: 'cat',       emoji: '🐱',    label: 'Chọn mèo'  },
+  { id: 'cat',       emoji: '🐱',    label: 'Thêm mèo'  },
   { id: 'toy',       emoji: '🧶',    label: 'Đồ chơi'   },
   { id: 'accessory', emoji: '🎀',    label: 'Phụ kiện'  },
   { id: 'block',     emoji: '🧱',    label: 'Khối'      },
@@ -75,7 +78,13 @@ export function PlayScreen() {
   const [panelOpen, setPanelOpen] = useState(false);
   const [tab, setTab] = useState<PanelTab>('char');
   const [stageChars, setStageChars] = useState<StageCharSpec[]>([]);
+  const [stageCats, setStageCats] = useState<StageCatSpec[]>([]);
   const rng = Math.random;
+
+  const addCat = useCallback((id: number) => {
+    setStageCats((prev) => (prev.length >= MAX_STAGE_CATS ? prev : [...prev, { uid: nextUid(), id }]));
+    setPanelOpen(false);
+  }, []);
 
   const update = useCallback((next: PlayState) => {
     setState(next);
@@ -161,22 +170,57 @@ export function PlayScreen() {
   }
 
   function renderCatTab() {
+    const full = stageCats.length >= MAX_STAGE_CATS;
     return (
-      <div className="flex flex-wrap gap-2">
-        {AVAILABLE_CAT_IDS.map((id) => (
+      <div className="space-y-3">
+        <div className="flex flex-wrap gap-2">
+          {AVAILABLE_CAT_IDS.map((id) => {
+            const n = stageCats.filter((c) => c.id === id).length;
+            return (
+              <button
+                key={id}
+                type="button"
+                disabled={full}
+                onClick={() => addCat(id)}
+                className="clay clay-press relative flex flex-col items-center gap-1 rounded-2xl bg-surface px-3 py-2 text-xs font-extrabold transition-transform active:scale-90 disabled:opacity-50"
+                title={`Thêm ${CAT_NAMES[id] ?? `Mèo ${id}`} vào sân`}
+              >
+                <span className="text-2xl">{(['🐱','🐈','😺','🐾','🌟','☁️'] as const)[id - 1] ?? '🐱'}</span>
+                <span>{CAT_NAMES[id] ?? `Mèo ${id}`}</span>
+                <span className="text-[10px] text-primary">＋ Thêm</span>
+                {n > 0 && (
+                  <span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-black text-on-primary">
+                    {n}
+                  </span>
+                )}
+              </button>
+            );
+          })}
           <button
-            key={id}
             type="button"
-            onClick={() => update(setCat(state, id))}
-            className={cx(
-              'clay clay-press flex flex-col items-center gap-1 rounded-2xl px-3 py-2 text-xs font-extrabold transition-transform active:scale-90',
-              state.catId === id ? 'bg-primary text-on-primary' : 'bg-surface',
-            )}
+            disabled={full || AVAILABLE_CAT_IDS.length === 0}
+            onClick={() => addCat(AVAILABLE_CAT_IDS[Math.floor(rng() * AVAILABLE_CAT_IDS.length)]!)}
+            className="clay clay-press flex flex-col items-center justify-center gap-1 rounded-2xl bg-primary px-3 py-2 text-xs font-extrabold text-on-primary transition-transform active:scale-90 disabled:opacity-50"
+            title="Thêm một mèo ngẫu nhiên"
           >
-            <span className="text-2xl">{(['🐱','🐈','😺','🐾','🌟','☁️'] as const)[id - 1] ?? '🐱'}</span>
-            <span>{CAT_NAMES[id] ?? `Mèo ${id}`}</span>
+            <span className="text-2xl">🎲</span>
+            <span>Ngẫu nhiên</span>
           </button>
-        ))}
+        </div>
+        {stageCats.length > 0 && (
+          <div className="flex items-center justify-between rounded-2xl bg-surface-2 px-3 py-2">
+            <span className="text-xs font-bold text-ink-soft">
+              🐱 {stageCats.length}/{MAX_STAGE_CATS} mèo trên sân
+            </span>
+            <button
+              type="button"
+              onClick={() => setStageCats([])}
+              className="clay clay-press rounded-xl bg-bad-bg px-3 py-1 text-xs font-extrabold text-red"
+            >
+              Xóa hết mèo
+            </button>
+          </div>
+        )}
       </div>
     );
   }
@@ -269,20 +313,22 @@ export function PlayScreen() {
 
         <div className="flex flex-col items-center">
           <h1 className="text-base font-black text-ink">🐱 Khu vui chơi</h1>
-          {(stageChars.length > 0 || state.items.length > 0) && (
+          {(stageChars.length > 0 || stageCats.length > 0 || state.items.length > 0) && (
             <p className="text-[10px] font-bold text-ink-soft">
-              {stageChars.length > 0 && `${stageChars.length} nhân vật`}
-              {stageChars.length > 0 && state.items.length > 0 && ' · '}
-              {state.items.length > 0 && `${state.items.length} vật phẩm`}
+              {[
+                stageCats.length > 0 && `${stageCats.length} mèo`,
+                stageChars.length > 0 && `${stageChars.length} nhân vật`,
+                state.items.length > 0 && `${state.items.length} vật phẩm`,
+              ].filter(Boolean).join(' · ')}
             </p>
           )}
         </div>
 
         <div className="flex gap-2">
-          {(state.items.length > 0 || stageChars.length > 0) && (
+          {(state.items.length > 0 || stageChars.length > 0 || stageCats.length > 0) && (
             <button
               type="button"
-              onClick={() => { update(clearItems(state)); setStageChars([]); }}
+              onClick={() => { update(clearItems(state)); setStageChars([]); setStageCats([]); }}
               className="clay clay-press grid size-10 place-items-center bg-surface text-red"
               title="Dọn sạch tất cả"
             >
@@ -308,7 +354,7 @@ export function PlayScreen() {
       <div className="relative min-h-0 flex-1">
         <PixelStage
           state={state}
-          catId={state.catId}
+          stageCats={stageCats}
           rng={rng}
           onKickBall={() => {}}
           onMeowCat={handleMeow}
@@ -318,12 +364,12 @@ export function PlayScreen() {
         />
 
         {/* Empty state */}
-        {stageChars.length === 0 && state.items.length === 0 && !panelOpen && (
+        {stageChars.length === 0 && stageCats.length === 0 && state.items.length === 0 && !panelOpen && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
             <div className="rounded-3xl bg-surface/85 px-5 py-3 text-center shadow-sm backdrop-blur-sm">
               <p className="text-2xl">🎮</p>
               <p className="mt-1 text-sm font-extrabold text-ink">Nhấn để thêm nhân vật & đồ vật</p>
-              <p className="mt-0.5 text-xs text-ink-soft">Click mèo để kêu · Click nhân vật để react · Kéo đồ vật</p>
+              <p className="mt-0.5 text-xs text-ink-soft">Click mèo để kêu · Click nhân vật để react · Kéo thả mọi thứ</p>
             </div>
           </div>
         )}

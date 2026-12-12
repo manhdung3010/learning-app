@@ -1,7 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { cx } from '../../ui/cx';
-import { AVAILABLE_CAT_IDS } from '../../ui/pixelCatAssets';
-import { clampGroup, initialGroup, nextDueMs, pickCats, stepGroup, type Area, type Group } from '../../ui/pixelCatPlan';
+import {
+  ACT_AFTER_MAX_MS, ACT_AFTER_MIN_MS, NAP_BASE_MS, NAP_STEP_MS, SPEED_MAX, SPEED_MIN,
+  clampGroup, initialGroup, nextDueMs, stepGroup,
+  type Area, type CatSpec, type CatStep, type Group,
+} from '../../ui/pixelCatPlan';
 import { moving, spriteView } from '../../ui/pixelCatView';
 import { YarnBall } from '../../ui/YarnBall';
 import { PALETTE, artOf } from './playData';
@@ -82,6 +85,8 @@ interface StageChar {
   targetX: number;
   moving: boolean;
   reactionKey: number; // tăng khi click để trigger animation
+  by: number;          // khoảng cách đáy so với đáy sân (%), 3 = đứng trên sàn
+  dragging: boolean;   // đang bị kéo: tắt transition để bám theo con trỏ
 }
 
 function pickRandom<T>(arr: T[], rng: () => number): T | undefined {
@@ -100,8 +105,8 @@ interface PixelStageProps {
   onRemoveItem?: (uid: string) => void;
   /** Nhân vật gif được chọn để hiển thị trên sân (uid → {kind, src}) */
   stageChars?: StageCharSpec[];
-  /** ID mèo đã chọn — đảm bảo mèo này luôn xuất hiện trong nhóm */
-  catId?: number;
+  /** Mèo pixel do người chơi thêm vào sân (mỗi phần tử là một con) */
+  stageCats?: StageCatSpec[];
 }
 
 export interface StageCharSpec {
@@ -110,11 +115,35 @@ export interface StageCharSpec {
   src?: string; // nếu không có thì random trong kind
 }
 
+export interface StageCatSpec {
+  uid: string;
+  /** Mèo số mấy trong gói (1–6) */
+  id: number;
+}
+
+// Mặc định ổn định: mảng mới mỗi lần render sẽ làm effect (phụ thuộc vào prop) chạy lại vô hạn.
+const NO_CHARS: StageCharSpec[] = [];
+const NO_CATS: StageCatSpec[] = [];
+
+/** Cỡ mèo pixel theo bề rộng sân. */
+const catScaleOf = (w: number) => Math.max(1.5, Math.min(2.5, w / 160));
+
 function measureArea(el: HTMLElement | null): Area {
   const w = el?.clientWidth ?? 320;
   const h = el?.clientHeight ?? 200;
-  const k = 2; // scale mèo pixel trong stage nhỏ hơn
+  const k = catScaleOf(w);
   return { maxX: Math.max(0, w - 50 * k), maxY: Math.max(0, h - 50 * k + 18 * k) };
+}
+
+/** Thông số riêng của một con mèo mới thêm (n = thứ tự con trong sân, để lệch pha giấc ngủ). */
+function makeSpec(id: number, n: number, rng: () => number): CatSpec {
+  const r = () => Math.min(0.999999, Math.max(0, rng()));
+  return {
+    id,
+    actAfterMs: Math.round(ACT_AFTER_MIN_MS + r() * (ACT_AFTER_MAX_MS - ACT_AFTER_MIN_MS)),
+    napMs: NAP_BASE_MS + (n % 3) * NAP_STEP_MS,
+    speed: Math.round(SPEED_MIN + r() * (SPEED_MAX - SPEED_MIN)),
+  };
 }
 
 export function PixelStage({
@@ -124,47 +153,76 @@ export function PixelStage({
   onMeowCat,
   onMoveItem,
   onRemoveItem,
-  stageChars = [],
-  catId,
+  stageChars = NO_CHARS,
+  stageCats = NO_CATS,
 }: PixelStageProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Đảm bảo catId đã chọn luôn có trong nhóm mèo; rebuild khi catId thay đổi
-  const catIdList = useMemo<readonly number[]>(() => {
-    if (catId === undefined) return AVAILABLE_CAT_IDS;
-    const rest = AVAILABLE_CAT_IDS.filter((id) => id !== catId);
-    return [catId, ...rest];
-  }, [catId]);
-
-  const specs = useMemo(() => pickCats(rng, catIdList), [catIdList]); // eslint-disable-line react-hooks/exhaustive-deps
-  const groupRef = useRef<Group>({
-    cats: specs.map(() => ({ state: 'idle' as const, since: 0, x: 0, y: 0, face: 1 as const })),
-    ball: { x: 0, y: 0, since: 0, dur: 0, kick: 0 },
-  });
+  // ── Mèo pixel: danh sách do người chơi thêm, đồng bộ từ prop `stageCats` ──
+  const [specs, setSpecs] = useState<CatSpec[]>([]);
+  const specByUid = useRef(new Map<string, CatSpec>());
+  const catUidsRef = useRef<string[]>([]);
+  const groupRef = useRef<Group>({ cats: [], ball: { x: 0, y: 0, since: 0, dur: 0, kick: 0 } });
   const [group, setGroup] = useState<Group>(groupRef.current);
+  const ballReady = useRef(false);
+  /** Đang kéo một con mèo hoặc nhân vật gif (chỉ `active` sau khi con trỏ đi quá ngưỡng nhỏ để không nuốt cú click). */
+  const dragRef = useRef<{ type: 'cat' | 'gif'; key: number | string; sx: number; sy: number; active: boolean } | null>(null);
 
-  // Mèo pixel animation loop
+  // Thêm/bớt mèo mà KHÔNG reset những con đang chạy: giữ nguyên bước của con cũ, chỉ sinh bước mới cho con mới.
   useEffect(() => {
+    const now = performance.now();
     const area = measureArea(containerRef.current);
-    const init = initialGroup(specs, performance.now(), rng, area);
-    groupRef.current = init;
-    setGroup(init);
+    const old = groupRef.current;
+    const oldUids = catUidsRef.current;
+    const nextSpecs: CatSpec[] = [];
+    const steps: CatStep[] = [];
+    stageCats.forEach((sc, n) => {
+      const oi = oldUids.indexOf(sc.uid);
+      const known = specByUid.current.get(sc.uid);
+      if (oi >= 0 && known) {
+        nextSpecs.push(known);
+        steps.push(old.cats[oi]!);
+        return;
+      }
+      const spec = makeSpec(sc.id, n, rng);
+      specByUid.current.set(sc.uid, spec);
+      nextSpecs.push(spec);
+      steps.push(initialGroup([spec], now, rng, area).cats[0]!);
+    });
+    const live = new Set(stageCats.map((c) => c.uid));
+    for (const uid of [...specByUid.current.keys()]) if (!live.has(uid)) specByUid.current.delete(uid);
+    let ball = old.ball;
+    if (!ballReady.current) { ball = initialGroup([], now, rng, area).ball; ballReady.current = true; }
+    catUidsRef.current = stageCats.map((c) => c.uid);
+    const next: Group = { cats: steps, ball };
+    groupRef.current = next;
+    setSpecs(nextSpecs);
+    setGroup(next);
+  }, [stageCats]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Vòng hoạt động của mèo: một setTimeout cho mốc đổi trạng thái kế tiếp
+  useEffect(() => {
+    if (specs.length === 0) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const clear = () => { if (timer !== undefined) clearTimeout(timer); timer = undefined; };
     const tick = () => {
       clear();
       if (document.hidden) return;
+      // Đang kéo mèo thì đứng yên, kiểm tra lại sau
+      if (dragRef.current?.type === 'cat' && dragRef.current.active) { timer = setTimeout(tick, 200); return; }
       const now = performance.now();
       const a = measureArea(containerRef.current);
-      const next = stepGroup(clampGroup(groupRef.current, a), specs, now, rng, a);
-      if (next !== groupRef.current) { groupRef.current = next; setGroup(next); }
+      const cur = groupRef.current;
+      if (cur.cats.length !== specs.length) return; // chưa đồng bộ xong, effect thêm/bớt sẽ chạy lại vòng này
+      const next = stepGroup(clampGroup(cur, a), specs, now, rng, a);
+      if (next !== cur) { groupRef.current = next; setGroup(next); }
       timer = setTimeout(tick, Math.max(16, nextDueMs(groupRef.current, specs, now) + 16));
     };
     const onVis = () => { document.hidden ? clear() : tick(); };
     document.addEventListener('visibilitychange', onVis);
-    if (!document.hidden) timer = setTimeout(tick, Math.max(16, nextDueMs(init, specs, performance.now()) + 16));
+    if (!document.hidden) timer = setTimeout(tick, Math.max(16, nextDueMs(groupRef.current, specs, performance.now()) + 16));
     return () => { clear(); document.removeEventListener('visibilitychange', onVis); };
-  }, [specs]);
+  }, [specs]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Gif chars state — sync với stageChars prop
   const [gifChars, setGifChars] = useState<StageChar[]>([]);
@@ -183,7 +241,7 @@ export function PixelStage({
       const speed = 8 + rng() * 10;
       return {
         uid: spec.uid, src, kind: spec.kind, x, y: 100, face: rng() < 0.5 ? 1 : -1,
-        size, speed, targetX: 10 + rng() * 80, moving: true, reactionKey: 0,
+        size, speed, targetX: 10 + rng() * 80, moving: true, reactionKey: 0, by: 3, dragging: false,
       };
     });
     gifRef.current = next;
@@ -194,7 +252,9 @@ export function PixelStage({
   useEffect(() => {
     const TICK_MS = 100;
     const moveTick = () => {
-      if (gifRef.current.length === 0) return;
+      // Luôn hẹn lại: trước đây sân trống thì vòng lặp chết hẳn và nhân vật thêm sau đó đứng im mãi
+      gifTimerRef.current = setTimeout(moveTick, TICK_MS);
+      if (!gifRef.current.some((c) => c.moving)) return;
       const updated = gifRef.current.map((c) => {
         if (!c.moving) return c;
         const dx = c.targetX - c.x;
@@ -208,7 +268,6 @@ export function PixelStage({
       });
       gifRef.current = updated;
       setGifChars([...updated]);
-      gifTimerRef.current = setTimeout(moveTick, TICK_MS);
     };
     gifTimerRef.current = setTimeout(moveTick, TICK_MS);
     return () => { if (gifTimerRef.current !== undefined) clearTimeout(gifTimerRef.current); };
@@ -247,7 +306,7 @@ export function PixelStage({
     // Resume sau 1.5s
     setTimeout(() => {
       const resumed = gifRef.current.map((ch) =>
-        ch.uid === uid ? { ...ch, moving: true } : ch,
+        ch.uid === uid && !ch.dragging ? { ...ch, moving: true } : ch,
       );
       gifRef.current = resumed;
       setGifChars([...resumed]);
@@ -264,20 +323,95 @@ export function PixelStage({
   const onMeowCatRef = useRef(onMeowCat);
   onMeowCatRef.current = onMeowCat;
 
-  const dragging = useRef<{ uid: string } | null>(null);
+  const dragging = useRef<{ uid: string; ox: number; oy: number } | null>(null);
+  const stateItemsRef = useRef(state.items);
+  stateItemsRef.current = state.items;
+  const toLogical = (e: { clientX: number; clientY: number }) => {
+    const rect = containerRef.current!.getBoundingClientRect();
+    return {
+      lx: ((e.clientX - rect.left) / rect.width) * STAGE_W,
+      ly: ((e.clientY - rect.top) / rect.height) * STAGE_H,
+    };
+  };
   const onItemPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>, uid: string) => {
+    if (!containerRef.current) return;
     e.preventDefault();
     (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
-    dragging.current = { uid };
+    // Nhớ độ lệch giữa chỗ nắm và neo của vật để vật không giật nhảy tới con trỏ
+    const it = stateItemsRef.current.find((i) => i.uid === uid);
+    const { lx, ly } = toLogical(e);
+    dragging.current = { uid, ox: it ? it.x - lx : 0, oy: it ? it.y - ly : 0 };
   }, []);
+
+  /** Bấm xuống mèo/nhân vật: chưa kéo (để cú click vẫn hoạt động), chỉ nhớ điểm bắt đầu. */
+  const onActorPointerDown = useCallback((e: React.PointerEvent, type: 'cat' | 'gif', key: number | string) => {
+    dragRef.current = { type, key, sx: e.clientX, sy: e.clientY, active: false };
+  }, []);
+
   const onPointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragging.current || !containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
-    const lx = ((e.clientX - rect.left) / rect.width) * STAGE_W;
-    const ly = ((e.clientY - rect.top) / rect.height) * STAGE_H;
-    onMoveItemRef.current?.(dragging.current.uid, lx, ly);
+    const el = containerRef.current;
+    if (!el) return;
+    if (dragging.current) {
+      const { lx, ly } = toLogical(e);
+      onMoveItemRef.current?.(dragging.current.uid, lx + dragging.current.ox, ly + dragging.current.oy);
+      return;
+    }
+    const d = dragRef.current;
+    if (!d) return;
+    if (!d.active) {
+      if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 5) return;
+      d.active = true;
+      try { el.setPointerCapture(e.pointerId); } catch { /* con trỏ đã hết hiệu lực: vẫn kéo được khi còn trong sân */ } // từ đây các sự kiện đi thẳng vào sân, cú click sau khi kéo không bị tính
+      if (d.type === 'gif') {
+        const uid = d.key as string;
+        gifRef.current = gifRef.current.map((c) => (c.uid === uid ? { ...c, moving: false, dragging: true } : c));
+      }
+    }
+    const rect = el.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    if (d.type === 'cat') {
+      const i = d.key as number;
+      const cur = groupRef.current;
+      const c = cur.cats[i];
+      if (!c) return;
+      const a = measureArea(el);
+      const fw = 50 * catScaleOf(rect.width);
+      const x = Math.min(a.maxX, Math.max(0, px - fw / 2));
+      const y = Math.min(a.maxY, Math.max(0, py - fw / 2));
+      const step: CatStep = { state: 'idle', since: performance.now(), x, y, face: x > c.x ? 1 : x < c.x ? -1 : c.face };
+      const next: Group = { ...cur, cats: cur.cats.map((s, j) => (j === i ? step : s)) };
+      groupRef.current = next;
+      setGroup(next);
+    } else {
+      const uid = d.key as string;
+      const x = Math.min(95, Math.max(2, (px / rect.width) * 100));
+      const by = Math.min(88, Math.max(3, ((rect.height - py) / rect.height) * 100 - 6));
+      gifRef.current = gifRef.current.map((c) => (c.uid === uid ? { ...c, x, targetX: x, by } : c));
+      setGifChars([...gifRef.current]);
+    }
   }, []);
-  const onPointerUp = useCallback(() => { dragging.current = null; }, []);
+
+  const onPointerUp = useCallback(() => {
+    dragging.current = null;
+    const d = dragRef.current;
+    dragRef.current = null;
+    if (!d?.active) return;
+    if (d.type === 'cat') {
+      // Thả xuống: bắt đầu tính giờ rảnh từ lúc này
+      const cur = groupRef.current;
+      const i = d.key as number;
+      if (!cur.cats[i]) return;
+      const next: Group = { ...cur, cats: cur.cats.map((s, j) => (j === i ? { ...s, since: performance.now() } : s)) };
+      groupRef.current = next;
+      setGroup(next);
+    } else {
+      // Thả xuống: nhân vật rơi về sàn rồi đi tiếp
+      const uid = d.key as string;
+      gifRef.current = gifRef.current.map((c) => (c.uid === uid ? { ...c, by: 3, dragging: false, moving: true } : c));
+      setGifChars([...gifRef.current]);
+    }
+  }, []);
 
   // Click bóng → đá
   const handleBallClick = useCallback(() => {
@@ -289,7 +423,7 @@ export function PixelStage({
   const cw = el?.clientWidth ?? 320;
   const ch = el?.clientHeight ?? 200;
   const scale = cw / STAGE_W;
-  const catScale = Math.max(1.5, Math.min(2.5, cw / 160));
+  const catScale = catScaleOf(cw);
 
   const ballPx = (ball.x / Math.max(1, cw - 36)) * (cw - 36);
   const ballPy = (ball.y / Math.max(1, ch - 36)) * (ch - 36);
@@ -301,6 +435,7 @@ export function PixelStage({
       style={{ touchAction: 'none', userSelect: 'none' }}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
       onPointerLeave={onPointerUp}
     >
       {/* Đồ vật đặt sẵn */}
@@ -331,15 +466,17 @@ export function PixelStage({
             style={{
               position: 'absolute',
               left: `${c.x}%`,
-              bottom: '3%',
+              bottom: `${c.by}%`,
               transform: `scaleX(${c.face})`,
               transformOrigin: 'center bottom',
-              zIndex: 6,
-              cursor: 'pointer',
-              transition: 'left 0.1s linear',
+              zIndex: c.dragging ? 30 : 6,
+              cursor: c.dragging ? 'grabbing' : 'grab',
+              touchAction: 'none',
+              transition: c.dragging ? 'none' : 'left 0.1s linear, bottom 0.35s ease-in',
             }}
+            onPointerDown={(e) => onActorPointerDown(e, 'gif', c.uid)}
             onClick={() => handleGifClick(c.uid)}
-            title="Click để tương tác!"
+            title="Click để tương tác · kéo để di chuyển"
           >
             <img
               key={c.reactionKey}
@@ -388,7 +525,10 @@ export function PixelStage({
         const posStyle = {
           transform: `translate(${c.x}px, ${c.y}px)`,
           transitionDuration: run ? `${Math.round(c.dur ?? 0)}ms` : '0ms',
+          // `.pcat` cỡ theo --fw, vốn chỉ khai báo trong lớp phủ toàn màn hình; ở sân chơi phải tự đặt,
+          // nếu không mèo có kích thước 0×0 và vô hình.
           '--k': catScale,
+          '--fw': `${50 * catScale}px`,
         } as CSSProperties;
         return (
           <div key={i} className="pcat-pos" style={posStyle}>
@@ -397,10 +537,11 @@ export function PixelStage({
                 <div
                   key={`${i}-${c.state}`}
                   data-state={c.state}
-                  className={cx(`pcat ${anim}`, c.state === 'sleep' ? 'pcat-breathe' : '', i === 2 ? 'pcat-third' : '', 'cursor-pointer')}
-                  style={style}
+                  className={cx(`pcat ${anim}`, c.state === 'sleep' ? 'pcat-breathe' : '', 'cursor-grab')}
+                  style={{ ...style, touchAction: 'none' }}
+                  onPointerDown={(e) => onActorPointerDown(e, 'cat', i)}
                   onClick={() => onMeowCatRef.current?.(i)}
-                  title="Click mèo để kêu meow!"
+                  title="Click để mèo kêu · kéo để di chuyển"
                 />
               </div>
             </div>
@@ -408,8 +549,8 @@ export function PixelStage({
         );
       })}
 
-      {/* Cuộn len */}
-      <div
+      {/* Cuộn len (chỉ có khi sân có mèo) */}
+      {group.cats.length > 0 && <div
         style={{
           position: 'absolute',
           left: ballPx,
@@ -424,7 +565,7 @@ export function PixelStage({
         title="Click để đá bóng!"
       >
         <YarnBall key={ball.kick} moving={ball.kick > 0} travelMs={ball.dur} />
-      </div>
+      </div>}
     </div>
   );
 }
