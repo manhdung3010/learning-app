@@ -34,6 +34,10 @@
   --fx-a: rgb(255 168 205 / 0.45);
   --fx-b: rgb(255 207 160 / 0.4);
   --fx-c: rgb(205 180 255 / 0.4);
+  --yarn-o: #9d174d;
+  --yarn-f: #f472b6;
+  --yarn-d: #db2777;
+  --yarn-h: #fbcfe8;
   --font-scale: 1;
   --nav-h: calc(4.75rem + max(0.5rem, env(safe-area-inset-bottom)));
 }
@@ -66,6 +70,10 @@
   --fx-a: rgb(190 74 138 / 0.28);
   --fx-b: rgb(255 138 31 / 0.14);
   --fx-c: rgb(124 92 220 / 0.22);
+  --yarn-o: #fbcfe8;
+  --yarn-f: #f472b6;
+  --yarn-d: #be4a8a;
+  --yarn-h: #ffffff;
 }
 
 @theme inline {
@@ -307,6 +315,110 @@ body {
   }
   60% {
     transform: translateY(-46px) rotate(360deg);
+  }
+}
+
+/* Nhóm mèo pixel chơi cuộn len theo cuộn trang. Sheet 50×50 px/khung, phóng --k lần. */
+.pcat-row {
+  --k: 3;
+  --fw: calc(50px * var(--k));
+  position: fixed;
+  right: 4px;
+  /* chân mèo nằm ở y=32/50 của khung → 18px trong suốt phía dưới */
+  bottom: calc(var(--nav-h) - 18px * var(--k));
+  z-index: 10;
+  display: flex;
+  align-items: flex-end;
+  pointer-events: none;
+}
+.pcat {
+  flex: none;
+  width: var(--fw);
+  height: var(--fw);
+  margin-left: calc(-26px * var(--k));
+  background-repeat: no-repeat;
+  background-size: calc(var(--frames, 1) * var(--fw)) var(--fw);
+  image-rendering: pixelated;
+  transform-origin: 50% 64%;
+  /* cuộn len nằm bên trái nhóm nên mèo luôn quay mặt sang trái */
+  transform: translateY(var(--oy, 0px)) scaleX(-1);
+}
+.pcat-loop {
+  animation: pcat-frames var(--ms, 800ms) steps(var(--steps), end) infinite;
+}
+.pcat-once {
+  animation: pcat-frames var(--ms, 800ms) steps(var(--steps), end) forwards;
+}
+/* Sheet 1 khung (vd. ngủ) không cần chạy khung hình. */
+.pcat-still {
+  animation: none;
+}
+/* .pcat-breathe loại trừ với .pcat-loop/.pcat-once (cùng đặt `animation`); trạng thái ngủ dùng sheet 1 khung nên không có hoạt họa khung. */
+.pcat-breathe {
+  animation: pcat-breathe 2.4s ease-in-out infinite alternate;
+}
+@keyframes pcat-frames {
+  to {
+    background-position-x: calc(var(--span) * var(--fw) * -1);
+  }
+}
+@keyframes pcat-breathe {
+  from {
+    transform: translateY(var(--oy, 0px)) scaleX(-1) scaleY(1);
+  }
+  to {
+    transform: translateY(var(--oy, 0px)) scaleX(-1) scaleY(1.04);
+  }
+}
+.pcat-yarn {
+  flex: none;
+  width: calc(12px * var(--k));
+  height: calc(12px * var(--k));
+  margin-bottom: calc(18px * var(--k));
+  margin-right: calc(14px * var(--k));
+}
+.pcat-yarn svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: rotate(calc(var(--roll, 0) * 1deg));
+}
+.pcat-yarn[data-bounce='1'] {
+  animation: pcat-yarn-hop 0.7s ease-out 1;
+}
+@keyframes pcat-yarn-hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(calc(-22px * var(--k)));
+  }
+  65% {
+    transform: translateY(calc(-8px * var(--k)));
+  }
+}
+.y-o {
+  fill: var(--yarn-o);
+}
+.y-f {
+  fill: var(--yarn-f);
+}
+.y-d {
+  fill: var(--yarn-d);
+}
+.y-h {
+  fill: var(--yarn-h);
+}
+/* Điện thoại (≤430px): cỡ 2× để nhóm không chắn quá nửa chiều ngang; ≤360px thì ẩn thêm con thứ 3. */
+@media (max-width: 430px) {
+  .pcat-row {
+    --k: 2;
+  }
+}
+@media (max-width: 360px) {
+  .pcat-third {
+    display: none;
   }
 }
 
