@@ -12,8 +12,14 @@ describe('YarnBall', () => {
     expect(svg.getAttribute('shape-rendering')).toBe('crispEdges');
     expect(container.querySelectorAll('rect').length).toBeGreaterThan(40);
   });
-  it('data-bounce theo prop', () => {
-    expect(render(<YarnBall />).container.firstElementChild!.getAttribute('data-bounce')).toBe('0');
-    expect(render(<YarnBall bounce />).container.firstElementChild!.getAttribute('data-bounce')).toBe('1');
+  it('data-moving và biến --travel/--spin-n theo prop (số nấc quay = ceil(travelMs / 600))', () => {
+    const rest = render(<YarnBall />).container.firstElementChild as HTMLElement;
+    expect(rest.getAttribute('data-moving')).toBe('0');
+    const el = render(<YarnBall moving travelMs={1300} />).container.firstElementChild as HTMLElement;
+    expect(el.getAttribute('data-moving')).toBe('1');
+    expect(el.style.getPropertyValue('--travel')).toBe('1300ms');
+    expect(el.style.getPropertyValue('--spin-n')).toBe('3');
+    const exact = render(<YarnBall moving travelMs={1200} />).container.firstElementChild as HTMLElement;
+    expect(exact.style.getPropertyValue('--spin-n')).toBe('2');
   });
 });

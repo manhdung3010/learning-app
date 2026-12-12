@@ -318,30 +318,55 @@ body {
   }
 }
 
-/* Nhóm mèo pixel chơi cuộn len theo cuộn trang. Sheet 50×50 px/khung, phóng --k lần. */
-.pcat-row {
+/*
+ * Mèo pixel chạy nhảy khắp màn hình (lớp phủ trên nội dung, không chắn chuột) và đuổi cuộn len.
+ * Sheet 50×50 px/khung, phóng --k lần. Mọi vị trí là translate(px) tính từ góc trên-trái lớp; di chuyển bằng
+ * CSS transition (JS chỉ đặt đích + thời gian), chỉ animate transform / background-position.
+ */
+.pcat-layer {
   --k: 3;
   --fw: calc(50px * var(--k));
   position: fixed;
-  right: 4px;
-  /* chân mèo nằm ở y=32/50 của khung → 18px trong suốt phía dưới */
-  bottom: calc(var(--nav-h) - 18px * var(--k));
+  inset: 0 0 var(--nav-h) 0;
   z-index: 10;
-  display: flex;
-  align-items: flex-end;
   pointer-events: none;
+  overflow: hidden;
 }
-.pcat {
-  flex: none;
+.pcat-pos {
+  position: absolute;
+  left: 0;
+  top: 0;
   width: var(--fw);
   height: var(--fw);
-  margin-left: calc(-26px * var(--k));
+  transition-property: transform;
+  transition-timing-function: linear;
+}
+/* sheet vẽ mặt sang phải; --face = -1 thì lật sang trái */
+.pcat-flip {
+  width: 100%;
+  height: 100%;
+  transform: scaleX(var(--face, 1));
+}
+.pcat-hop {
+  width: 100%;
+  height: 100%;
+  animation: pcat-hop 0.42s ease-in-out infinite alternate;
+}
+@keyframes pcat-hop {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(-10px * var(--k) / 3));
+  }
+}
+.pcat {
+  width: var(--fw);
+  height: var(--fw);
   background-repeat: no-repeat;
   background-size: calc(var(--frames, 1) * var(--fw)) var(--fw);
   image-rendering: pixelated;
   transform-origin: 50% 64%;
-  /* cuộn len nằm bên trái nhóm nên mèo luôn quay mặt sang trái */
-  transform: translateY(var(--oy, 0px)) scaleX(-1);
 }
 .pcat-loop {
   animation: pcat-frames var(--ms, 800ms) steps(var(--steps), end) infinite;
@@ -364,26 +389,36 @@ body {
 }
 @keyframes pcat-breathe {
   from {
-    transform: translateY(var(--oy, 0px)) scaleX(-1) scaleY(1);
+    transform: scaleY(1);
   }
   to {
-    transform: translateY(var(--oy, 0px)) scaleX(-1) scaleY(1.04);
+    transform: scaleY(1.04);
   }
 }
-.pcat-yarn {
-  flex: none;
+.pcat-ball {
+  position: absolute;
+  left: 0;
+  top: 0;
   width: calc(12px * var(--k));
   height: calc(12px * var(--k));
-  margin-bottom: calc(18px * var(--k));
-  margin-right: calc(14px * var(--k));
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.pcat-yarn {
+  width: 100%;
+  height: 100%;
 }
 .pcat-yarn svg {
   display: block;
   width: 100%;
   height: 100%;
 }
-.pcat-row[data-play='1'] .pcat-yarn svg {
-  animation: pcat-yarn-spin 0.8s steps(8) infinite;
+/* Mỗi cú đá: nảy một vòng cung suốt quãng lăn và quay từng nấc 45° (số nấc = --spin-n, tự dừng). */
+.pcat-yarn[data-moving='1'] {
+  animation: pcat-yarn-hop var(--travel, 700ms) ease-out 1;
+}
+.pcat-yarn[data-moving='1'] svg {
+  animation: pcat-yarn-spin 0.6s steps(8) var(--spin-n, 1);
 }
 @keyframes pcat-yarn-spin {
   from {
@@ -392,9 +427,6 @@ body {
   to {
     transform: rotate(360deg);
   }
-}
-.pcat-yarn[data-bounce='1'] {
-  animation: pcat-yarn-hop 0.7s ease-out 1;
 }
 @keyframes pcat-yarn-hop {
   0%,
@@ -420,9 +452,9 @@ body {
 .y-h {
   fill: var(--yarn-h);
 }
-/* Điện thoại (≤430px): cỡ 2× để nhóm không chắn quá nửa chiều ngang; ≤360px thì ẩn thêm con thứ 3. */
+/* Điện thoại (≤430px): cỡ 2× để mèo không chắn quá nhiều màn hình; ≤360px thì ẩn thêm con thứ 3. */
 @media (max-width: 430px) {
-  .pcat-row {
+  .pcat-layer {
     --k: 2;
   }
 }

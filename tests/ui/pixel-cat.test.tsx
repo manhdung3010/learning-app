@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { AppDataProvider, useAppData } from '../../src/app/AppData';
 import { PixelCat } from '../../src/ui/PixelCat';
-import { ACTION_MS, ACT_AFTER_MIN_MS } from '../../src/ui/pixelCatPlan';
+import { ACTION_MS, ACT_AFTER_MIN_MS, MIN_TRAVEL_MS } from '../../src/ui/pixelCatPlan';
 import { QuizDB } from '../../src/storage/db';
 import { updateSettings } from '../../src/storage/repo';
 
@@ -17,8 +17,14 @@ const mulberry = (seed: number) => () => {
 };
 const FAKE = ['setTimeout', 'clearTimeout', 'performance', 'Date'] as const;
 
+/** Vùng chơi với cửa sổ 800×600, k = 3: maxX = 800-150, maxY = 600-150+54. */
+const MAX_X = 650;
+const MAX_Y = 504;
+
 beforeEach(() => {
   document.documentElement.classList.remove('reduce-motion');
+  window.innerWidth = 800;
+  window.innerHeight = 600;
   vi.useFakeTimers({ toFake: [...FAKE] });
 });
 
@@ -28,6 +34,13 @@ afterEach(() => {
 });
 
 const cats = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>('.pcat')];
+const poses = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>('.pcat-pos')];
+const xy = (e: HTMLElement) => {
+  const m = /translate\((-?[\d.e+-]+)px(?:,\s*(-?[\d.e+-]+)px)?\)/.exec(e.style.transform);
+  if (!m) throw new Error(`transform lạ: ${e.style.transform}`);
+  return { x: Number(m[1]), y: Number(m[2] ?? 0) };
+};
+const ball = (c: HTMLElement) => c.querySelector<HTMLElement>('.pcat-ball')!;
 const states = (c: HTMLElement) => cats(c).map((e) => e.dataset.state);
 const wait = (ms: number) =>
   act(() => {
@@ -49,19 +62,33 @@ const setHidden = (hidden: boolean) => {
 };
 
 describe('PixelCat', () => {
-  it('hiện 2 con (rng thấp) hoặc 3 con (rng cao), đều ở trạng thái idle, ẩn khỏi trình đọc màn hình', () => {
+  it('hiện 2 con (rng thấp) hoặc 3 con (rng cao) trong lớp phủ toàn màn hình, kèm cuộn len, đều idle, ẩn khỏi trình đọc màn hình', () => {
     const two = render(<PixelCat rng={() => 0} />);
     expect(cats(two.container)).toHaveLength(2);
     expect(states(two.container)).toEqual(['idle', 'idle']);
     const root = two.container.firstElementChild as HTMLElement;
+    expect(root.className).toContain('pcat-layer');
     expect(root.getAttribute('aria-hidden')).toBe('true');
     expect(root.className).toContain('pointer-events-none');
-    expect(two.container.querySelector('.pcat-yarn')).not.toBeNull();
+    expect(poses(two.container)).toHaveLength(2);
+    expect(root.querySelector('.pcat-ball .pcat-yarn')).not.toBeNull();
+    expect(ball(two.container).dataset.kick).toBe('0');
+    expect(two.container.querySelector('.pcat-row')).toBeNull();
     two.unmount();
 
     const three = render(<PixelCat rng={() => 0.9} />);
     expect(cats(three.container)).toHaveLength(3);
     expect(cats(three.container)[2]!.className).toContain('pcat-third');
+    expect(cats(three.container)[0]!.className).not.toContain('pcat-third');
+  });
+
+  it('đặt mèo và cuộn len ở điểm ngẫu nhiên trong vùng chơi (theo cỡ cửa sổ)', () => {
+    const { container } = render(<PixelCat rng={() => 0.45} />);
+    for (const e of [...poses(container), ball(container)]) {
+      expect(xy(e).x).toBeCloseTo(0.45 * MAX_X);
+      expect(xy(e).y).toBeCloseTo(0.45 * MAX_Y);
+    }
+    expect(poses(container).every((e) => e.style.transitionDuration === '0ms')).toBe(true);
   });
 
   it('không hiện khi show=false hoặc khi bật giảm chuyển động', () => {
@@ -71,6 +98,7 @@ describe('PixelCat', () => {
     document.documentElement.classList.add('reduce-motion');
     const b = render(<PixelCat rng={() => 0} />);
     expect(b.container.firstElementChild).toBeNull();
+    expect(b.container.querySelector('.pcat-layer')).toBeNull();
   });
 
   it('không hiện thì không đặt timer nào', () => {
@@ -82,7 +110,7 @@ describe('PixelCat', () => {
     const r = { v: 0 };
     const { container } = render(<PixelCat rng={() => r.v} />);
     expect(vi.getTimerCount()).toBe(1);
-    r.v = 0.2; // dải liếm 1
+    r.v = 0.1; // dải liếm 1
     wait(ACT_AFTER_MIN_MS - 100);
     expect(states(container)).toEqual(['idle', 'idle']);
     until(() => states(container)[0] === 'lick1');
@@ -92,44 +120,105 @@ describe('PixelCat', () => {
   it('liếm lông: đặt biến khung hình của sheet Licking1 (5 khung, chạy một lần), hết thì về idle', () => {
     const r = { v: 0 };
     const { container } = render(<PixelCat rng={() => r.v} />);
-    r.v = 0.2;
+    r.v = 0.1;
     until(() => states(container)[0] === 'lick1');
     const lead = cats(container)[0]!;
     expect(lead.className).toContain('pcat-once');
     expect(lead.style.getPropertyValue('--frames')).toBe('5');
     expect(lead.style.getPropertyValue('--steps')).toBe('4');
     expect(lead.style.backgroundImage).toContain('Licking1');
-    r.v = 0.999; // lần sau chỉ chơi, chưa tới trong thời gian chờ dưới đây
+    r.v = 0.9; // lần sau đuổi len, chưa tới trong thời gian chờ dưới đây
     wait(ACTION_MS.lick1 + 100);
     expect(states(container)).toEqual(['idle', 'idle']);
   });
 
-  it('chơi len: idle → play (data-play=1, sheet Run lặp) → con dẫn đầu vồ (data-bounce=1), con kia về idle → idle', () => {
-    const r = { v: 0 };
+  it('chạy nhảy: idle → roam (đích mới, transition = thời gian chạy, có .pcat-hop, quay mặt đúng) → idle; .pcat-pos giữ nguyên node', () => {
+    const r = { v: 0.45 }; // 2 con, đặt ở x=292.5, mặt phải, speed 155
     const { container } = render(<PixelCat rng={() => r.v} />);
-    const row = container.querySelector('.pcat-row')!;
-    const yarn = container.querySelector('.pcat-yarn')!;
-    expect(row.hasAttribute('data-play')).toBe(false);
-    expect(yarn.getAttribute('data-bounce')).toBe('0');
-    r.v = 0.9; // dải play
-    until(() => states(container).join() === 'play,play');
-    expect(row.getAttribute('data-play')).toBe('1');
+    const pos = poses(container)[0]!;
+    const before = xy(pos);
+    expect(pos.parentElement).toBe(container.firstElementChild);
+    expect(container.querySelectorAll('.pcat-hop')).toHaveLength(0);
+    expect(container.querySelector<HTMLElement>('.pcat-flip')!.style.getPropertyValue('--face')).toBe('1');
+    r.v = 0.35; // dải roam; đích (227.5, 176.4) nằm bên trái
+    until(() => states(container)[0] === 'roam');
+    expect(poses(container)[0]).toBe(pos); // cùng node DOM → CSS transition không bị reset
+    const to = xy(pos);
+    expect(to.x).toBeCloseTo(0.35 * MAX_X);
+    expect(to.y).toBeCloseTo(0.35 * MAX_Y);
+    const dur = Math.max(MIN_TRAVEL_MS, (Math.hypot(to.x - before.x, to.y - before.y) / 155) * 1000);
+    expect(pos.style.transitionDuration).toBe(`${Math.round(dur)}ms`);
+    expect(container.querySelectorAll('.pcat-hop')).toHaveLength(2);
+    expect(pos.querySelector('.pcat-hop .pcat')).not.toBeNull();
     expect(cats(container)[0]!.style.backgroundImage).toContain('Run');
-    expect(cats(container)[0]!.className).toContain('pcat-loop');
-    expect(yarn.getAttribute('data-bounce')).toBe('0');
+    expect(pos.querySelector<HTMLElement>('.pcat-flip')!.style.getPropertyValue('--face')).toBe('-1');
+
+    r.v = 0.999999; // sau khi tới nơi: lần sau chỉ đuổi len, chưa tới trong thời gian chờ
+    until(() => states(container)[0] !== 'roam');
+    expect(states(container)[0]).toBe('idle');
+    expect(poses(container)[0]).toBe(pos);
+    expect(xy(pos)).toEqual(to); // đứng yên ở đích
+    expect(pos.style.transitionDuration).toBe('0ms');
+    expect(container.querySelectorAll('.pcat-hop')).toHaveLength(0);
+    expect(pos.querySelector<HTMLElement>('.pcat-flip')!.style.getPropertyValue('--face')).toBe('-1');
+  });
+
+  it('đuổi len: idle → chase (tới cạnh cuộn len) → pounce → đá cuộn len (data-kick +1, vị trí đổi) → idle', () => {
+    const r = { v: 0.45 };
+    const { container } = render(<PixelCat rng={() => r.v} />);
+    const b = ball(container);
+    const rest = xy(b);
+    r.v = 0.9; // dải chase, bên phải len; sau cú đá cũng là đích ngẫu nhiên (585, 453.6)
+    until(() => states(container)[0] === 'chase');
+    expect(xy(poses(container)[0]!).x).toBeCloseTo(rest.x + 20);
+    expect(xy(poses(container)[0]!).y).toBeCloseTo(rest.y);
+    expect(container.querySelectorAll('.pcat-hop')).toHaveLength(2);
+    expect(b.dataset.kick).toBe('0');
+    expect(xy(b)).toEqual(rest);
 
     until(() => states(container)[0] === 'pounce');
-    expect(states(container)).toEqual(['pounce', 'idle']);
-    expect(yarn.getAttribute('data-bounce')).toBe('1');
-    expect(row.hasAttribute('data-play')).toBe(false);
+    expect(b.dataset.kick).toBe('1'); // hai con cùng vồ một lúc vẫn chỉ đá một lần
+    expect(b.dataset.moving).toBe('1');
+    expect(xy(b).x).toBeCloseTo(0.9 * MAX_X);
+    expect(xy(b).y).toBeCloseTo(0.9 * MAX_Y);
+    expect(Number.parseInt(b.style.transitionDuration)).toBeGreaterThanOrEqual(900);
+    expect(Number.parseInt(b.style.transitionDuration)).toBeLessThanOrEqual(2200);
+    expect(container.querySelector('.pcat-yarn')!.getAttribute('data-moving')).toBe('1');
+    expect(container.querySelectorAll('.pcat-hop')).toHaveLength(0);
 
-    until(() => states(container).join() === 'idle,idle');
-    expect(yarn.getAttribute('data-bounce')).toBe('0');
-    expect(row.hasAttribute('data-play')).toBe(false);
+    r.v = 0.2; // sau đó chỉ liếm/meo, không đuổi nữa
+    until(() => states(container)[0] === 'idle');
+    expect(b.dataset.kick).toBe('1');
+  });
+
+  it('đổi trạng thái không làm mới node .pcat-pos nhưng làm mới sprite .pcat (hoạt họa chạy lại)', () => {
+    const r = { v: 0.45 };
+    const { container } = render(<PixelCat rng={() => r.v} />);
+    const pos = poses(container)[0]!;
+    const sprite = cats(container)[0]!;
+    r.v = 0.1; // liếm 1
+    until(() => states(container)[0] === 'lick1');
+    expect(poses(container)[0]).toBe(pos);
+    expect(cats(container)[0]).not.toBe(sprite);
+  });
+
+  it('đổi cỡ cửa sổ: kẹp mèo và cuộn len vào vùng chơi mới', () => {
+    const { container } = render(<PixelCat rng={() => 0.9} />);
+    expect(xy(poses(container)[0]!).x).toBeCloseTo(0.9 * MAX_X);
+    window.innerWidth = 400;
+    window.innerHeight = 300;
+    act(() => {
+      fireEvent(window, new Event('resize'));
+    });
+    for (const e of [...poses(container), ball(container)]) {
+      expect(xy(e).x).toBeLessThanOrEqual(250);
+      expect(xy(e).y).toBeLessThanOrEqual(204);
+    }
+    expect(vi.getTimerCount()).toBe(1);
   });
 
   it('nằm nghỉ: idle → settle → sleep (thở nhẹ) → wake lần lượt theo napMs → idle', () => {
-    const { container } = render(<PixelCat rng={() => 0} />); // roll 0 → settle
+    const { container } = render(<PixelCat rng={() => 0} />); // rng 0 → settle
     until(() => states(container).join() === 'settle,settle');
     expect(cats(container)[0]!.style.backgroundImage).toContain('Laying');
     until(() => states(container).join() === 'sleep,sleep');
@@ -139,7 +228,9 @@ describe('PixelCat', () => {
     until(() => states(container).join() === 'wake,sleep');
     expect(cats(container)[0]!.style.backgroundImage).toContain('Stretching');
     until(() => states(container).join() === 'wake,wake' || states(container).join() === 'idle,wake');
-    until(() => states(container).join() === 'idle,idle');
+    // con sau dậy xong về idle; con đầu đã ra khỏi chuỗi ngủ từ trước (rảnh 1,2 s lại nằm tiếp vì rng 0)
+    until(() => states(container)[1] === 'idle');
+    expect(['idle', 'settle']).toContain(states(container)[0]);
   });
 
   it('cuộn trang không ảnh hưởng gì: không listener scroll, không rAF, trạng thái và timer giữ nguyên', () => {
@@ -161,7 +252,6 @@ describe('PixelCat', () => {
     expect(states(container)).toEqual(before);
     expect(vi.getTimerCount()).toBe(timers);
     expect(raf).not.toHaveBeenCalled();
-    expect(container.querySelector('.pcat-row')!.getAttribute('style') ?? '').not.toContain('--roll');
     add.mockRestore();
     raf.mockRestore();
     delete (window as unknown as Record<string, unknown>).scrollY;
@@ -177,6 +267,14 @@ describe('PixelCat', () => {
       const now = states(container).join();
       if (now !== last) changes++;
       last = now;
+      // luôn nằm trong vùng chơi dù chạy bao lâu
+      for (const e of [...poses(container), ball(container)]) {
+        const p = xy(e);
+        expect(p.x).toBeGreaterThanOrEqual(0);
+        expect(p.x).toBeLessThanOrEqual(MAX_X);
+        expect(p.y).toBeGreaterThanOrEqual(0);
+        expect(p.y).toBeLessThanOrEqual(MAX_Y);
+      }
     }
     expect(changes).toBeGreaterThan(10); // tự chạy liên tục dù không ai cuộn
   });
@@ -215,7 +313,7 @@ describe('PixelCat', () => {
       wait(60_000);
       expect(states(container)).toEqual(['idle', 'idle']);
       expect(vi.getTimerCount()).toBe(0);
-      setHidden(false); // tới hạn từ lâu: bước ngay một lần (roll 0 → settle)
+      setHidden(false); // tới hạn từ lâu: bước ngay một lần (rng 0 → settle)
       expect(states(container)).toEqual(['settle', 'settle']);
       expect(vi.getTimerCount()).toBe(1);
       unmount();
@@ -265,7 +363,7 @@ describe('PixelCat theo cài đặt ứng dụng', () => {
     await updateSettings(db, { showDecor: false });
     const { container } = mount();
     await act(() => refresh()); // đợi nạp xong cài đặt rồi mới kiểm
-    expect(container.querySelector('.pcat-row')).toBeNull();
+    expect(container.querySelector('.pcat-layer')).toBeNull();
     await updateSettings(db, { showDecor: true });
     await act(() => refresh());
     expect(cats(container)).toHaveLength(2);
@@ -275,7 +373,7 @@ describe('PixelCat theo cài đặt ứng dụng', () => {
     await updateSettings(db, { showFx: false });
     const { container } = mount();
     await act(() => refresh()); // đợi nạp xong cài đặt rồi mới kiểm
-    expect(container.querySelector('.pcat-row')).toBeNull();
+    expect(container.querySelector('.pcat-layer')).toBeNull();
     await updateSettings(db, { showFx: true });
     await act(() => refresh());
     expect(cats(container)).toHaveLength(2);
