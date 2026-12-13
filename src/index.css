@@ -628,3 +628,8 @@ body {
   pointer-events: auto;
   cursor: pointer;
 }
+
+@keyframes autonext-fill {
+  from { width: 0; }
+  to { width: 100%; }
+}
