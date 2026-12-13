@@ -1,19 +1,13 @@
-import type { ImportItem, Question } from '../domain/types';
+import type { ImportItem, PreviousResult, Question } from '../domain/types';
 import raw from './expandedQuestions.json';
 
-type ExpandedRow = Question & { previousResult?: null };
+type SlideRow = Question & { previousResult: PreviousResult };
 
-export const EXPANDED_TITLE = 'Câu hỏi mở rộng – Kinh tế chính trị Mác – Lênin';
+export const EXPANDED_TITLE = 'Câu hỏi từ slide bài giảng – Kinh tế chính trị Mác – Lênin';
 
-/** Tổng số câu trong bộ mở rộng. */
-export const EXPANDED_COUNT = (raw as ExpandedRow[]).length;
-
-/** Toàn bộ câu hỏi mở rộng dạng ImportItem. */
+/** Bộ câu hỏi soạn từ 6 slide bài giảng (id cố định ext-ktct-NNN). */
 export function expandedItems(): ImportItem[] {
-  return (raw as ExpandedRow[]).map(({ previousResult, ...question }) => ({
-    question,
-    previousResult: previousResult ?? null,
-  }));
+  return (raw as SlideRow[]).map(({ previousResult, ...question }) => ({ question, previousResult }));
 }
 
 /** Chỉ giữ câu chưa có trong thư viện (theo fingerprint hoặc id). */

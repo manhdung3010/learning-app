@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { useAppData } from '../../app/AppData';
 import { navigate } from '../../app/route';
-import { newSeedItems, seedItems, SEED_TITLE } from '../../data/seed';
+import { docItems, DOC_SCOPE_NOTE, DOC_TITLE, newDocItems } from '../../data/doc';
 import { EXPANDED_TITLE, expandedItems, newExpandedItems } from '../../data/expanded';
+import { newSeedItems, seedItems, SEED_TITLE } from '../../data/seed';
 import { todayString } from '../../domain/dates';
+import type { ImportItem } from '../../domain/types';
 import { addQuestions } from '../../storage/repo';
 import { Button, Card } from '../../ui/Clay';
 import { Confetti } from '../../ui/Confetti';
@@ -53,177 +55,172 @@ function DocRow({ title, url }: { title: string; url: string }) {
   );
 }
 
-export function ImportScreen() {
+interface QuestionSetCardProps {
+  title: string;
+  subtitle: string;
+  items: ImportItem[];
+  pickNew: (fingerprints: Set<string>, ids: Set<string>) => ImportItem[];
+  buttonVariant: 'orange' | 'primary';
+  doneAlreadyMsg: string;
+  onAdded: () => void;
+}
+
+/** Một bộ câu hỏi: trạng thái đã nạp, nút nạp, thông báo kết quả. */
+function QuestionSetCard({
+  title,
+  subtitle,
+  items,
+  pickNew,
+  buttonVariant,
+  doneAlreadyMsg,
+  onAdded,
+}: QuestionSetCardProps) {
   const { db, questions, loading, error: dataError, refresh } = useAppData();
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [added, setAdded] = useState(0);
 
-  // Seed state
-  const [seedLoading, setSeedLoading] = useState(false);
-  const [seedDone, setSeedDone] = useState(false);
-  const [seedError, setSeedError] = useState<string | null>(null);
-  const [addedCount, setAddedCount] = useState(0);
+  const fingerprints = new Set(questions.map((q) => q.fingerprint));
+  const ids = new Set(questions.map((q) => q.id));
+  const loaded = items.length > 0 && items.every((i) => ids.has(i.question.id));
 
-  // Expanded state
-  const [extLoading, setExtLoading] = useState(false);
-  const [extDone, setExtDone] = useState(false);
-  const [extError, setExtError] = useState<string | null>(null);
-  const [extAddedCount, setExtAddedCount] = useState(0);
-
-  const existing = new Set(questions.map((q) => q.fingerprint));
-  const existingIds = new Set(questions.map((q) => q.id));
-  const seedLoaded = seedItems().every((i) => existingIds.has(i.question.id));
-  const extLoaded = expandedItems().every((i) => existingIds.has(i.question.id));
-
-  async function loadSeed() {
-    setSeedLoading(true);
-    setSeedError(null);
+  async function load() {
+    setBusy(true);
+    setError(null);
     try {
-      const items = newSeedItems(existing, existingIds);
-      if (items.length === 0) {
-        setSeedError('Bộ đề thi đã có đầy đủ trong thư viện.');
+      const fresh = pickNew(fingerprints, ids);
+      if (fresh.length === 0) {
+        setError(doneAlreadyMsg);
         return;
       }
-      await addQuestions(db, items, todayString());
+      await addQuestions(db, fresh, todayString());
       await refresh();
-      setAddedCount(items.length);
-      setSeedDone(true);
+      setAdded(fresh.length);
+      setDone(true);
+      onAdded();
     } catch (e) {
-      setSeedError(e instanceof Error ? e.message : 'Không nạp được bộ đề.');
+      setError(e instanceof Error ? e.message : 'Không nạp được bộ câu hỏi.');
     } finally {
-      setSeedLoading(false);
-    }
-  }
-
-  async function loadExpanded() {
-    setExtLoading(true);
-    setExtError(null);
-    try {
-      const items = newExpandedItems(existing, existingIds);
-      if (items.length === 0) {
-        setExtError('Bộ câu hỏi mở rộng đã có đầy đủ trong thư viện.');
-        return;
-      }
-      await addQuestions(db, items, todayString());
-      await refresh();
-      setExtAddedCount(items.length);
-      setExtDone(true);
-    } catch (e) {
-      setExtError(e instanceof Error ? e.message : 'Không nạp được bộ câu hỏi mở rộng.');
-    } finally {
-      setExtLoading(false);
+      setBusy(false);
     }
   }
 
   return (
+    <Card className="space-y-3">
+      <div className="flex items-start justify-between gap-2">
+        <div className="space-y-0.5">
+          <p className="font-black">{title}</p>
+          <p className="text-sm font-bold text-ink-soft">{subtitle}</p>
+        </div>
+        <span
+          className={`shrink-0 rounded-full px-3 py-1 text-xs font-extrabold ${
+            loaded ? 'bg-ok-bg' : 'bg-surface-2 text-ink-soft'
+          }`}
+        >
+          {loaded ? '✓ Đã nạp' : 'Chưa nạp'}
+        </span>
+      </div>
+
+      {done ? (
+        <div className="space-y-2">
+          <ModalArt keyword="thanks" />
+          <p className="text-center font-black">Đã thêm {added} câu vào thư viện!</p>
+          <Button variant="primary" className="w-full" onClick={() => navigate('/practice')}>
+            Luyện tập ngay
+          </Button>
+        </div>
+      ) : loaded ? (
+        <Button variant="soft" className="w-full" onClick={() => navigate('/library')}>
+          <Icon name="book" className="size-4" /> Xem trong thư viện
+        </Button>
+      ) : items.length === 0 ? (
+        <Button variant="soft" className="w-full" disabled>
+          Chưa có câu hỏi
+        </Button>
+      ) : (
+        <>
+          <Button
+            variant={buttonVariant}
+            className="w-full"
+            disabled={busy || loading || !!dataError}
+            onClick={() => void load()}
+          >
+            <Icon name="download" className="size-4" />
+            {busy ? 'Đang nạp…' : `Nạp ${items.length} câu vào thư viện`}
+          </Button>
+          {error && (
+            <p role="alert" className="rounded-2xl bg-bad-bg p-3 text-sm font-bold">
+              {error}
+            </p>
+          )}
+        </>
+      )}
+    </Card>
+  );
+}
+
+export function ImportScreen() {
+  const [celebrate, setCelebrate] = useState(false);
+  const seed = seedItems();
+  const slide = expandedItems();
+  const doc = docItems();
+
+  return (
     <div className="space-y-6 pb-8">
-      {(seedDone || extDone) && <Confetti />}
+      {celebrate && <Confetti />}
       <h1 className="text-2xl font-black">Tài nguyên học tập</h1>
 
-      {/* ── Bộ câu hỏi thi ── */}
+      {/* ── Bộ 1: đề cũ ── */}
       <section className="space-y-3">
         <div className="flex items-center gap-2">
           <Icon name="timer" className="size-5 text-primary" />
-          <h2 className="text-lg font-black">Bộ câu hỏi thi</h2>
+          <h2 className="text-lg font-black">Bộ 1 · Đề thi cũ</h2>
         </div>
-        <Card className="space-y-3">
-          <div className="flex items-start justify-between gap-2">
-            <div className="space-y-0.5">
-              <p className="font-black">{SEED_TITLE}</p>
-              <p className="text-sm font-bold text-ink-soft">{seedItems().length} câu trắc nghiệm · 6 chương</p>
-            </div>
-            <span
-              className={`shrink-0 rounded-full px-3 py-1 text-xs font-extrabold ${
-                seedLoaded ? 'bg-ok-bg' : 'bg-surface-2 text-ink-soft'
-              }`}
-            >
-              {seedLoaded ? '✓ Đã nạp' : 'Chưa nạp'}
-            </span>
-          </div>
-
-          {seedDone ? (
-            <div className="space-y-2">
-              <ModalArt keyword="thanks" />
-              <p className="text-center font-black">Đã thêm {addedCount} câu vào thư viện!</p>
-              <Button variant="primary" className="w-full" onClick={() => navigate('/practice')}>
-                Luyện tập ngay
-              </Button>
-            </div>
-          ) : seedLoaded ? (
-            <Button variant="soft" className="w-full" onClick={() => navigate('/library')}>
-              <Icon name="book" className="size-4" /> Xem trong thư viện
-            </Button>
-          ) : (
-            <>
-              <Button
-                variant="orange"
-                className="w-full"
-                disabled={seedLoading || loading || !!dataError}
-                onClick={() => void loadSeed()}
-              >
-                <Icon name="download" className="size-4" />
-                {seedLoading ? 'Đang nạp…' : `Nạp ${seedItems().length} câu vào thư viện`}
-              </Button>
-              {seedError && (
-                <p role="alert" className="rounded-2xl bg-bad-bg p-3 text-sm font-bold">
-                  {seedError}
-                </p>
-              )}
-            </>
-          )}
-        </Card>
+        <QuestionSetCard
+          title={SEED_TITLE}
+          subtitle={`${seed.length} câu trắc nghiệm · đề thi các năm trước`}
+          items={seed}
+          pickNew={newSeedItems}
+          buttonVariant="orange"
+          doneAlreadyMsg="Bộ đề thi cũ đã có đầy đủ trong thư viện."
+          onAdded={() => setCelebrate(true)}
+        />
       </section>
 
-      {/* ── Bộ câu hỏi mở rộng ── */}
+      {/* ── Bộ 2: từ slide ── */}
       <section className="space-y-3">
         <div className="flex items-center gap-2">
-          <Icon name="plus" className="size-5 text-primary" />
-          <h2 className="text-lg font-black">Bộ câu hỏi mở rộng</h2>
+          <Icon name="grid" className="size-5 text-primary" />
+          <h2 className="text-lg font-black">Bộ 2 · Câu hỏi từ slide</h2>
         </div>
-        <Card className="space-y-3">
-          <div className="flex items-start justify-between gap-2">
-            <div className="space-y-0.5">
-              <p className="font-black">{EXPANDED_TITLE}</p>
-              <p className="text-sm font-bold text-ink-soft">{expandedItems().length} câu · 6 chương · từ slide bài giảng</p>
-            </div>
-            <span
-              className={`shrink-0 rounded-full px-3 py-1 text-xs font-extrabold ${
-                extLoaded ? 'bg-ok-bg' : 'bg-surface-2 text-ink-soft'
-              }`}
-            >
-              {extLoaded ? '✓ Đã nạp' : 'Chưa nạp'}
-            </span>
-          </div>
+        <QuestionSetCard
+          title={EXPANDED_TITLE}
+          subtitle={`${slide.length} câu · 6 chương · soạn từ slide bài giảng`}
+          items={slide}
+          pickNew={newExpandedItems}
+          buttonVariant="primary"
+          doneAlreadyMsg="Bộ câu hỏi từ slide đã có đầy đủ trong thư viện."
+          onAdded={() => setCelebrate(true)}
+        />
+      </section>
 
-          {extDone ? (
-            <div className="space-y-2">
-              <ModalArt keyword="thanks" />
-              <p className="text-center font-black">Đã thêm {extAddedCount} câu vào thư viện!</p>
-              <Button variant="primary" className="w-full" onClick={() => navigate('/practice')}>
-                Luyện tập ngay
-              </Button>
-            </div>
-          ) : extLoaded ? (
-            <Button variant="soft" className="w-full" onClick={() => navigate('/library')}>
-              <Icon name="book" className="size-4" /> Xem trong thư viện
-            </Button>
-          ) : (
-            <>
-              <Button
-                variant="primary"
-                className="w-full"
-                disabled={extLoading || loading || !!dataError}
-                onClick={() => void loadExpanded()}
-              >
-                <Icon name="download" className="size-4" />
-                {extLoading ? 'Đang nạp…' : `Nạp ${expandedItems().length} câu mở rộng`}
-              </Button>
-              {extError && (
-                <p role="alert" className="rounded-2xl bg-bad-bg p-3 text-sm font-bold">
-                  {extError}
-                </p>
-              )}
-            </>
-          )}
-        </Card>
+      {/* ── Bộ 3: từ tài liệu PDF ── */}
+      <section className="space-y-3">
+        <div className="flex items-center gap-2">
+          <Icon name="book" className="size-5 text-primary" />
+          <h2 className="text-lg font-black">Bộ 3 · Câu hỏi từ trích đoạn tài liệu PDF</h2>
+        </div>
+        <QuestionSetCard
+          title={DOC_TITLE}
+          subtitle={`${doc.length} câu · 6 chương · soạn từ trích đoạn PDF, chưa phủ hết giáo trình`}
+          items={doc}
+          pickNew={newDocItems}
+          buttonVariant="primary"
+          doneAlreadyMsg="Bộ câu hỏi từ tài liệu PDF đã có đầy đủ trong thư viện."
+          onAdded={() => setCelebrate(true)}
+        />
+        <p className="text-xs font-bold text-ink-soft">{DOC_SCOPE_NOTE}</p>
       </section>
 
       {/* ── Tài liệu ── */}
@@ -234,8 +231,8 @@ export function ImportScreen() {
         </div>
         <p className="text-sm font-bold text-ink-soft">6 chương · bấm để mở PDF</p>
         <ul className="space-y-2">
-          {STUDY_DOCS.map((doc) => (
-            <DocRow key={doc.id} title={doc.title} url={doc.url} />
+          {STUDY_DOCS.map((d) => (
+            <DocRow key={d.id} title={d.title} url={d.url} />
           ))}
         </ul>
       </section>
@@ -248,8 +245,8 @@ export function ImportScreen() {
         </div>
         <p className="text-sm font-bold text-ink-soft">6 bộ slide · bấm để mở PDF</p>
         <ul className="space-y-2">
-          {SLIDES.map((slide) => (
-            <DocRow key={slide.id} title={slide.title} url={slide.url} />
+          {SLIDES.map((s) => (
+            <DocRow key={s.id} title={s.title} url={s.url} />
           ))}
         </ul>
       </section>

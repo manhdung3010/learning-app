@@ -1,0 +1,752 @@
+[
+  {
+    "text": "Vì sao hệ thống cơ sở vật chất - kỹ thuật được xây dựng theo mô hình công nghiệp hoá của Liên Xô dần trở thành lực cản khi khoa học - kỹ thuật tiến bộ?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Vì hệ thống ở trình độ cơ khí hoá không thích ứng được, kìm hãm việc ứng dụng tiến bộ kỹ thuật mới"
+      },
+      {
+        "id": "b",
+        "text": "Vì hệ thống chủ yếu tập trung vào nông nghiệp và công nghiệp nhẹ nên quy mô sản xuất quá nhỏ"
+      },
+      {
+        "id": "c",
+        "text": "Vì hệ thống phụ thuộc hoàn toàn vào vốn và công nghệ nhập khẩu từ các nước tư bản phát triển"
+      },
+      {
+        "id": "d",
+        "text": "Vì hệ thống không xây dựng được ngành cơ khí, chế tạo máy nên không tạo ra tư liệu sản xuất"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Cơ sở vật chất - kỹ thuật to lớn ở trình độ cơ khí hoá không thích ứng với tiến bộ khoa học - kỹ thuật, cộng với cơ chế kế hoạch hoá tập trung mệnh lệnh duy trì quá lâu gây trì trệ."
+  },
+  {
+    "text": "Chiến lược công nghiệp hoá của Nhật Bản và các nước công nghiệp mới (NICs) như Hàn Quốc, Singapore thực chất là chiến lược nào?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Công nghiệp hoá tuần tự, ưu tiên phát triển công nghiệp nặng bằng cơ chế kế hoạch hoá tập trung"
+      },
+      {
+        "id": "b",
+        "text": "Công nghiệp hoá rút ngắn, đẩy mạnh xuất khẩu, phát triển sản xuất trong nước thay thế hàng nhập khẩu"
+      },
+      {
+        "id": "c",
+        "text": "Công nghiệp hoá tự phát dựa trên cạnh tranh tự do, khai thác tài nguyên và bán nguyên liệu thô"
+      },
+      {
+        "id": "d",
+        "text": "Công nghiệp hoá khép kín, dựa hoàn toàn vào nguồn lực nội địa và hạn chế tiếp nhận công nghệ ngoài"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Nhật Bản và NICs theo con đường mới: công nghiệp hoá rút ngắn, đẩy mạnh xuất khẩu, thay thế hàng nhập khẩu, tận dụng khoa học - công nghệ của nước đi trước và thu hút nguồn lực bên ngoài."
+  },
+  {
+    "text": "Nhờ chiến lược công nghiệp hoá phù hợp, Nhật Bản và các nước NICs thực hiện thành công công nghiệp hoá, hiện đại hoá trong khoảng thời gian trung bình là bao lâu?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Khoảng 5 - 10 năm"
+      },
+      {
+        "id": "b",
+        "text": "Khoảng 10 - 15 năm"
+      },
+      {
+        "id": "c",
+        "text": "Khoảng 20 - 30 năm"
+      },
+      {
+        "id": "d",
+        "text": "Khoảng 40 - 50 năm"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Trong một khoảng thời gian ngắn, trung bình khoảng 20 - 30 năm, các nước này đã hoàn thành công nghiệp hoá, hiện đại hoá."
+  },
+  {
+    "text": "Con đường tiếp thu khoa học - công nghệ bằng cách đầu tư nghiên cứu, chế tạo và hoàn thiện dần trình độ công nghệ từ thấp đến cao có đặc điểm nổi bật nào?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Đòi hỏi nhiều vốn, ngoại tệ và luôn bị phụ thuộc vào nước ngoài"
+      },
+      {
+        "id": "b",
+        "text": "Vừa đảm bảo đi tắt, vừa bám đuổi các nước phát triển hơn một cách vững chắc"
+      },
+      {
+        "id": "c",
+        "text": "Diễn ra nhanh chóng, ít rủi ro nhờ mua trọn gói công nghệ hiện đại có sẵn"
+      },
+      {
+        "id": "d",
+        "text": "Thường diễn ra trong thời gian dài và tổn thất nhiều trong quá trình thử nghiệm"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Con đường thứ nhất (tự nghiên cứu, chế tạo từ thấp lên cao) thường mất thời gian dài và tổn thất nhiều trong quá trình thử nghiệm."
+  },
+  {
+    "text": "Con đường tiếp nhận chuyển giao công nghệ hiện đại từ nước phát triển hơn có hạn chế nào?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Đòi hỏi nhiều vốn và ngoại tệ, đồng thời luôn chịu sự phụ thuộc vào nước ngoài"
+      },
+      {
+        "id": "b",
+        "text": "Tốn nhiều thời gian và tổn thất lớn do phải tự thử nghiệm từng bước"
+      },
+      {
+        "id": "c",
+        "text": "Chỉ áp dụng được cho công nghệ truyền thống, không tiếp cận được công nghệ hiện đại"
+      },
+      {
+        "id": "d",
+        "text": "Không giúp rút ngắn khoảng cách vì phải tự chế tạo lại toàn bộ thiết bị"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Tiếp nhận chuyển giao công nghệ một mặt cần nhiều vốn và ngoại tệ, mặt khác luôn phụ thuộc vào nước ngoài."
+  },
+  {
+    "text": "Con đường nào được Nhật Bản và các nước NICs lựa chọn để tiếp thu và phát triển khoa học - công nghệ?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Chỉ tập trung nhập khẩu công nghệ hiện đại để nhanh chóng đạt trình độ của nước tiên tiến"
+      },
+      {
+        "id": "b",
+        "text": "Xây dựng chiến lược khoa học - công nghệ nhiều tầng, kết hợp công nghệ truyền thống và hiện đại, vừa nghiên cứu chế tạo vừa tiếp nhận chuyển giao"
+      },
+      {
+        "id": "c",
+        "text": "Chỉ đầu tư nghiên cứu, chế tạo trong nước và từng bước hoàn thiện công nghệ từ thấp đến cao"
+      },
+      {
+        "id": "d",
+        "text": "Chỉ giữ nguyên công nghệ truyền thống và phát huy tối đa lao động thủ công giá rẻ"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Nhật Bản và NICs dùng con đường thứ ba: chiến lược khoa học - công nghệ nhiều tầng, kết hợp truyền thống - hiện đại, vừa tự nghiên cứu vừa tiếp nhận chuyển giao."
+  },
+  {
+    "text": "Hội nhập kinh tế quốc tế của một quốc gia được hiểu là gì?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Quá trình quốc gia mở cửa hoàn toàn thị trường và bãi bỏ mọi quy định bảo hộ trong nước"
+      },
+      {
+        "id": "b",
+        "text": "Quá trình quốc gia chỉ tham gia các tổ chức kinh tế quốc tế để thu hút viện trợ phát triển"
+      },
+      {
+        "id": "c",
+        "text": "Quá trình quốc gia gắn kết nền kinh tế với kinh tế thế giới trên cơ sở chia sẻ lợi ích và tuân thủ chuẩn mực quốc tế chung"
+      },
+      {
+        "id": "d",
+        "text": "Quá trình quốc gia hoà nhập vào nền kinh tế thế giới bằng cách thống nhất toàn bộ chính sách với nước khác"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Hội nhập kinh tế quốc tế là quá trình gắn kết nền kinh tế với nền kinh tế thế giới dựa trên chia sẻ lợi ích, đồng thời tuân thủ các chuẩn mực quốc tế chung."
+  },
+  {
+    "text": "Điều kiện nào sau đây KHÔNG nằm trong những điều kiện chủ yếu để Việt Nam hội nhập kinh tế quốc tế thành công?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Sự sẵn sàng về tư duy và sự tham gia của toàn xã hội"
+      },
+      {
+        "id": "b",
+        "text": "Sự hoàn thiện và hiệu lực của thể chế, nguồn nhân lực có am hiểu môi trường quốc tế"
+      },
+      {
+        "id": "c",
+        "text": "Nền kinh tế có năng lực sản xuất thực"
+      },
+      {
+        "id": "d",
+        "text": "Việc hội nhập nhanh chóng ở mọi lĩnh vực bằng mọi giá để không bị tụt hậu"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Hội nhập là tất yếu nhưng không phải bằng mọi giá; cần chuẩn bị điều kiện nội bộ và lộ trình tối ưu."
+  },
+  {
+    "text": "Các mức độ hội nhập kinh tế quốc tế cơ bản được sắp xếp từ thấp đến cao theo thứ tự nào?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Thỏa thuận thương mại ưu đãi (PTA), Khu vực mậu dịch tự do (FTA), Liên minh thuế quan (CU), Thị trường chung, Liên minh kinh tế - tiền tệ"
+      },
+      {
+        "id": "b",
+        "text": "Khu vực mậu dịch tự do (FTA), Thỏa thuận thương mại ưu đãi (PTA), Thị trường chung, Liên minh thuế quan (CU), Liên minh kinh tế - tiền tệ"
+      },
+      {
+        "id": "c",
+        "text": "Liên minh thuế quan (CU), Thỏa thuận thương mại ưu đãi (PTA), Khu vực mậu dịch tự do (FTA), Liên minh kinh tế - tiền tệ, Thị trường chung"
+      },
+      {
+        "id": "d",
+        "text": "Thỏa thuận thương mại ưu đãi (PTA), Liên minh thuế quan (CU), Khu vực mậu dịch tự do (FTA), Liên minh kinh tế - tiền tệ, Thị trường chung"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Các mức độ từ thấp đến cao là PTA, FTA, CU, Thị trường chung (thị trường duy nhất), Liên minh kinh tế - tiền tệ."
+  },
+  {
+    "text": "Xét về hình thức, hội nhập kinh tế quốc tế bao gồm những hoạt động nào?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Chỉ gồm hoạt động xuất nhập khẩu hàng hoá và dịch vụ giữa các quốc gia"
+      },
+      {
+        "id": "b",
+        "text": "Toàn bộ hoạt động kinh tế đối ngoại như ngoại thương, đầu tư quốc tế, hợp tác quốc tế, dịch vụ thu ngoại tệ"
+      },
+      {
+        "id": "c",
+        "text": "Chỉ gồm việc ký kết các hiệp định thương mại tự do song phương và đa phương"
+      },
+      {
+        "id": "d",
+        "text": "Chỉ gồm việc thu hút vốn đầu tư trực tiếp nước ngoài vào các khu kinh tế"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Về hình thức, hội nhập là toàn bộ các hoạt động kinh tế đối ngoại với nhiều hình thức đa dạng như ngoại thương, đầu tư quốc tế, hợp tác quốc tế, dịch vụ thu ngoại tệ..."
+  },
+  {
+    "text": "Khi nhận thức về tác động của hội nhập kinh tế quốc tế, cần xác định như thế nào về mặt tích cực và tiêu cực?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Mặt tiêu cực là cơ bản nên cần hạn chế mức độ tham gia hội nhập"
+      },
+      {
+        "id": "b",
+        "text": "Hai mặt có vai trò ngang nhau nên cần cân bằng tuyệt đối khi hoạch định chính sách"
+      },
+      {
+        "id": "c",
+        "text": "Phải thấy rõ cả hai mặt, trong đó mặt thuận lợi, tích cực là cơ bản"
+      },
+      {
+        "id": "d",
+        "text": "Chỉ cần tập trung vào mặt tích cực, còn mặt trái sẽ tự được thị trường điều chỉnh"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Tác động của hội nhập là đa chiều; cần thấy rõ cả tích cực và tiêu cực nhưng coi mặt thuận lợi, tích cực là cơ bản."
+  },
+  {
+    "text": "Về chủ thể tham gia hội nhập kinh tế quốc tế, nhận định nào sau đây đúng?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Nhà nước là chủ thể duy nhất, các thành phần khác chỉ thực hiện theo chỉ đạo"
+      },
+      {
+        "id": "b",
+        "text": "Doanh nghiệp là chủ thể duy nhất, Nhà nước chỉ giữ vai trò giám sát"
+      },
+      {
+        "id": "c",
+        "text": "Người dân giữ vai trò thứ yếu, hội nhập chủ yếu là việc của các tập đoàn lớn"
+      },
+      {
+        "id": "d",
+        "text": "Nhà nước dẫn dắt và hỗ trợ, nhưng doanh nghiệp và doanh nhân là lực lượng nòng cốt, hội nhập là sự nghiệp của toàn dân"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Nhà nước là chủ thể quan trọng nhưng không duy nhất, không thể làm thay các chủ thể khác; doanh nghiệp, doanh nhân là nòng cốt và người dân ở vị trí trung tâm."
+  },
+  {
+    "text": "Thực chất của chiến lược hội nhập kinh tế là gì?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Một kế hoạch tổng thể về phương hướng, mục tiêu và các giải pháp cho hội nhập kinh tế"
+      },
+      {
+        "id": "b",
+        "text": "Một danh mục các hiệp định thương mại mà quốc gia cam kết ký kết trong một nhiệm kỳ"
+      },
+      {
+        "id": "c",
+        "text": "Một bộ quy tắc buộc mọi doanh nghiệp phải áp dụng khi tham gia thị trường quốc tế"
+      },
+      {
+        "id": "d",
+        "text": "Một chương trình hỗ trợ tài chính của Nhà nước nhằm thúc đẩy xuất khẩu"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Chiến lược hội nhập kinh tế là kế hoạch tổng thể về phương hướng, mục tiêu và giải pháp, phải phù hợp với khả năng và điều kiện thực tế."
+  },
+  {
+    "text": "Những vấn đề nào được xem là “nút thắt” của nền kinh tế Việt Nam, cản trở cạnh tranh khi hội nhập diễn ra nhanh về tốc độ và phạm vi?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Thiếu tài nguyên thiên nhiên và quy mô dân số quá nhỏ"
+      },
+      {
+        "id": "b",
+        "text": "Khung khổ pháp lý, năng lực thể chế và chất lượng nguồn nhân lực"
+      },
+      {
+        "id": "c",
+        "text": "Thiếu các hiệp định thương mại song phương với các nước lớn"
+      },
+      {
+        "id": "d",
+        "text": "Sự can thiệp quá mức của các công ty xuyên quốc gia vào thị trường"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Hội nhập đẩy nhanh nhưng chuẩn bị bên trong chưa theo kịp; khung khổ pháp lý, năng lực thể chế, chất lượng nguồn nhân lực là các nút thắt cản trở cạnh tranh."
+  },
+  {
+    "text": "Khi xây dựng lộ trình hội nhập kinh tế hợp lý, cần xác định những yếu tố nào để tránh các cú sốc không cần thiết?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Chỉ cần xác định số lượng hiệp định thương mại tự do sẽ ký kết"
+      },
+      {
+        "id": "b",
+        "text": "Chỉ cần xác định các ngành xuất khẩu chủ lực để tập trung ưu đãi"
+      },
+      {
+        "id": "c",
+        "text": "Yếu tố thời gian, mức độ, bước đi trong từng giai đoạn và các ngành, lĩnh vực ưu tiên"
+      },
+      {
+        "id": "d",
+        "text": "Chỉ cần xác định mức thuế quan sẽ cắt giảm theo cam kết quốc tế"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Lộ trình cần xác định thời gian, mức độ, bước đi, bám sát diễn biến bên ngoài - bên trong và xác định ngành, lĩnh vực ưu tiên để tạo nhân tố đột phá."
+  },
+  {
+    "text": "Việt Nam gia nhập Hiệp hội các quốc gia Đông Nam Á (ASEAN) vào năm nào?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "1996"
+      },
+      {
+        "id": "b",
+        "text": "1998"
+      },
+      {
+        "id": "c",
+        "text": "2007"
+      },
+      {
+        "id": "d",
+        "text": "1995"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Năm 1995 Việt Nam gia nhập ASEAN; năm 1996 tham gia AFTA và sáng lập ASEM; năm 1998 tham gia APEC."
+  },
+  {
+    "text": "Việt Nam chính thức trở thành thành viên của Tổ chức Thương mại thế giới (WTO) vào năm nào?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "2007"
+      },
+      {
+        "id": "b",
+        "text": "2001"
+      },
+      {
+        "id": "c",
+        "text": "2003"
+      },
+      {
+        "id": "d",
+        "text": "2011"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Năm 2007 Việt Nam chính thức trở thành thành viên WTO, mốc quan trọng trong tiến trình hội nhập giai đoạn đầu."
+  },
+  {
+    "text": "Về mặt cam kết với WTO, Việt Nam cơ bản đã hoàn thành lộ trình cắt giảm thuế từ năm nào?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Từ năm 2007"
+      },
+      {
+        "id": "b",
+        "text": "Từ năm 2014"
+      },
+      {
+        "id": "c",
+        "text": "Từ năm 2011"
+      },
+      {
+        "id": "d",
+        "text": "Từ năm 2018"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Việt Nam triển khai đầy đủ, nghiêm túc các cam kết và về cơ bản đã hoàn thành lộ trình cắt giảm theo WTO từ năm 2014."
+  },
+  {
+    "text": "Về hợp tác song phương, Việt Nam đã ký kết bao nhiêu hiệp định thương mại song phương, hiệp định khuyến khích và bảo hộ đầu tư, hiệp định chống đánh thuế hai lần?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Trên 30 hiệp định"
+      },
+      {
+        "id": "b",
+        "text": "Trên 50 hiệp định"
+      },
+      {
+        "id": "c",
+        "text": "Trên 90 hiệp định"
+      },
+      {
+        "id": "d",
+        "text": "Trên 150 hiệp định"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Việt Nam đã ký kết trên 90 hiệp định thương mại song phương, hiệp định khuyến khích và bảo hộ đầu tư, hiệp định chống đánh thuế hai lần."
+  },
+  {
+    "text": "Theo quan điểm về thể chế kinh tế khi hội nhập, mô hình “kinh tế thị trường định hướng xã hội chủ nghĩa” của Việt Nam có tác động thế nào đến hội nhập?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Làm hạn chế hội nhập vì khác biệt căn bản về thể chế với hầu hết các nước"
+      },
+      {
+        "id": "b",
+        "text": "Buộc Việt Nam chỉ được hội nhập với các nước có cùng định hướng chính trị"
+      },
+      {
+        "id": "c",
+        "text": "Làm giảm sự tương đồng về thể chế nên phải từ bỏ cơ chế thị trường"
+      },
+      {
+        "id": "d",
+        "text": "Dù khác biệt về định hướng chính trị, mô hình này không cản trở hội nhập"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Hầu hết các nước đều phát triển theo kinh tế thị trường; sự khác biệt về định hướng chính trị không cản trở hội nhập, vấn đề là cơ chế thị trường chưa hoàn thiện."
+  },
+  {
+    "text": "Để đứng vững trong cạnh tranh khi hội nhập, doanh nghiệp cần học cách nào sau đây?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Học cách đồng hành với Chính phủ và học cách “đối thoại pháp lý”"
+      },
+      {
+        "id": "b",
+        "text": "Học cách độc quyền thị trường và học cách giảm cạnh tranh"
+      },
+      {
+        "id": "c",
+        "text": "Học cách tránh né các cam kết quốc tế và học cách bảo hộ sản phẩm"
+      },
+      {
+        "id": "d",
+        "text": "Học cách cắt giảm đầu tư công nghệ và học cách tiết giảm lao động"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Doanh nghiệp cần học 6 cách: tìm kiếm cơ hội, kết nối cùng chấp nhận cạnh tranh, huy động vốn, quản trị bất định, đồng hành với Chính phủ, “đối thoại pháp lý”."
+  },
+  {
+    "text": "Nền kinh tế độc lập, tự chủ được hiểu là nền kinh tế như thế nào?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Nền kinh tế đóng cửa, tự cung tự cấp mọi nhu cầu và không quan hệ với bên ngoài"
+      },
+      {
+        "id": "b",
+        "text": "Nền kinh tế không bị lệ thuộc nước khác hay tổ chức kinh tế nào về đường lối, chính sách phát triển, không bị áp đặt, khống chế làm tổn hại chủ quyền"
+      },
+      {
+        "id": "c",
+        "text": "Nền kinh tế chỉ do khu vực kinh tế nhà nước nắm giữ toàn bộ các ngành then chốt"
+      },
+      {
+        "id": "d",
+        "text": "Nền kinh tế không nhận vốn và viện trợ từ bên ngoài trong bất kỳ trường hợp nào"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Nền kinh tế độc lập, tự chủ là nền kinh tế không bị lệ thuộc về đường lối, chính sách phát triển, không bị ai dùng điều kiện kinh tế, tài chính, thương mại, viện trợ... để áp đặt, khống chế."
+  },
+  {
+    "text": "Chiến lược phát triển kinh tế - xã hội 2021 - 2030 nêu rõ xây dựng nền kinh tế tự chủ phải trên cơ sở nào?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Hạn chế nhập khẩu và bảo hộ tối đa doanh nghiệp trong nước"
+      },
+      {
+        "id": "b",
+        "text": "Tập trung vào một thị trường truyền thống để bảo đảm ổn định"
+      },
+      {
+        "id": "c",
+        "text": "Làm chủ công nghệ, chủ động tích cực hội nhập, đa dạng hoá thị trường, nâng cao khả năng thích ứng"
+      },
+      {
+        "id": "d",
+        "text": "Tăng trưởng nhanh bằng mở rộng tài nguyên và lao động giá rẻ"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Chiến lược 2021 - 2030 nêu: xây dựng nền kinh tế tự chủ trên cơ sở làm chủ công nghệ, chủ động tích cực hội nhập, đa dạng hoá thị trường, nâng cao khả năng thích ứng."
+  },
+  {
+    "text": "Nhiệm vụ nào được xác định là trọng tâm để xây dựng nền kinh tế độc lập, tự chủ, xây dựng cơ sở vật chất cho chủ nghĩa xã hội và giúp Việt Nam tránh nguy cơ tụt hậu xa hơn?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Hoàn thiện, bổ sung đường lối chung và đường lối kinh tế"
+      },
+      {
+        "id": "b",
+        "text": "Đẩy mạnh quan hệ kinh tế đối ngoại và chủ động hội nhập"
+      },
+      {
+        "id": "c",
+        "text": "Kết hợp chặt chẽ kinh tế với quốc phòng, an ninh và đối ngoại"
+      },
+      {
+        "id": "d",
+        "text": "Đẩy mạnh công nghiệp hoá, hiện đại hoá đất nước"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Đẩy mạnh công nghiệp hoá, hiện đại hoá là nhiệm vụ trọng tâm, giúp Việt Nam đi tắt, đón đầu và tránh nguy cơ tụt hậu xa hơn."
+  },
+  {
+    "text": "Ba đột phá chiến lược cần huy động mọi nguồn lực để thực hiện thành công trong chủ động hội nhập kinh tế quốc tế là gì?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Cải cách thể chế, phát triển hạ tầng cơ sở, phát triển nguồn nhân lực"
+      },
+      {
+        "id": "b",
+        "text": "Cải cách thể chế, mở rộng xuất khẩu, phát triển hạ tầng cơ sở"
+      },
+      {
+        "id": "c",
+        "text": "Phát triển nguồn nhân lực, thu hút vốn đầu tư nước ngoài, cải cách hành chính"
+      },
+      {
+        "id": "d",
+        "text": "Đổi mới công nghệ, phát triển kinh tế tư nhân, phát triển hạ tầng cơ sở"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Ba đột phá chiến lược là cải cách thể chế, phát triển hạ tầng cơ sở và phát triển nguồn nhân lực."
+  },
+  {
+    "text": "Mối quan hệ giữa độc lập, tự chủ và hội nhập quốc tế ở Việt Nam được xác định như thế nào?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Hai mặt đối lập, càng hội nhập sâu thì độc lập, tự chủ càng suy giảm"
+      },
+      {
+        "id": "b",
+        "text": "Mối quan hệ biện chứng, vừa tạo tiền đề và phát huy lẫn nhau, vừa thống nhất trong mục tiêu phát triển và an ninh"
+      },
+      {
+        "id": "c",
+        "text": "Hai nội dung độc lập, không liên quan trực tiếp tới nhau trong quá trình phát triển"
+      },
+      {
+        "id": "d",
+        "text": "Độc lập, tự chủ chỉ là điều kiện, còn hội nhập quốc tế là mục tiêu duy nhất của đất nước"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Độc lập, tự chủ và hội nhập có quan hệ biện chứng: tạo tiền đề cho nhau, phát huy lẫn nhau và thống nhất trong mục tiêu cơ bản, trước hết là phát triển và an ninh."
+  },
+  {
+    "text": "Hiệu quả của hội nhập quốc tế được đo bằng tiêu chí nào?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Số lượng hiệp định và tổ chức quốc tế mà quốc gia đã tham gia"
+      },
+      {
+        "id": "b",
+        "text": "Tốc độ mở cửa thị trường và mức cắt giảm thuế quan"
+      },
+      {
+        "id": "c",
+        "text": "Mức độ thực hiện các mục tiêu phát triển, an ninh và gia tăng vị thế của đất nước"
+      },
+      {
+        "id": "d",
+        "text": "Quy mô vốn đầu tư nước ngoài thu hút được hằng năm"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Hiệu quả hội nhập quốc tế được đo bằng mức độ thực hiện các mục tiêu phát triển, an ninh và gia tăng vị thế của đất nước."
+  },
+  {
+    "text": "Hội nhập quốc tế có thể tạo ra thách thức nào đối với nhiệm vụ giữ vững độc lập, tự chủ?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Làm các nước giàu, nước lớn phụ thuộc nhiều hơn vào các nước nghèo, nước nhỏ"
+      },
+      {
+        "id": "b",
+        "text": "Làm lợi ích từ hội nhập được chia đều cho mọi nhóm trong xã hội"
+      },
+      {
+        "id": "c",
+        "text": "Làm quá trình quyết sách trở nên đơn giản vì lợi ích nhóm bị triệt tiêu"
+      },
+      {
+        "id": "d",
+        "text": "Sự tùy thuộc lẫn nhau có thể chuyển hoá thành sự lệ thuộc, dễ xảy ra với nước nghèo, nước nhỏ trước nước giàu, nước lớn"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Hội nhập có thể biến sự tùy thuộc lẫn nhau thành lệ thuộc, đồng thời làm phân hoá xã hội và nổi trội lợi ích nhóm, khiến quyết sách phức tạp hơn."
+  },
+  {
+    "text": "Vì sao không nên tuyệt đối hoá độc lập, tự chủ hay coi đó là bất biến trong hội nhập?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Vì quan niệm cứng nhắc sẽ ngăn cản hội nhập, bỏ lỡ thời cơ hoặc giảm hiệu quả hội nhập, rồi tác động tiêu cực trở lại độc lập, tự chủ"
+      },
+      {
+        "id": "b",
+        "text": "Vì độc lập, tự chủ không còn ý nghĩa trong điều kiện toàn cầu hoá hiện nay"
+      },
+      {
+        "id": "c",
+        "text": "Vì hội nhập luôn đòi hỏi quốc gia từ bỏ một phần chủ quyền để đổi lấy lợi ích kinh tế"
+      },
+      {
+        "id": "d",
+        "text": "Vì độc lập, tự chủ chỉ cần thiết khi quốc gia chưa tham gia các tổ chức quốc tế"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Tuyệt đối hoá hay quan niệm cứng nhắc về độc lập, tự chủ sẽ cản trở hội nhập, bỏ lỡ thời cơ và quay lại làm suy yếu chính độc lập, tự chủ."
+  },
+  {
+    "text": "Theo mối quan hệ giữa độc lập, tự chủ và hội nhập, nếu không giữ được độc lập, tự chủ thì quá trình hội nhập sẽ dẫn đến hệ quả gì?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "Hội nhập diễn ra nhanh hơn vì không bị ràng buộc bởi lộ trình riêng"
+      },
+      {
+        "id": "b",
+        "text": "Hội nhập chuyển hoá thành “hòa tan”, mục tiêu phát triển và an ninh đều không đạt được"
+      },
+      {
+        "id": "c",
+        "text": "Hội nhập chỉ bị hạn chế ở lĩnh vực văn hoá, còn kinh tế vẫn hiệu quả"
+      },
+      {
+        "id": "d",
+        "text": "Hội nhập trở nên hiệu quả hơn nhờ tranh thủ tối đa các nguồn lực bên ngoài"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Không giữ được độc lập, tự chủ thì hội nhập sẽ chuyển hoá thành “hòa tan”, mục tiêu phát triển và an ninh đều không đạt được."
+  }
+]
