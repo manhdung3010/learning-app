@@ -583,3 +583,48 @@ body {
     transform: none;
   }
 }
+
+/* ── Khu vui chơi: đồ vật chọn được / nút xóa ── */
+.play-item {
+  transition: transform 0.12s ease;
+}
+.play-item:hover {
+  transform: translateY(-2px);
+}
+.play-item[data-selected='1'] {
+  outline: 2px dashed var(--primary);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+.play-item-del {
+  position: absolute;
+  right: -14px;
+  top: -14px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--red);
+  color: var(--on-red);
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgb(var(--shadow-rgb) / 0.35);
+}
+
+/* Mèo ở các màn khác: lớp phủ không bắt chuột, chỉ vùng thân mèo (giữa khung 50×50) nhận click */
+.pcat {
+  position: relative;
+}
+.pcat-hit {
+  position: absolute;
+  left: 22%;
+  top: 32%;
+  width: 56%;
+  height: 56%;
+  pointer-events: auto;
+  cursor: pointer;
+}

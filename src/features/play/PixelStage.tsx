@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { cx } from '../../ui/cx';
 import {
   ACT_AFTER_MAX_MS, ACT_AFTER_MIN_MS, NAP_BASE_MS, NAP_STEP_MS, SPEED_MAX, SPEED_MIN,
-  clampGroup, initialGroup, nextDueMs, stepGroup,
+  clampGroup, initialGroup, kickBall, nextDueMs, stepGroup,
   type Area, type CatSpec, type CatStep, type Group,
 } from '../../ui/pixelCatPlan';
 import { moving, spriteView } from '../../ui/pixelCatView';
@@ -125,8 +125,12 @@ export interface StageCatSpec {
 const NO_CHARS: StageCharSpec[] = [];
 const NO_CATS: StageCatSpec[] = [];
 
-/** Cỡ mèo pixel theo bề rộng sân. */
-const catScaleOf = (w: number) => Math.max(1.5, Math.min(2.5, w / 160));
+/** Cỡ mèo pixel theo bề rộng sân (nhỏ gọn: ~60px trên điện thoại, ~90px trên màn hình lớn). */
+const catScaleOf = (w: number) => Math.max(1.2, Math.min(1.8, w / 480));
+/** Cỡ vẽ một ô pixel của đồ vật (px), số nguyên để nét pixel sắc. */
+const itemScaleOf = (w: number) => Math.max(3, Math.min(5, Math.round(w / 300)));
+/** Cạnh cuộn len (px). */
+const BALL_PX = 32;
 
 function measureArea(el: HTMLElement | null): Area {
   const w = el?.clientWidth ?? 320;
@@ -166,7 +170,9 @@ export function PixelStage({
   const [group, setGroup] = useState<Group>(groupRef.current);
   const ballReady = useRef(false);
   /** Đang kéo một con mèo hoặc nhân vật gif (chỉ `active` sau khi con trỏ đi quá ngưỡng nhỏ để không nuốt cú click). */
-  const dragRef = useRef<{ type: 'cat' | 'gif'; key: number | string; sx: number; sy: number; active: boolean } | null>(null);
+  const dragRef = useRef<{ type: 'cat' | 'gif' | 'ball'; key: number | string; sx: number; sy: number; active: boolean } | null>(null);
+  /** Đồ vật đang được chọn (hiện nút ✕ để xóa). */
+  const [selected, setSelected] = useState<string | null>(null);
 
   // Thêm/bớt mèo mà KHÔNG reset những con đang chạy: giữ nguyên bước của con cũ, chỉ sinh bước mới cho con mới.
   useEffect(() => {
@@ -209,7 +215,7 @@ export function PixelStage({
       clear();
       if (document.hidden) return;
       // Đang kéo mèo thì đứng yên, kiểm tra lại sau
-      if (dragRef.current?.type === 'cat' && dragRef.current.active) { timer = setTimeout(tick, 200); return; }
+      if (dragRef.current?.active && dragRef.current.type !== 'gif') { timer = setTimeout(tick, 200); return; }
       const now = performance.now();
       const a = measureArea(containerRef.current);
       const cur = groupRef.current;
@@ -237,7 +243,7 @@ export function PixelStage({
       const pool = GIF_CHARS[spec.kind];
       const src = spec.src ?? pickRandom(pool, rng) ?? pool[0] ?? '';
       const x = 10 + rng() * 80;
-      const size = spec.kind === 'cat' ? 48 + rng() * 32 : 56 + rng() * 32;
+      const size = spec.kind === 'cat' ? 38 + rng() * 18 : 44 + rng() * 22;
       const speed = 8 + rng() * 10;
       return {
         uid: spec.uid, src, kind: spec.kind, x, y: 100, face: rng() < 0.5 ? 1 : -1,
@@ -344,7 +350,7 @@ export function PixelStage({
   }, []);
 
   /** Bấm xuống mèo/nhân vật: chưa kéo (để cú click vẫn hoạt động), chỉ nhớ điểm bắt đầu. */
-  const onActorPointerDown = useCallback((e: React.PointerEvent, type: 'cat' | 'gif', key: number | string) => {
+  const onActorPointerDown = useCallback((e: React.PointerEvent, type: 'cat' | 'gif' | 'ball', key: number | string) => {
     dragRef.current = { type, key, sx: e.clientX, sy: e.clientY, active: false };
   }, []);
 
@@ -383,6 +389,14 @@ export function PixelStage({
       const next: Group = { ...cur, cats: cur.cats.map((s, j) => (j === i ? step : s)) };
       groupRef.current = next;
       setGroup(next);
+    } else if (d.type === 'ball') {
+      const cur = groupRef.current;
+      const x = Math.min(Math.max(0, rect.width - BALL_PX), Math.max(0, px - BALL_PX / 2));
+      const y = Math.min(Math.max(0, rect.height - BALL_PX), Math.max(0, py - BALL_PX / 2));
+      // Đặt cuộn len ngay tại con trỏ (dur 0 = không trượt); các mèo sẽ đuổi theo chỗ mới khi chúng rảnh
+      const next: Group = { ...cur, ball: { ...cur.ball, x, y, since: performance.now(), dur: 0 } };
+      groupRef.current = next;
+      setGroup(next);
     } else {
       const uid = d.key as string;
       const x = Math.min(95, Math.max(2, (px / rect.width) * 100));
@@ -405,7 +419,7 @@ export function PixelStage({
       const next: Group = { ...cur, cats: cur.cats.map((s, j) => (j === i ? { ...s, since: performance.now() } : s)) };
       groupRef.current = next;
       setGroup(next);
-    } else {
+    } else if (d.type === 'gif') {
       // Thả xuống: nhân vật ở lại đúng chỗ thả (độ cao `by` giữ nguyên) rồi đi tiếp theo chiều ngang
       const uid = d.key as string;
       gifRef.current = gifRef.current.map((c) => (c.uid === uid ? { ...c, dragging: false, moving: true } : c));
@@ -415,44 +429,83 @@ export function PixelStage({
 
   // Click bóng → đá
   const handleBallClick = useCallback(() => {
+    const cur = groupRef.current;
+    const a = measureArea(containerRef.current);
+    const next: Group = { ...cur, ball: kickBall(cur.ball, performance.now(), rng, a) };
+    groupRef.current = next;
+    setGroup(next);
     onKickBallRef.current?.();
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const { ball } = group;
   const el = containerRef.current;
   const cw = el?.clientWidth ?? 320;
   const ch = el?.clientHeight ?? 200;
-  const scale = cw / STAGE_W;
+  const itemScale = itemScaleOf(cw);
   const catScale = catScaleOf(cw);
 
-  const ballPx = (ball.x / Math.max(1, cw - 36)) * (cw - 36);
-  const ballPy = (ball.y / Math.max(1, ch - 36)) * (ch - 36);
+  const ballPx = ball.x;
+  const ballPy = ball.y;
 
   return (
     <div
       ref={containerRef}
       className="relative w-full h-full overflow-hidden"
-      style={{ touchAction: 'none', userSelect: 'none' }}
+      style={{
+        touchAction: 'none',
+        userSelect: 'none',
+        // nền: bầu trời nhạt dần xuống mặt đất
+        background: 'linear-gradient(to bottom, transparent 55%, rgb(var(--shadow-rgb) / 0.06) 100%)',
+      }}
+      onPointerDown={(e) => { if (e.target === e.currentTarget) setSelected(null); }}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       onPointerLeave={onPointerUp}
     >
+      {/* Mặt đất */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0"
+        style={{
+          height: '14%',
+          background: 'linear-gradient(to bottom, color-mix(in srgb, var(--primary) 10%, transparent), color-mix(in srgb, var(--primary) 4%, transparent))',
+          borderTop: '3px dashed color-mix(in srgb, var(--primary) 28%, transparent)',
+        }}
+      />
+
       {/* Đồ vật đặt sẵn */}
       {state.items.map((item: PlacedItem) => {
         const def = artOf(item.kind, item.art);
         if (!def) return null;
-        const left = (item.x / STAGE_W) * cw - (def.w * scale) / 2;
-        const top = (item.y / STAGE_H) * ch - def.h * scale;
+        const wPx = def.w * itemScale;
+        const hPx = def.h * itemScale;
+        // (x giữa, y đáy) theo ô logic → px; kẹp để hình luôn nằm trọn trong sân
+        const left = Math.min(Math.max(0, cw - wPx), Math.max(0, (item.x / STAGE_W) * cw - wPx / 2));
+        const top = Math.min(Math.max(0, ch - hPx), Math.max(0, (item.y / STAGE_H) * ch - hPx));
+        const isSel = selected === item.uid;
         return (
           <div
             key={item.uid}
-            style={{ position: 'absolute', left, top, cursor: 'grab', touchAction: 'none', zIndex: 3 }}
-            onPointerDown={(e) => onItemPointerDown(e, item.uid)}
+            className="play-item"
+            data-selected={isSel ? '1' : '0'}
+            style={{ position: 'absolute', left, top, cursor: 'grab', touchAction: 'none', zIndex: isSel ? 8 : 3 }}
+            onPointerDown={(e) => { setSelected(item.uid); onItemPointerDown(e, item.uid); }}
             onDoubleClick={() => onRemoveItemRef.current?.(item.uid)}
-            title={`${def.name} — nhấn đúp để xóa`}
+            title={`${def.name} — kéo để di chuyển`}
           >
-            <PixelArt def={def} scale={Math.max(1, scale)} />
+            <PixelArt def={def} scale={itemScale} />
+            {isSel && (
+              <button
+                type="button"
+                aria-label={`Xóa ${def.name}`}
+                className="play-item-del"
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={(e) => { e.stopPropagation(); setSelected(null); onRemoveItemRef.current?.(item.uid); }}
+              >
+                ✕
+              </button>
+            )}
           </div>
         );
       })}
@@ -560,12 +613,14 @@ export function PixelStage({
           top: ballPy,
           transition: ball.dur > 0 ? `left ${ball.dur}ms cubic-bezier(.2,.7,.3,1), top ${ball.dur}ms cubic-bezier(.2,.7,.3,1)` : 'none',
           zIndex: 5,
-          width: 36,
-          height: 36,
-          cursor: 'pointer',
+          width: BALL_PX,
+          height: BALL_PX,
+          cursor: 'grab',
+          touchAction: 'none',
         }}
+        onPointerDown={(e) => onActorPointerDown(e, 'ball', 'ball')}
         onClick={handleBallClick}
-        title="Click để đá bóng!"
+        title="Click để đá cuộn len · kéo để thả chỗ khác"
       >
         <YarnBall key={ball.kick} moving={ball.kick > 0} travelMs={ball.dur} />
       </div>}

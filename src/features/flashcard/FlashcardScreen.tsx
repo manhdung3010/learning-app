@@ -27,7 +27,7 @@ export function FlashcardScreen() {
     return (
       <EmptyState
         title="Chưa có câu hỏi"
-        action={<Button onClick={() => navigate('/import')}>Nhập đề</Button>}
+        action={<Button onClick={() => navigate('/import')}>Tài nguyên</Button>}
       />
     );
   }

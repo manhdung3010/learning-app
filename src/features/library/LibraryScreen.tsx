@@ -33,7 +33,7 @@ export function LibraryScreen() {
     return (
       <EmptyState
         title="Thư viện trống"
-        action={<Button onClick={() => navigate('/import')}>Nhập đề</Button>}
+        action={<Button onClick={() => navigate('/import')}>Tài nguyên</Button>}
       />
     );
   }

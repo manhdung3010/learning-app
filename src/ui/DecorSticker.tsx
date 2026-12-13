@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useOptionalAppData } from '../app/AppData';
 import { cx } from './cx';
 import { pickDecorAsset } from './decorAssets';
+import { tapReact } from './tapReact';
 
 const RAW_DECOR = import.meta.glob<string>(
   '/assets/decor/*.{png,webp,gif,svg,PNG,WEBP,GIF,SVG}',
@@ -37,7 +38,14 @@ export function DecorSticker({
         className,
       )}
     >
-      <img src={src} alt="" className="size-full rounded-2xl object-contain dark:bg-white/85" />
+      {/* Khung ngoài không bắt chuột (không chắn thẻ bên dưới); chỉ hình nhỏ này nhận chạm */}
+      <img
+        src={src}
+        alt=""
+        draggable={false}
+        className="pointer-events-auto size-full cursor-pointer rounded-2xl object-contain transition-transform hover:scale-110 active:scale-90 dark:bg-white/85"
+        onClick={(e) => tapReact(e.clientX, e.clientY, rng)}
+      />
     </div>
   );
 }

@@ -30,12 +30,12 @@ export function StatsScreen() {
         title="Thống kê"
         body={
           questions.length === 0
-            ? 'Chưa có lịch sử học. Hãy nhập đề rồi làm thử vài câu để xem tiến độ của bạn.'
+            ? 'Chưa có lịch sử học. Hãy vào Tài nguyên nạp bộ đề rồi làm thử vài câu để xem tiến độ của bạn.'
             : 'Chưa có lịch sử học. Hãy hoàn thành một phiên luyện tập, ôn tập hoặc thi thử để xem biểu đồ.'
         }
         action={
           <Button variant="orange" onClick={() => navigate(questions.length === 0 ? '/import' : '/practice')}>
-            {questions.length === 0 ? 'Nhập đề' : 'Luyện tập ngay'}
+            {questions.length === 0 ? 'Tài nguyên' : 'Luyện tập ngay'}
           </Button>
         }
       />

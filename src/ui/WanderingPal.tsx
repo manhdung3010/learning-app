@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { useOptionalAppData } from '../app/AppData';
 import { motionAllowed } from './motion';
 import { nextPalDelayMs, planPal, type PalPlan } from './palPlan';
+import { tapReact } from './tapReact';
 
 const RAW = import.meta.glob<string>(
   [
@@ -15,7 +16,7 @@ const BUNDLED_POOL: string[] = [...new Set(Object.values(RAW))].sort();
 
 /**
  * Thỉnh thoảng một nhân vật/mèo chạy, nhảy dọc mép trên thanh điều hướng rồi biến mất.
- * Không bắt chạm; không chạy khi bật giảm chuyển động, khi tab ẩn, hoặc khi tắt "Hình trang trí".
+ * Chạm vào bạn nhỏ thì có emoji nổi lên (khung ngoài vẫn không chắn thao tác); không chạy khi bật giảm chuyển động, khi tab ẩn, hoặc khi tắt "Hình trang trí".
  */
 export function WanderingPal({
   show,
@@ -32,6 +33,7 @@ export function WanderingPal({
   const appData = useOptionalAppData();
   const enabled = show ?? (appData ? !appData.loading && appData.settings.showDecor !== false && appData.settings.showFx !== false : true);
   const [plan, setPlan] = useState<PalPlan | null>(null);
+  const [flash, setFlash] = useState(false);
 
   useEffect(() => {
     if (!enabled || assets.length === 0) return;
@@ -77,10 +79,25 @@ export function WanderingPal({
       className="pointer-events-none fixed inset-x-0 z-10 overflow-hidden"
       style={{ bottom: 'var(--nav-h)', height: `${plan.size + 48}px` }}
     >
-      <div className={`pal pal-${plan.kind}`} style={style}>
+      {/* Khung ngoài không bắt chuột; chỉ bạn nhỏ đang chạy nhận click (phản hồi: emoji nổi + sáng lên một nhịp) */}
+      <div
+        className={`pal pal-${plan.kind} pointer-events-auto cursor-pointer select-none`}
+        style={style}
+        onClick={(e) => {
+          tapReact(e.clientX, e.clientY, rng);
+          setFlash(true);
+          window.setTimeout(() => setFlash(false), 350);
+        }}
+      >
         <div className="pal-jump">
           <div className="pal-body">
-            <img src={plan.src} alt="" className="pal-img size-full object-contain" />
+            <img
+              src={plan.src}
+              alt=""
+              draggable={false}
+              className="pal-img size-full object-contain transition-[filter] duration-150"
+              style={flash ? { filter: 'drop-shadow(0 0 8px #fbbf24) brightness(1.2)' } : undefined}
+            />
           </div>
         </div>
       </div>

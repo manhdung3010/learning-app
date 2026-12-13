@@ -1,0 +1,497 @@
+[
+  {
+    "text": "Theo nội dung chương, thể chế là gì?",
+    "choices": [
+      {"id":"a","text":"Những quy tắc, luật pháp, bộ máy quản lý và cơ chế vận hành nhằm điều chỉnh các hoạt động của con người trong một chế độ xã hội"},
+      {"id":"b","text":"Chỉ là hệ thống luật hình sự của một quốc gia"},
+      {"id":"c","text":"Các quan hệ tự phát giữa cá nhân trên thị trường"},
+      {"id":"d","text":"Một loại hình doanh nghiệp nhà nước"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Theo slide, thể chế là những quy tắc, luật pháp, bộ máy quản lý và cơ chế vận hành nhằm điều chỉnh các hoạt động của con người trong một chế độ xã hội. Các đáp án còn lại chỉ mô tả một bộ phận nhỏ hoặc sai hoàn toàn."
+  },
+  {
+    "text": "Thể chế kinh tế được hiểu là gì?",
+    "choices": [
+      {"id":"a","text":"Hệ thống quy tắc, luật pháp, bộ máy quản lý và cơ chế vận hành điều chỉnh hành vi các chủ thể kinh tế, hoạt động sản xuất kinh doanh và các quan hệ kinh tế"},
+      {"id":"b","text":"Chỉ các chính sách tiền tệ và tài khóa của Nhà nước"},
+      {"id":"c","text":"Chỉ các hiệp định thương mại quốc tế mà quốc gia ký kết"},
+      {"id":"d","text":"Hệ thống máy móc thiết bị dùng trong sản xuất"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Thể chế kinh tế bao quát toàn bộ hệ thống quy tắc, pháp luật, bộ máy và cơ chế điều chỉnh cả hành vi chủ thể, hoạt động sản xuất kinh doanh lẫn quan hệ kinh tế – không chỉ gói gọn trong chính sách tiền tệ hay hiệp định quốc tế."
+  },
+  {
+    "text": "Bộ phận nào của thể chế kinh tế được ví là 'luật chơi'?",
+    "choices": [
+      {"id":"a","text":"Hệ thống pháp luật về kinh tế và các quy tắc xã hội được Nhà nước thừa nhận"},
+      {"id":"b","text":"Hệ thống các chủ thể thực hiện hoạt động kinh tế"},
+      {"id":"c","text":"Các cơ chế, phương pháp và thủ tục vận hành nền kinh tế"},
+      {"id":"d","text":"Các quan hệ lợi ích cá nhân"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "'Luật chơi' là bộ phận thứ nhất – hệ thống pháp luật kinh tế và quy tắc xã hội được Nhà nước thừa nhận. Bộ phận thứ hai ('người chơi') là các chủ thể; bộ phận thứ ba ('cách chơi') là cơ chế, thủ tục vận hành."
+  },
+  {
+    "text": "'Người chơi' trong ba bộ phận cơ bản của thể chế kinh tế là gì?",
+    "choices": [
+      {"id":"a","text":"Hệ thống các chủ thể thực hiện hoạt động kinh tế"},
+      {"id":"b","text":"Hệ thống pháp luật kinh tế và quy tắc xã hội"},
+      {"id":"c","text":"Các cơ chế, phương pháp và thủ tục vận hành nền kinh tế"},
+      {"id":"d","text":"Các mục tiêu phát triển xã hội dài hạn"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Ba bộ phận là: 'luật chơi' (pháp luật), 'người chơi' (các chủ thể kinh tế) và 'cách chơi' (cơ chế, thủ tục). 'Người chơi' chính là các chủ thể thực hiện hoạt động kinh tế."
+  },
+  {
+    "text": "'Cách chơi' trong thể chế kinh tế chỉ nội dung nào?",
+    "choices": [
+      {"id":"a","text":"Các cơ chế, phương pháp, thủ tục thực hiện quy định và vận hành nền kinh tế"},
+      {"id":"b","text":"Các chủ thể kinh tế tham gia thị trường"},
+      {"id":"c","text":"Luật pháp và các quy tắc xã hội được Nhà nước thừa nhận"},
+      {"id":"d","text":"Quyền sở hữu tài sản của các cá nhân"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "'Cách chơi' là bộ phận thứ ba – các cơ chế, phương pháp, thủ tục để thực hiện các quy định và vận hành nền kinh tế."
+  },
+  {
+    "text": "Mục tiêu hướng tới của thể chế KTTT định hướng XHCN là gì?",
+    "choices": [
+      {"id":"a","text":"Xác lập đồng bộ các yếu tố và loại thị trường hiện đại, thúc đẩy dân giàu, nước mạnh, dân chủ, công bằng, văn minh"},
+      {"id":"b","text":"Xóa bỏ hoàn toàn mọi loại thị trường"},
+      {"id":"c","text":"Chỉ tối đa hóa lợi nhuận của doanh nghiệp nhà nước"},
+      {"id":"d","text":"Tách biệt nền kinh tế khỏi hội nhập quốc tế"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Theo định nghĩa trong slide, mục tiêu là hướng tới xác lập đồng bộ các yếu tố và loại thị trường hiện đại theo hướng thúc đẩy dân giàu, nước mạnh, dân chủ, công bằng, văn minh."
+  },
+  {
+    "text": "Thể chế KTTT định hướng XHCN bao gồm những yếu tố nào?",
+    "choices": [
+      {"id":"a","text":"Đường lối, chủ trương chiến lược; pháp luật, chính sách, quy định xác lập cơ chế vận hành và điều chỉnh quan hệ lợi ích của các tổ chức, chủ thể kinh tế"},
+      {"id":"b","text":"Chỉ cơ chế giá cả tự phát trên thị trường"},
+      {"id":"c","text":"Chỉ các quy định nội bộ của từng doanh nghiệp"},
+      {"id":"d","text":"Chỉ bộ máy hành chính cấp địa phương"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Đây là hệ thống tổng hợp gồm đường lối, pháp luật, chính sách và quy định điều chỉnh hoạt động, mục tiêu, phương thức và quan hệ lợi ích của các chủ thể kinh tế."
+  },
+  {
+    "text": "Lý do chủ yếu đòi hỏi phải hoàn thiện thể chế KTTT định hướng XHCN là gì?",
+    "choices": [
+      {"id":"a","text":"Thể chế còn chưa đồng bộ, chưa đầy đủ, hiệu lực và hiệu quả còn thấp, thiếu yếu tố và loại thị trường"},
+      {"id":"b","text":"Vì nền kinh tế đã hoàn toàn hoàn thiện, không cần thay đổi"},
+      {"id":"c","text":"Vì cần loại bỏ toàn bộ quy định pháp luật hiện hành"},
+      {"id":"d","text":"Vì thị trường đã không còn tồn tại ở Việt Nam"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Slide nêu bốn hạn chế làm cơ sở để hoàn thiện: chưa đồng bộ, chưa đầy đủ, kém hiệu lực/hiệu quả và thiếu các yếu tố thị trường cũng như các loại thị trường."
+  },
+  {
+    "text": "Nội dung hoàn thiện thể chế về sở hữu và các thành phần kinh tế bao gồm điều gì?",
+    "choices": [
+      {"id":"a","text":"Thể chế hóa đầy đủ các quyền tài sản và hoàn thiện pháp luật về đất đai, đầu tư, sở hữu trí tuệ, hợp đồng, tranh chấp dân sự và tài nguyên"},
+      {"id":"b","text":"Xóa bỏ hoàn toàn quyền định đoạt tài sản của tư nhân"},
+      {"id":"c","text":"Chỉ phát triển khu vực kinh tế nhà nước, hạn chế tư nhân"},
+      {"id":"d","text":"Cấm mọi loại hình doanh nghiệp hoạt động"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Nội dung thứ nhất bao gồm thể chế hóa các quyền tài sản (sở hữu, sử dụng, định đoạt, hưởng lợi) và hoàn thiện pháp luật đất đai, đầu tư, sở hữu trí tuệ, hợp đồng, tranh chấp dân sự, tài nguyên thiên nhiên, phát triển thành phần kinh tế."
+  },
+  {
+    "text": "Bốn quyền tài sản cần được thể chế hóa đầy đủ là gì?",
+    "choices": [
+      {"id":"a","text":"Quyền sở hữu, sử dụng, định đoạt và hưởng lợi"},
+      {"id":"b","text":"Quyền mua, bán, vay và cho thuê"},
+      {"id":"c","text":"Quyền đăng ký, cấp phép, kiểm tra và xử phạt"},
+      {"id":"d","text":"Quyền sản xuất, lưu thông, phân phối và tiêu dùng"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Slide liệt kê chính xác bốn quyền tài sản: sở hữu, sử dụng, định đoạt và hưởng lợi – đây là nền tảng pháp lý cho quan hệ tài sản trong kinh tế thị trường."
+  },
+  {
+    "text": "Pháp luật nào được nêu trong nội dung hoàn thiện thể chế về sở hữu?",
+    "choices": [
+      {"id":"a","text":"Pháp luật đất đai, đầu tư vốn nhà nước, sở hữu trí tuệ, hợp đồng, tranh chấp dân sự và tài nguyên thiên nhiên"},
+      {"id":"b","text":"Chỉ pháp luật hình sự"},
+      {"id":"c","text":"Chỉ pháp luật về bầu cử"},
+      {"id":"d","text":"Chỉ quy định về đăng ký hộ khẩu"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Slide liệt kê cụ thể sáu lĩnh vực pháp luật cần hoàn thiện: đất đai, đầu tư vốn nhà nước, sở hữu trí tuệ, hợp đồng, tranh chấp dân sự và tài nguyên thiên nhiên."
+  },
+  {
+    "text": "Mục tiêu của việc hoàn thiện thể chế phát triển đồng bộ các yếu tố thị trường là gì?",
+    "choices": [
+      {"id":"a","text":"Phát triển và vận hành thông suốt các loại thị trường"},
+      {"id":"b","text":"Thu hẹp và loại bỏ dần các loại thị trường"},
+      {"id":"c","text":"Thay thế thị trường bằng cơ chế mệnh lệnh hành chính"},
+      {"id":"d","text":"Chỉ phát triển riêng thị trường hàng hóa tiêu dùng"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Nội dung thứ hai trong hoàn thiện thể chế nhấn mạnh phát triển đồng bộ các yếu tố và vận hành thông suốt các loại thị trường."
+  },
+  {
+    "text": "Trong hoàn thiện thể chế thị trường, việc rà soát và bổ sung pháp luật nhằm mục tiêu gì?",
+    "choices": [
+      {"id":"a","text":"Đáp ứng các cam kết quốc tế"},
+      {"id":"b","text":"Hủy bỏ toàn bộ quan hệ hội nhập quốc tế"},
+      {"id":"c","text":"Chỉ bảo vệ độc quyền của doanh nghiệp nhà nước"},
+      {"id":"d","text":"Giảm bớt vai trò điều chỉnh của pháp luật"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Pháp luật cần được rà soát và bổ sung để phù hợp và đáp ứng các cam kết quốc tế mà Việt Nam đã ký kết."
+  },
+  {
+    "text": "Đa phương hóa, đa dạng hóa hợp tác kinh tế quốc tế thuộc nội dung hoàn thiện nào?",
+    "choices": [
+      {"id":"a","text":"Phát triển đồng bộ các yếu tố thị trường và các loại thị trường"},
+      {"id":"b","text":"Hoàn thiện thể chế về quyền tài sản"},
+      {"id":"c","text":"Đổi mới bộ máy hành chính nhà nước"},
+      {"id":"d","text":"Chính sách tiền lương trong doanh nghiệp"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Đa phương hóa, đa dạng hóa hợp tác kinh tế quốc tế được nêu trong nội dung thứ hai – phát triển đồng bộ các yếu tố và loại thị trường."
+  },
+  {
+    "text": "Nội dung thứ ba của hoàn thiện thể chế KTTT định hướng XHCN yêu cầu gắn tăng trưởng kinh tế với điều gì?",
+    "choices": [
+      {"id":"a","text":"Phát triển bền vững, tiến bộ và công bằng xã hội, hội nhập quốc tế"},
+      {"id":"b","text":"Tăng trưởng bằng mọi giá, không quan tâm đến các vấn đề xã hội"},
+      {"id":"c","text":"Đóng cửa và tách biệt nền kinh tế"},
+      {"id":"d","text":"Chỉ ưu tiên lợi ích kinh tế cá nhân"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Nội dung thứ ba yêu cầu gắn tăng trưởng kinh tế với phát triển bền vững, tiến bộ và công bằng xã hội, cũng như hội nhập quốc tế."
+  },
+  {
+    "text": "Nội dung thứ tư hoàn thiện thể chế nhấn mạnh phát huy vai trò nào?",
+    "choices": [
+      {"id":"a","text":"Vai trò làm chủ của nhân dân"},
+      {"id":"b","text":"Chỉ vai trò của doanh nghiệp tư nhân nước ngoài"},
+      {"id":"c","text":"Chỉ vai trò của thị trường chứng khoán"},
+      {"id":"d","text":"Vai trò hoàn toàn độc lập của các tổ chức phi chính phủ"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Nội dung thứ tư đẩy mạnh năng lực lãnh đạo của Đảng, vai trò xây dựng/thực hiện thể chế của Nhà nước và phát huy quyền làm chủ của nhân dân."
+  },
+  {
+    "text": "Lợi ích được định nghĩa là gì?",
+    "choices": [
+      {"id":"a","text":"Sự thỏa mãn nhu cầu được nhận thức, đặt trong mối quan hệ xã hội ứng với trình độ phát triển nhất định của nền sản xuất xã hội"},
+      {"id":"b","text":"Mọi mong muốn chưa được nhận thức của con người"},
+      {"id":"c","text":"Chỉ số tiền lương nhận được hàng tháng"},
+      {"id":"d","text":"Một loại tài sản hữu hình cụ thể"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Lợi ích gắn liền với nhu cầu đã được nhận thức và đặt trong quan hệ xã hội ở trình độ phát triển nhất định của nền sản xuất xã hội – không phải mọi mong muốn hay chỉ tiền lương."
+  },
+  {
+    "text": "Lợi ích kinh tế là gì?",
+    "choices": [
+      {"id":"a","text":"Lợi ích vật chất thu được khi con người thực hiện các hoạt động kinh tế"},
+      {"id":"b","text":"Lợi ích tinh thần không liên quan đến kinh tế"},
+      {"id":"c","text":"Mọi quan hệ chính trị giữa các đảng phái"},
+      {"id":"d","text":"Chỉ quyền lực của Nhà nước trong quản lý xã hội"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Lợi ích kinh tế là lợi ích vật chất phát sinh từ hoạt động kinh tế – phân biệt với lợi ích tinh thần hay quyền lực chính trị."
+  },
+  {
+    "text": "Biểu hiện lợi ích kinh tế chủ yếu của chủ doanh nghiệp là gì?",
+    "choices": [
+      {"id":"a","text":"Lợi nhuận"},
+      {"id":"b","text":"Thu nhập tiền lương với tư cách người lao động làm thuê"},
+      {"id":"c","text":"Quyền bầu cử trong các kỳ bầu cử"},
+      {"id":"d","text":"Uy tín xã hội thuần túy không gắn với vật chất"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Slide nêu rõ chủ doanh nghiệp hướng đến lợi nhuận, còn người lao động hướng đến thu nhập."
+  },
+  {
+    "text": "Biểu hiện lợi ích kinh tế chủ yếu của người lao động là gì?",
+    "choices": [
+      {"id":"a","text":"Thu nhập từ hoạt động lao động"},
+      {"id":"b","text":"Lợi nhuận từ hoạt động kinh doanh"},
+      {"id":"c","text":"Quyền sở hữu toàn bộ tư liệu sản xuất"},
+      {"id":"d","text":"Quyền ban hành chính sách pháp luật"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Người lao động tham gia hoạt động kinh tế để có thu nhập – đây là biểu hiện lợi ích kinh tế trực tiếp của họ."
+  },
+  {
+    "text": "Vai trò trực tiếp của lợi ích kinh tế là gì?",
+    "choices": [
+      {"id":"a","text":"Động lực trực tiếp của các chủ thể và toàn bộ hoạt động kinh tế – xã hội"},
+      {"id":"b","text":"Chỉ là kết quả phụ không quan trọng của sản xuất"},
+      {"id":"c","text":"Yếu tố cản trở mọi hoạt động xã hội"},
+      {"id":"d","text":"Có thể thay thế hoàn toàn pháp luật trong điều chỉnh xã hội"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Lợi ích kinh tế là động lực trực tiếp thúc đẩy các chủ thể và mọi hoạt động kinh tế – xã hội."
+  },
+  {
+    "text": "Ngoài vai trò động lực trực tiếp, lợi ích kinh tế còn có vai trò gì?",
+    "choices": [
+      {"id":"a","text":"Là cơ sở thúc đẩy phát triển các lợi ích khác (chính trị, văn hóa, xã hội...)"},
+      {"id":"b","text":"Là nguyên nhân xóa bỏ toàn bộ các lợi ích phi kinh tế"},
+      {"id":"c","text":"Là một hình thức sở hữu tài sản"},
+      {"id":"d","text":"Là cơ chế phân phối duy nhất trong xã hội"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Lợi ích kinh tế là nền tảng vật chất thúc đẩy sự phát triển các lợi ích khác như lợi ích chính trị, văn hóa, xã hội."
+  },
+  {
+    "text": "Bản chất của lợi ích kinh tế phản ánh điều gì?",
+    "choices": [
+      {"id":"a","text":"Mục đích và động cơ của các quan hệ giữa các chủ thể trong nền sản xuất xã hội"},
+      {"id":"b","text":"Chỉ mức độ chênh lệch giàu nghèo tự nhiên giữa các vùng"},
+      {"id":"c","text":"Chỉ năng lực quản lý của bộ máy nhà nước"},
+      {"id":"d","text":"Sự thay đổi của điều kiện khí hậu"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Bản chất lợi ích kinh tế nằm ở chỗ nó phản ánh mục đích và động cơ của các quan hệ giữa các chủ thể trong nền sản xuất xã hội."
+  },
+  {
+    "text": "Quan hệ lợi ích kinh tế là gì?",
+    "choices": [
+      {"id":"a","text":"Sự thiết lập tương tác giữa người với người, cộng đồng, tổ chức và bộ phận hợp thành nền kinh tế nhằm xác lập các lợi ích kinh tế"},
+      {"id":"b","text":"Quan hệ riêng tư giữa hai cá nhân không liên quan đến sản xuất"},
+      {"id":"c","text":"Chỉ quan hệ mua bán hàng hóa đơn thuần"},
+      {"id":"d","text":"Chỉ quan hệ hành chính giữa Nhà nước và doanh nghiệp nhà nước"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Quan hệ lợi ích kinh tế bao quát tương tác giữa nhiều loại chủ thể khác nhau nhằm xác lập lợi ích kinh tế trong mối liên hệ với LLSX và kiến trúc thượng tầng."
+  },
+  {
+    "text": "Quan hệ lợi ích kinh tế được xem xét trong mối liên hệ với yếu tố nào?",
+    "choices": [
+      {"id":"a","text":"Lực lượng sản xuất và kiến trúc thượng tầng tương ứng"},
+      {"id":"b","text":"Chỉ điều kiện tự nhiên và địa lý"},
+      {"id":"c","text":"Chỉ quan hệ gia đình và huyết thống"},
+      {"id":"d","text":"Chỉ thị hiếu tiêu dùng của người dân"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Slide định nghĩa quan hệ lợi ích kinh tế trong mối liên hệ với lực lượng sản xuất và kiến trúc thượng tầng tương ứng."
+  },
+  {
+    "text": "Có bao nhiêu nhân tố ảnh hưởng đến quan hệ lợi ích kinh tế được nêu trong slide?",
+    "choices": [
+      {"id":"a","text":"Bốn nhân tố"},
+      {"id":"b","text":"Hai nhân tố"},
+      {"id":"c","text":"Ba nhân tố"},
+      {"id":"d","text":"Năm nhân tố"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Slide nêu đúng bốn nhân tố: trình độ LLSX; địa vị trong QHSX; hội nhập kinh tế quốc tế; chính sách phân phối thu nhập của Nhà nước."
+  },
+  {
+    "text": "Nhân tố nào sau đây ảnh hưởng đến quan hệ lợi ích kinh tế?",
+    "choices": [
+      {"id":"a","text":"Trình độ phát triển của lực lượng sản xuất"},
+      {"id":"b","text":"Màu sắc thương hiệu của doanh nghiệp"},
+      {"id":"c","text":"Sở thích cá nhân thuần túy không liên quan sản xuất"},
+      {"id":"d","text":"Thời tiết trong một ngày cụ thể"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Trình độ phát triển của lực lượng sản xuất là nhân tố thứ nhất trong bốn nhân tố ảnh hưởng đến quan hệ lợi ích kinh tế."
+  },
+  {
+    "text": "Địa vị của chủ thể trong hệ thống nào ảnh hưởng đến quan hệ lợi ích kinh tế?",
+    "choices": [
+      {"id":"a","text":"Hệ thống quan hệ sản xuất xã hội"},
+      {"id":"b","text":"Hệ thống giao thông vận tải"},
+      {"id":"c","text":"Hệ thống giáo dục và đào tạo"},
+      {"id":"d","text":"Hệ thống khí hậu và môi trường"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Địa vị trong hệ thống quan hệ sản xuất xã hội quy định vị trí và lợi ích của từng chủ thể kinh tế."
+  },
+  {
+    "text": "Hội nhập kinh tế quốc tế có vai trò gì trong danh sách nhân tố ảnh hưởng đến quan hệ lợi ích kinh tế?",
+    "choices": [
+      {"id":"a","text":"Là một trong bốn nhân tố ảnh hưởng đến quan hệ lợi ích kinh tế"},
+      {"id":"b","text":"Không có liên quan gì đến quan hệ lợi ích kinh tế trong nước"},
+      {"id":"c","text":"Chỉ ảnh hưởng đến văn hóa, không ảnh hưởng kinh tế"},
+      {"id":"d","text":"Chỉ ảnh hưởng đến dân số và di cư"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Hội nhập kinh tế quốc tế là nhân tố thứ ba ảnh hưởng đến quan hệ lợi ích kinh tế, do nó mở rộng quan hệ và cạnh tranh kinh tế."
+  },
+  {
+    "text": "Chính sách phân phối thu nhập của Nhà nước có vai trò gì đối với quan hệ lợi ích kinh tế?",
+    "choices": [
+      {"id":"a","text":"Là nhân tố thứ tư ảnh hưởng đến quan hệ lợi ích kinh tế"},
+      {"id":"b","text":"Chỉ là công cụ ngoại giao không ảnh hưởng kinh tế"},
+      {"id":"c","text":"Không liên quan đến phân phối lợi ích"},
+      {"id":"d","text":"Chỉ điều chỉnh hoạt động văn hóa và giáo dục"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Chính sách phân phối thu nhập của Nhà nước là nhân tố thứ tư, có tác động trực tiếp đến cách phân phối và điều chỉnh lợi ích kinh tế."
+  },
+  {
+    "text": "Có bao nhiêu quan hệ lợi ích kinh tế cơ bản được nêu trong slide?",
+    "choices": [
+      {"id":"a","text":"Bốn quan hệ"},
+      {"id":"b","text":"Hai quan hệ"},
+      {"id":"c","text":"Ba quan hệ"},
+      {"id":"d","text":"Năm quan hệ"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Slide liệt kê đúng bốn quan hệ lợi ích kinh tế cơ bản: người lao động – người sử dụng lao động; giữa những người sử dụng lao động; giữa những người lao động; lợi ích cá nhân – nhóm – xã hội."
+  },
+  {
+    "text": "Quan hệ lợi ích giữa người lao động và người sử dụng lao động có vị trí như thế nào?",
+    "choices": [
+      {"id":"a","text":"Là quan hệ lợi ích kinh tế cơ bản thứ nhất"},
+      {"id":"b","text":"Không phải quan hệ kinh tế"},
+      {"id":"c","text":"Chỉ là quan hệ chính trị"},
+      {"id":"d","text":"Chỉ xuất hiện trong nền kinh tế tự cung tự cấp"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Đây là quan hệ lợi ích cơ bản thứ nhất, phản ánh mâu thuẫn và thống nhất lợi ích giữa hai chủ thể chính trong sản xuất."
+  },
+  {
+    "text": "Quan hệ lợi ích giữa những người sử dụng lao động thuộc nhóm nào?",
+    "choices": [
+      {"id":"a","text":"Quan hệ lợi ích kinh tế cơ bản thứ hai"},
+      {"id":"b","text":"Một loại quyền tài sản"},
+      {"id":"c","text":"Một phương thức phân phối thu nhập"},
+      {"id":"d","text":"Một bộ phận của pháp luật đất đai"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Quan hệ giữa những người sử dụng lao động (cạnh tranh, hợp tác giữa các doanh nghiệp) là quan hệ lợi ích cơ bản thứ hai."
+  },
+  {
+    "text": "Quan hệ lợi ích giữa những người lao động với nhau là gì?",
+    "choices": [
+      {"id":"a","text":"Quan hệ lợi ích kinh tế cơ bản thứ ba"},
+      {"id":"b","text":"Yếu tố thị trường duy nhất"},
+      {"id":"c","text":"Một hình thức hội nhập quốc tế"},
+      {"id":"d","text":"Một loại thể chế về sở hữu"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Slide xếp quan hệ giữa những người lao động là quan hệ lợi ích cơ bản thứ ba."
+  },
+  {
+    "text": "Mối quan hệ giữa lợi ích cá nhân, lợi ích nhóm và lợi ích xã hội thuộc loại quan hệ nào?",
+    "choices": [
+      {"id":"a","text":"Quan hệ lợi ích kinh tế cơ bản thứ tư"},
+      {"id":"b","text":"Một quyền tài sản"},
+      {"id":"c","text":"Một yếu tố của lực lượng sản xuất"},
+      {"id":"d","text":"Một loại thị trường trong nền kinh tế"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Đây là quan hệ lợi ích cơ bản thứ tư, đòi hỏi hài hòa giữa ba cấp lợi ích: cá nhân, nhóm và xã hội."
+  },
+  {
+    "text": "Có bao nhiêu phương thức thực hiện lợi ích kinh tế được nêu trong slide?",
+    "choices": [
+      {"id":"a","text":"Hai phương thức"},
+      {"id":"b","text":"Một phương thức"},
+      {"id":"c","text":"Ba phương thức"},
+      {"id":"d","text":"Bốn phương thức"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Slide nêu hai phương thức: theo nguyên tắc thị trường và theo chính sách Nhà nước cùng vai trò các tổ chức xã hội."
+  },
+  {
+    "text": "Phương thức thực hiện lợi ích kinh tế thứ nhất là gì?",
+    "choices": [
+      {"id":"a","text":"Theo nguyên tắc thị trường"},
+      {"id":"b","text":"Theo mệnh lệnh hành chính từ cơ quan nhà nước"},
+      {"id":"c","text":"Theo phong tục và truyền thống gia đình"},
+      {"id":"d","text":"Theo viện trợ từ nước ngoài"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Phương thức thứ nhất là theo nguyên tắc thị trường – tức là cơ chế giá cả, cung cầu và cạnh tranh điều tiết lợi ích."
+  },
+  {
+    "text": "Phương thức thứ hai thực hiện lợi ích kinh tế dựa vào yếu tố nào?",
+    "choices": [
+      {"id":"a","text":"Chính sách Nhà nước và vai trò của các tổ chức xã hội"},
+      {"id":"b","text":"Chỉ cạnh tranh tự phát giữa các doanh nghiệp"},
+      {"id":"c","text":"Chỉ thỏa thuận riêng giữa các cá nhân"},
+      {"id":"d","text":"Chỉ cơ chế xuất nhập khẩu hàng hóa"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Phương thức thứ hai kết hợp chính sách của Nhà nước với vai trò của các tổ chức xã hội trong điều tiết và thực hiện lợi ích kinh tế."
+  },
+  {
+    "text": "Vai trò thứ nhất của Nhà nước trong bảo đảm hài hòa quan hệ lợi ích là gì?",
+    "choices": [
+      {"id":"a","text":"Điều hòa lợi ích giữa cá nhân, doanh nghiệp và xã hội"},
+      {"id":"b","text":"Tối đa hóa lợi ích của một nhóm cá nhân nhất định"},
+      {"id":"c","text":"Xóa bỏ toàn bộ lợi ích của doanh nghiệp tư nhân"},
+      {"id":"d","text":"Không can thiệp vào bất kỳ quan hệ lợi ích nào"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Nhà nước điều hòa lợi ích giữa ba chủ thể: cá nhân, doanh nghiệp và xã hội – đây là vai trò quan trọng nhất."
+  },
+  {
+    "text": "Nhà nước kiểm soát và ngăn ngừa điều gì trong quan hệ lợi ích kinh tế?",
+    "choices": [
+      {"id":"a","text":"Các quan hệ lợi ích có ảnh hưởng tiêu cực đến xã hội"},
+      {"id":"b","text":"Mọi hoạt động tìm kiếm lợi ích hợp pháp"},
+      {"id":"c","text":"Mọi quan hệ hợp tác kinh tế quốc tế"},
+      {"id":"d","text":"Mọi hình thức sở hữu tư nhân"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Nhà nước có trách nhiệm kiểm soát và ngăn ngừa các quan hệ lợi ích có tác động tiêu cực đến xã hội."
+  },
+  {
+    "text": "Khi mâu thuẫn trong quan hệ lợi ích kinh tế nảy sinh, Nhà nước có nhiệm vụ gì?",
+    "choices": [
+      {"id":"a","text":"Giải quyết những mâu thuẫn đó"},
+      {"id":"b","text":"Để mâu thuẫn tự triệt tiêu theo thời gian"},
+      {"id":"c","text":"Xóa bỏ cơ chế thị trường"},
+      {"id":"d","text":"Chuyển toàn bộ mâu thuẫn ra giải quyết tại nước ngoài"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Giải quyết những mâu thuẫn trong quan hệ lợi ích kinh tế là một trong bốn vai trò của Nhà nước trong đảm bảo hài hòa lợi ích."
+  },
+  {
+    "text": "Nhà nước bảo vệ lợi ích nào và tạo điều kiện gì cho các chủ thể kinh tế?",
+    "choices": [
+      {"id":"a","text":"Bảo vệ lợi ích hợp pháp và tạo môi trường thuận lợi để các chủ thể tìm kiếm lợi ích"},
+      {"id":"b","text":"Bảo vệ mọi lợi ích kể cả lợi ích bất hợp pháp"},
+      {"id":"c","text":"Cấm hoàn toàn các chủ thể tự tìm kiếm lợi ích"},
+      {"id":"d","text":"Chỉ bảo vệ lợi ích của cơ quan công quyền"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Nhà nước bảo vệ lợi ích hợp pháp và tạo môi trường thuận lợi – không bảo hộ lợi ích bất hợp pháp cũng không ngăn cản hoạt động tìm kiếm lợi ích chính đáng."
+  },
+  {
+    "text": "Ba bộ phận cơ bản của thể chế kinh tế được tóm tắt bằng ba ẩn dụ nào?",
+    "choices": [
+      {"id":"a","text":"Luật chơi, người chơi, cách chơi"},
+      {"id":"b","text":"Sân chơi, người chơi, giải thưởng"},
+      {"id":"c","text":"Quy tắc, chủ thể, mục tiêu"},
+      {"id":"d","text":"Pháp luật, hành chính, tư pháp"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Ba bộ phận được ví: 'luật chơi' (pháp luật, quy tắc), 'người chơi' (các chủ thể kinh tế) và 'cách chơi' (cơ chế, thủ tục vận hành)."
+  },
+  {
+    "text": "Có bao nhiêu nội dung hoàn thiện thể chế KTTT định hướng XHCN được nêu trong slide?",
+    "choices": [
+      {"id":"a","text":"Bốn nội dung"},
+      {"id":"b","text":"Hai nội dung"},
+      {"id":"c","text":"Ba nội dung"},
+      {"id":"d","text":"Năm nội dung"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Slide trình bày đúng bốn nội dung: (1) thể chế sở hữu và thành phần kinh tế; (2) phát triển đồng bộ yếu tố và loại thị trường; (3) gắn tăng trưởng với PTBV và công bằng; (4) đẩy mạnh lãnh đạo Đảng và hệ thống chính trị."
+  },
+  {
+    "text": "Vai trò của Nhà nước trong bảo đảm hài hòa quan hệ lợi ích gồm bao nhiêu nội dung?",
+    "choices": [
+      {"id":"a","text":"Bốn nội dung"},
+      {"id":"b","text":"Hai nội dung"},
+      {"id":"c","text":"Ba nội dung"},
+      {"id":"d","text":"Năm nội dung"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Slide nêu bốn vai trò: (1) điều hòa lợi ích; (2) kiểm soát, ngăn ngừa quan hệ tiêu cực; (3) giải quyết mâu thuẫn; (4) bảo vệ lợi ích hợp pháp và tạo môi trường thuận lợi."
+  }
+]

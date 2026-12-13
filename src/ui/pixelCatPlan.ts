@@ -185,7 +185,7 @@ export function catStateNext(cur: CatStep, i: CatInput): CatStep {
 }
 
 /** Đá cuộn len tới điểm ngẫu nhiên trong vùng chơi (2 lần gọi `rng`). */
-function kickBall(ball: BallStep, now: number, rng: () => number, area: Area): BallStep {
+export function kickBall(ball: BallStep, now: number, rng: () => number, area: Area): BallStep {
   const x = clamp01(rng()) * Math.max(0, area.maxX);
   const y = clamp01(rng()) * Math.max(0, area.maxY);
   const dur = Math.min(KICK_MAX_MS, Math.max(KICK_MIN_MS, (Math.hypot(x - ball.x, y - ball.y) / BALL_SPEED) * 1000));

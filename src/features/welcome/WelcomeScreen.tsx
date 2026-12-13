@@ -69,8 +69,8 @@ export function WelcomeScreen() {
           <p role="alert" className="rounded-2xl bg-bad-bg p-3 text-sm font-bold text-ink">{error}</p>
         )}
         <Button size="md" variant="soft" className="w-full" onClick={() => navigate('/import')}>
-          <Icon name="paste" className="size-5" />
-          Nhập bộ đề khác từ LMS
+          <Icon name="book" className="size-5" />
+          Xem tài nguyên học tập
         </Button>
       </Card>
     </div>

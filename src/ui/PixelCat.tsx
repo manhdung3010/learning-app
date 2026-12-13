@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { useOptionalAppData } from '../app/AppData';
 import { motionAllowed } from './motion';
 import { AVAILABLE_CAT_IDS } from './pixelCatAssets';
-import { clampGroup, initialGroup, nextDueMs, pickCats, stepGroup, type Area, type Group } from './pixelCatPlan';
+import { clampGroup, initialGroup, kickBall, nextDueMs, pickCats, stepGroup, type Area, type Group } from './pixelCatPlan';
 import { moving, spriteView } from './pixelCatView';
+import { tapReact } from './tapReact';
 import { YarnBall } from './YarnBall';
 
 /** Đo vùng chơi từ lớp phủ. */
@@ -44,65 +45,73 @@ export function PixelCat({ show, rng = Math.random, interactive = false, onCatCl
   });
   const [group, setGroup] = useState<Group>(groupRef.current);
 
+  /** Đặt lại hẹn giờ của vòng lặp ngay (sau khi click đổi trạng thái từ ngoài vòng lặp). */
+  const rescheduleRef = useRef<(() => void) | null>(null);
+
   useEffect(() => {
     if (!ok) return;
     let area = measureArea(layerRef.current);
-    let cur = initialGroup(specs, performance.now(), rng, area);
-    groupRef.current = cur;
-    setGroup(cur);
+    const init = initialGroup(specs, performance.now(), rng, area);
+    groupRef.current = init;
+    setGroup(init);
     let timer: ReturnType<typeof setTimeout> | undefined;
     const clear = () => { if (timer !== undefined) clearTimeout(timer); timer = undefined; };
+    // Luôn đọc/ghi `groupRef`: click (meow, đá cuộn len) cũng ghi vào đó, nếu vòng lặp giữ bản riêng thì sẽ ghi đè mất.
     const tick = () => {
       clear();
       if (document.hidden) return;
       const now = performance.now();
+      const cur = groupRef.current;
       const next = stepGroup(clampGroup(cur, area), specs, now, rng, area);
-      if (next !== cur) { cur = next; groupRef.current = cur; setGroup(cur); }
-      timer = setTimeout(tick, Math.max(16, nextDueMs(cur, specs, now) + 16));
+      if (next !== cur) { groupRef.current = next; setGroup(next); }
+      timer = setTimeout(tick, Math.max(16, nextDueMs(groupRef.current, specs, now) + 16));
     };
+    rescheduleRef.current = tick;
     const onVisibility = () => { if (document.hidden) clear(); else tick(); };
     const onResize = () => {
       area = measureArea(layerRef.current);
-      const clamped = clampGroup(cur, area);
-      if (clamped !== cur) { cur = clamped; groupRef.current = cur; setGroup(clamped); }
+      const clamped = clampGroup(groupRef.current, area);
+      if (clamped !== groupRef.current) { groupRef.current = clamped; setGroup(clamped); }
     };
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('resize', onResize);
-    if (!document.hidden) timer = setTimeout(tick, Math.max(16, nextDueMs(cur, specs, performance.now()) + 16));
+    if (!document.hidden) timer = setTimeout(tick, Math.max(16, nextDueMs(init, specs, performance.now()) + 16));
     return () => {
       clear();
+      rescheduleRef.current = null;
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('resize', onResize);
     };
   }, [ok, specs]);
 
-  // Buộc mèo vào trạng thái meow ngay lập tức
-  const handleCatClick = useCallback((idx: number) => {
+  // Click mèo → mèo kêu ngay tại chỗ đang đứng
+  const handleCatClick = useCallback((idx: number, e: React.MouseEvent<HTMLElement>) => {
     if (!interactive) return;
     onCatClick?.(idx);
     const cur = groupRef.current;
     const c = cur.cats[idx];
     if (!c) return;
-    const now = performance.now();
-    const next: typeof c = { ...c, state: 'meow', since: now };
-    const cats = cur.cats.map((cat, i) => (i === idx ? next : cat));
-    groupRef.current = { ...cur, cats };
+    // Đang chạy thì x,y của bước là ĐIỂM ĐẾN; lấy vị trí thật trên màn hình để mèo không "nhảy cóc" tới đích.
+    let { x, y } = c;
+    const layer = layerRef.current?.getBoundingClientRect();
+    const pos = (e.currentTarget as HTMLElement).closest('.pcat-pos')?.getBoundingClientRect();
+    if (layer && pos) { x = pos.left - layer.left; y = pos.top - layer.top; }
+    const next: typeof c = { state: 'meow', since: performance.now(), x, y, face: c.face };
+    groupRef.current = { ...cur, cats: cur.cats.map((cat, i) => (i === idx ? next : cat)) };
     setGroup(groupRef.current);
-  }, [interactive, onCatClick]);
+    tapReact(e.clientX, e.clientY, rng, ['😺', '😸', '🐾', '💖', '🎵']);
+    rescheduleRef.current?.();
+  }, [interactive, onCatClick, rng]);
 
-  // Buộc bóng bị đá ngay lập tức đến vị trí ngẫu nhiên
-  const handleBallClick = useCallback(() => {
+  // Click cuộn len → đá tới điểm ngẫu nhiên (dùng đúng công thức của cả nhóm)
+  const handleBallClick = useCallback((e: React.MouseEvent<HTMLElement>) => {
     if (!interactive) return;
     onBallClick?.();
     const cur = groupRef.current;
-    const area = measureArea(layerRef.current);
-    const ball = cur.ball;
-    const now = performance.now();
-    const x = rng() * Math.max(1, area.maxX);
-    const y = rng() * Math.max(1, area.maxY);
-    const dur = Math.min(2200, Math.max(900, (Math.hypot(x - ball.x, y - ball.y) / 420) * 1000));
-    groupRef.current = { ...cur, ball: { x, y, since: now, dur, kick: ball.kick + 1 } };
+    groupRef.current = { ...cur, ball: kickBall(cur.ball, performance.now(), rng, measureArea(layerRef.current)) };
     setGroup(groupRef.current);
+    tapReact(e.clientX, e.clientY, rng, ['🧶', '✨', '💫']);
+    rescheduleRef.current?.();
   }, [interactive, onBallClick, rng]);
 
   if (!ok) return null;
@@ -110,8 +119,9 @@ export function PixelCat({ show, rng = Math.random, interactive = false, onCatCl
   return (
     <div
       ref={layerRef}
-      aria-hidden={!interactive}
+      aria-hidden="true"
       className={interactive ? 'pcat-layer' : 'pcat-layer pointer-events-none'}
+      data-interactive={interactive ? '1' : '0'}
     >
       {/* Cuộn len */}
       <div
@@ -121,9 +131,12 @@ export function PixelCat({ show, rng = Math.random, interactive = false, onCatCl
         style={{
           transform: `translate(${ball.x}px, ${ball.y}px)`,
           transitionDuration: `${ball.dur}ms`,
+          // lớp phủ không bắt chuột; chỉ cuộn len và thân mèo (`.pcat-hit`) nhận click, nên không chắn nút phía sau
+          pointerEvents: interactive ? 'auto' : undefined,
           cursor: interactive ? 'pointer' : undefined,
         } as CSSProperties}
         onClick={interactive ? handleBallClick : undefined}
+        title={interactive ? 'Đá cuộn len!' : undefined}
       >
         <YarnBall key={ball.kick} moving={ball.kick > 0} travelMs={ball.dur} />
       </div>
@@ -142,11 +155,17 @@ export function PixelCat({ show, rng = Math.random, interactive = false, onCatCl
                 <div
                   key={`${i}-${c.state}`}
                   data-state={c.state}
-                  className={`pcat ${anim}${c.state === 'sleep' ? ' pcat-breathe' : ''}${i === 2 ? ' pcat-third' : ''}${interactive ? ' cursor-pointer' : ''}`}
+                  className={`pcat ${anim}${c.state === 'sleep' ? ' pcat-breathe' : ''}${i === 2 ? ' pcat-third' : ''}`}
                   style={style}
-                  onClick={interactive ? () => handleCatClick(i) : undefined}
-                  title={interactive ? 'Click để mèo kêu!' : undefined}
-                />
+                >
+                  {interactive && (
+                    <span
+                      className="pcat-hit"
+                      onClick={(e) => handleCatClick(i, e)}
+                      title="Click để mèo kêu!"
+                    />
+                  )}
+                </div>
               </div>
             </div>
           </div>

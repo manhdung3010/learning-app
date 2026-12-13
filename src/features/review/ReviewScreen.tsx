@@ -14,8 +14,8 @@ export function ReviewScreen() {
     return (
       <EmptyState
         title="Chưa có câu hỏi"
-        body="Nhập đề để bắt đầu lịch ôn tập."
-        action={<Button onClick={() => navigate('/import')}>Nhập đề</Button>}
+        body="Chưa có câu hỏi. Vào Tài nguyên để nạp bộ đề."
+        action={<Button onClick={() => navigate('/import')}>Tài nguyên</Button>}
       />
     );
   }

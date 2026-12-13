@@ -4,6 +4,7 @@ import { BUNDLED_DECOR } from './DecorSticker';
 import { cx } from './cx';
 import { motionAllowed } from './motion';
 import { useStillSrc } from './stillFrame';
+import { tapReact } from './tapReact';
 import {
   MASCOT_ALT,
   groupCatUrls,
@@ -228,8 +229,15 @@ export function Mascot({
           return (
             <div
               key={`${m.kind}-${i}-${m.src ?? 'svg'}`}
-              className={cx(i > 0 && '-ml-2', i >= 2 && 'max-[359px]:hidden', sizeClass, ANIM_BY_STATE[state] || (tick > 0 && 'anim-pop'))}
+              className={cx(
+                i > 0 && '-ml-2',
+                i >= 2 && 'max-[359px]:hidden',
+                sizeClass,
+                ANIM_BY_STATE[state] || (tick > 0 && 'anim-pop'),
+                'cursor-pointer select-none transition-transform hover:scale-105 active:scale-90',
+              )}
               style={i > 0 ? { animationDelay: `${i * 140}ms` } : undefined}
+              onClick={(e) => tapReact(e.clientX, e.clientY, rng)}
             >
               {m.kind === 'shin' ? (
                 m.src ? (

@@ -39,13 +39,13 @@ function sizeOf(it: Pick<PlacedItem, 'kind' | 'art'>): { w: number; h: number } 
   return a ? { w: a.w, h: a.h } : null;
 }
 
-/** Kẹp vị trí vào sân: mọi loại đều đặt được ở bất cứ đâu, chỉ giữ cho hình nằm trọn trong sân. */
+/**
+ * Kẹp vị trí vào sân: mọi loại đều đặt được ở bất cứ đâu. Cỡ vẽ do sân quyết định (theo px) nên ở đây chỉ kẹp tâm
+ * vào khung; việc giữ hình nằm trọn trong sân do nơi vẽ lo.
+ */
 export function clampItem(it: PlacedItem): PlacedItem {
-  const s = sizeOf(it);
-  if (!s) return it;
-  const x = clamp(Math.round(it.x), Math.ceil(s.w / 2), STAGE_W - Math.ceil(s.w / 2));
-  const y = clamp(Math.round(it.y), Math.min(s.h, STAGE_H), STAGE_H);
-  return { ...it, x, y };
+  if (!sizeOf(it)) return it;
+  return { ...it, x: clamp(Math.round(it.x), 0, STAGE_W), y: clamp(Math.round(it.y), 0, STAGE_H) };
 }
 
 /**

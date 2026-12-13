@@ -52,8 +52,8 @@ export function ExamScreen() {
     return (
       <EmptyState
         title="Chưa có câu hỏi"
-        body="Nhập đề trước để làm bài thi thử."
-        action={<Button onClick={() => navigate('/import')}>Nhập đề</Button>}
+        body="Chưa có câu hỏi. Vào Tài nguyên để nạp bộ đề."
+        action={<Button onClick={() => navigate('/import')}>Tài nguyên</Button>}
       />
     );
   }

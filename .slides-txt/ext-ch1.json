@@ -1,0 +1,574 @@
+[
+  {
+    "text": "Thuật ngữ kinh tế chính trị xuất hiện lần đầu ở châu Âu vào năm nào?",
+    "choices": [
+      {"id": "a", "text": "1615"},
+      {"id": "b", "text": "1723"},
+      {"id": "c", "text": "1776"},
+      {"id": "d", "text": "1818"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Thuật ngữ KTCT lần đầu xuất hiện ở châu Âu năm 1615."
+  },
+  {
+    "text": "Ai là người Pháp gắn với lần đầu sử dụng thuật ngữ kinh tế chính trị?",
+    "choices": [
+      {"id": "a", "text": "F. Quesnay"},
+      {"id": "b", "text": "A. Montchretien"},
+      {"id": "c", "text": "J. Turgot"},
+      {"id": "d", "text": "D. Ricardo"}
+    ],
+    "correctIds": ["b"],
+    "explanation": "A. Montchretien (1575–1621) là nhà kinh tế Pháp gắn với thuật ngữ này."
+  },
+  {
+    "text": "Tác phẩm của A. Montchretien có nhan đề nào?",
+    "choices": [
+      {"id": "a", "text": "Của cải của các dân tộc"},
+      {"id": "b", "text": "Tư bản"},
+      {"id": "c", "text": "Chuyên luận về kinh tế chính trị"},
+      {"id": "d", "text": "Biểu kinh tế"}
+    ],
+    "correctIds": ["c"],
+    "explanation": "Năm 1615, ông viết tác phẩm \"Chuyên luận về KTCT\"."
+  },
+  {
+    "text": "Vào thế kỷ XVIII, kinh tế chính trị chính thức trở thành môn học gắn với ai?",
+    "choices": [
+      {"id": "a", "text": "William Petty"},
+      {"id": "b", "text": "Adam Smith"},
+      {"id": "c", "text": "Karl Marx"},
+      {"id": "d", "text": "Thomas Mun"}
+    ],
+    "correctIds": ["b"],
+    "explanation": "Adam Smith (1723–1790) được xác định là người gắn với việc KTCT chính thức trở thành môn học."
+  },
+  {
+    "text": "Quá trình phát triển tư tưởng kinh tế nhân loại trong slide được chia thành mấy giai đoạn?",
+    "choices": [
+      {"id": "a", "text": "Hai"},
+      {"id": "b", "text": "Ba"},
+      {"id": "c", "text": "Bốn"},
+      {"id": "d", "text": "Năm"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Slide chia quá trình thành Giai đoạn I và Giai đoạn II."
+  },
+  {
+    "text": "Đặc điểm chủ yếu của tư tưởng kinh tế thời cổ đại–trung đại là gì?",
+    "choices": [
+      {"id": "a", "text": "Đã có hệ thống lý thuyết hoàn chỉnh"},
+      {"id": "b", "text": "Sản xuất lạc hậu, chưa có hệ thống lý thuyết hoàn chỉnh"},
+      {"id": "c", "text": "Chỉ nghiên cứu ngoại thương"},
+      {"id": "d", "text": "Đã phát hiện quy luật giá trị thặng dư"}
+    ],
+    "correctIds": ["b"],
+    "explanation": "Thời kỳ này có trình độ sản xuất lạc hậu và tư tưởng kinh tế chưa thành hệ thống lý luận hoàn chỉnh."
+  },
+  {
+    "text": "Tư tưởng kinh tế thời cổ, trung đại trong slide kéo dài đến khoảng thời gian nào?",
+    "choices": [
+      {"id": "a", "text": "Đến giữa thế kỷ XVII"},
+      {"id": "b", "text": "Đến nửa đầu thế kỷ XVIII"},
+      {"id": "c", "text": "Đến thế kỷ XV"},
+      {"id": "d", "text": "Đến nửa đầu thế kỷ XIX"}
+    ],
+    "correctIds": ["c"],
+    "explanation": "Giai đoạn này được ghi là từ thời cổ đại đến thế kỷ XV."
+  },
+  {
+    "text": "Chủ nghĩa trọng thương hình thành trong khoảng thời gian nào?",
+    "choices": [
+      {"id": "a", "text": "Cuối thế kỷ XVIII–nửa đầu XIX"},
+      {"id": "b", "text": "Giữa thế kỷ XV–giữa thế kỷ XVII"},
+      {"id": "c", "text": "Nửa cuối XVII–nửa đầu XVIII"},
+      {"id": "d", "text": "Đầu XIX đến nay"}
+    ],
+    "correctIds": ["b"],
+    "explanation": "Chủ nghĩa trọng thương tồn tại trong khoảng giữa thế kỷ XV đến giữa thế kỷ XVII."
+  },
+  {
+    "text": "Nội dung nào phản ánh đúng trọng tâm của chủ nghĩa trọng thương?",
+    "choices": [
+      {"id": "a", "text": "Coi nông nghiệp là nguồn gốc duy nhất của cải"},
+      {"id": "b", "text": "Coi trọng thương mại, đặc biệt ngoại thương"},
+      {"id": "c", "text": "Phân tích quan hệ sản xuất tư bản chủ nghĩa"},
+      {"id": "d", "text": "Nghiên cứu địa tô tư bản chủ nghĩa"}
+    ],
+    "correctIds": ["b"],
+    "explanation": "Trọng thương đề cao lưu thông và thương mại, nhất là ngoại thương."
+  },
+  {
+    "text": "Chủ nghĩa trọng thương được xem là gì trong lịch sử lý luận kinh tế?",
+    "choices": [
+      {"id": "a", "text": "Hệ thống lý luận đầu tiên về sản xuất tư bản chủ nghĩa"},
+      {"id": "b", "text": "Học thuyết hoàn chỉnh đầu tiên về CNXH"},
+      {"id": "c", "text": "Lý luận đầu tiên về địa tô"},
+      {"id": "d", "text": "Một nhánh của kinh tế học Keynes"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Slide gọi trọng thương là hệ thống lý luận đầu tiên về sản xuất tư bản chủ nghĩa."
+  },
+  {
+    "text": "Ai sau đây thuộc các đại biểu của chủ nghĩa trọng thương ở Anh?",
+    "choices": [
+      {"id": "a", "text": "W. Stafford và T. Mun"},
+      {"id": "b", "text": "F. Quesnay và J. Turgot"},
+      {"id": "c", "text": "W. Petty và D. Ricardo"},
+      {"id": "d", "text": "C. Marx và Ph. Engels"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "W. Stafford và T. Mun là đại biểu Anh của trọng thương."
+  },
+  {
+    "text": "A. Montchretien trong phân loại các trường phái được nêu là đại biểu của trường phái nào?",
+    "choices": [
+      {"id": "a", "text": "Trọng nông"},
+      {"id": "b", "text": "Trọng thương"},
+      {"id": "c", "text": "Cổ điển Anh"},
+      {"id": "d", "text": "Mác–Lênin"}
+    ],
+    "correctIds": ["b"],
+    "explanation": "A. Montchretien (Pháp) được liệt kê trong các đại biểu trọng thương."
+  },
+  {
+    "text": "Chủ nghĩa trọng nông phát triển trong khoảng nào?",
+    "choices": [
+      {"id": "a", "text": "Giữa XV–giữa XVII"},
+      {"id": "b", "text": "Nửa cuối XVII–nửa đầu XVIII"},
+      {"id": "c", "text": "Cuối XVIII–nửa đầu XIX"},
+      {"id": "d", "text": "Đầu XIX–nay"}
+    ],
+    "correctIds": ["b"],
+    "explanation": "Trọng nông thuộc nửa cuối thế kỷ XVII đến nửa đầu thế kỷ XVIII."
+  },
+  {
+    "text": "Hướng nghiên cứu nổi bật của chủ nghĩa trọng nông là gì?",
+    "choices": [
+      {"id": "a", "text": "Hướng vào sản xuất và coi trọng nông nghiệp"},
+      {"id": "b", "text": "Chỉ hướng vào tiền tệ"},
+      {"id": "c", "text": "Chỉ hướng vào ngoại thương"},
+      {"id": "d", "text": "Hướng vào công nghiệp hiện đại"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Trọng nông chuyển trọng tâm nghiên cứu vào sản xuất, đặc biệt là nông nghiệp."
+  },
+  {
+    "text": "Cặp nhà kinh tế nào là đại biểu của chủ nghĩa trọng nông?",
+    "choices": [
+      {"id": "a", "text": "W. Stafford và T. Mun"},
+      {"id": "b", "text": "F. Quesnay và J. Turgot"},
+      {"id": "c", "text": "A. Smith và D. Ricardo"},
+      {"id": "d", "text": "C. Marx và V. I. Lênin"}
+    ],
+    "correctIds": ["b"],
+    "explanation": "F. Quesnay và J. Turgot (Pháp) là đại biểu trọng nông."
+  },
+  {
+    "text": "KTCT tư sản cổ điển Anh thuộc khoảng thời gian nào?",
+    "choices": [
+      {"id": "a", "text": "Thời cổ đại–thế kỷ XV"},
+      {"id": "b", "text": "Giữa XV–giữa XVII"},
+      {"id": "c", "text": "Cuối XVIII–nửa đầu XIX"},
+      {"id": "d", "text": "Nửa cuối XIX–đầu XX"}
+    ],
+    "correctIds": ["c"],
+    "explanation": "Trường phái cổ điển Anh được xác định từ cuối thế kỷ XVIII đến nửa đầu XIX."
+  },
+  {
+    "text": "Đối tượng nghiên cứu quan trọng của KTCT tư sản cổ điển Anh là gì?",
+    "choices": [
+      {"id": "a", "text": "Quan hệ kinh tế trong tái sản xuất xã hội"},
+      {"id": "b", "text": "Chỉ quan hệ trao đổi hàng đổi hàng"},
+      {"id": "c", "text": "Chỉ ngân sách nhà nước"},
+      {"id": "d", "text": "Tâm lý tiêu dùng cá nhân"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Cổ điển Anh nghiên cứu các quan hệ kinh tế trong tái sản xuất xã hội."
+  },
+  {
+    "text": "Đóng góp lý luận của KTCT tư sản cổ điển Anh được mô tả thế nào?",
+    "choices": [
+      {"id": "a", "text": "Trình bày hệ thống phạm trù KTCT và rút ra quy luật kinh tế"},
+      {"id": "b", "text": "Phủ nhận mọi quy luật kinh tế"},
+      {"id": "c", "text": "Chỉ mô tả giá cả thị trường"},
+      {"id": "d", "text": "Chỉ nghiên cứu nông nghiệp"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Trường phái này hệ thống hóa phạm trù và tìm ra các quy luật kinh tế."
+  },
+  {
+    "text": "Ai là các đại biểu chủ yếu của KTCT tư sản cổ điển Anh?",
+    "choices": [
+      {"id": "a", "text": "W. Petty, A. Smith và D. Ricardo"},
+      {"id": "b", "text": "F. Quesnay, J. Turgot và T. Mun"},
+      {"id": "c", "text": "A. Montchretien, W. Stafford và T. Mun"},
+      {"id": "d", "text": "C. Marx, Ph. Engels và V. I. Lênin"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "W. Petty, A. Smith và D. Ricardo là các đại biểu được nêu."
+  },
+  {
+    "text": "Giai đoạn II của phát triển tư tưởng kinh tế bắt đầu từ khi nào?",
+    "choices": [
+      {"id": "a", "text": "Đầu thế kỷ XIX"},
+      {"id": "b", "text": "Giữa thế kỷ XVII"},
+      {"id": "c", "text": "Nửa đầu thế kỷ XVIII"},
+      {"id": "d", "text": "Sau năm 1945"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Giai đoạn II (KTCT Mác–Lênin và các nhánh khác) bắt đầu từ đầu thế kỷ XIX đến nay."
+  },
+  {
+    "text": "Mục tiêu lý luận nào thuộc KTCT Mác–Lênin và các nhánh ở giai đoạn II?",
+    "choices": [
+      {"id": "a", "text": "Tìm quy luật chi phối sự hình thành và phát triển của chủ nghĩa tư bản"},
+      {"id": "b", "text": "Chứng minh thương mại không có vai trò"},
+      {"id": "c", "text": "Chỉ bảo vệ kinh tế tự nhiên"},
+      {"id": "d", "text": "Loại bỏ nghiên cứu quan hệ sản xuất"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Giai đoạn II xây dựng lý luận về CNTB và tìm các quy luật chi phối sự hình thành, phát triển CNTB."
+  },
+  {
+    "text": "KTCT Mác–Lênin luận chứng nội dung lịch sử nào của chủ nghĩa tư bản?",
+    "choices": [
+      {"id": "a", "text": "Vai trò lịch sử của chủ nghĩa tư bản"},
+      {"id": "b", "text": "Tính vĩnh viễn của chế độ phong kiến"},
+      {"id": "c", "text": "Sự biến mất hoàn toàn của sản xuất"},
+      {"id": "d", "text": "Tính tất yếu của kinh tế tự cung"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Một nhiệm vụ của lý luận là luận chứng vai trò lịch sử của CNTB."
+  },
+  {
+    "text": "Vấn đề chuyển tiếp xã hội nào được KTCT Mác–Lênin nêu ra?",
+    "choices": [
+      {"id": "a", "text": "Quá độ lên chủ nghĩa xã hội"},
+      {"id": "b", "text": "Quá độ về kinh tế tự nhiên"},
+      {"id": "c", "text": "Quá độ từ xã hội sang bộ lạc"},
+      {"id": "d", "text": "Quá độ nhằm loại bỏ sản xuất"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "KTCT Mác–Lênin nêu vấn đề quá độ lên CNXH."
+  },
+  {
+    "text": "Bộ Tư bản của C. Mác trình bày khoa học nhóm nội dung nào?",
+    "choices": [
+      {"id": "a", "text": "Các phạm trù cơ bản của kinh tế chính trị"},
+      {"id": "b", "text": "Chỉ lịch sử chiến tranh châu Âu"},
+      {"id": "c", "text": "Chỉ kỹ thuật canh tác nông nghiệp"},
+      {"id": "d", "text": "Chỉ hệ thống pháp luật nhà nước"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Bộ Tư bản trình bày khoa học các phạm trù cơ bản của KTCT."
+  },
+  {
+    "text": "Phạm trù nào sau đây được nêu trong Bộ Tư bản?",
+    "choices": [
+      {"id": "a", "text": "Hàng hóa, tiền tệ và tư bản"},
+      {"id": "b", "text": "Khí hậu, dân số và ngôn ngữ"},
+      {"id": "c", "text": "Chỉ ngân sách nhà nước"},
+      {"id": "d", "text": "Chỉ quan hệ thương mại quốc tế"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Hàng hóa, tiền tệ và tư bản đều thuộc các phạm trù được phân tích trong Bộ Tư bản."
+  },
+  {
+    "text": "Nội dung nào không thuộc nhóm phạm trù được slide liệt kê trong Bộ Tư bản?",
+    "choices": [
+      {"id": "a", "text": "Giá trị thặng dư"},
+      {"id": "b", "text": "Chu chuyển tư bản"},
+      {"id": "c", "text": "Địa tô"},
+      {"id": "d", "text": "Lạm phát tiền tệ hiện đại"}
+    ],
+    "correctIds": ["d"],
+    "explanation": "Slide liệt kê GTTD, chu chuyển, địa tô... nhưng không liệt kê lạm phát tiền tệ hiện đại."
+  },
+  {
+    "text": "Bộ Tư bản bao gồm những học thuyết lớn nào sau đây?",
+    "choices": [
+      {"id": "a", "text": "Giá trị, giá trị thặng dư, tích lũy, lợi nhuận, địa tô"},
+      {"id": "b", "text": "Tiền tệ, ngân hàng, tỷ giá, lạm phát, thất nghiệp"},
+      {"id": "c", "text": "Cung, cầu, độc quyền, thuế, ngân sách"},
+      {"id": "d", "text": "Nông nghiệp, thương mại, dân số, chiến tranh, luật"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Năm học thuyết lớn được nêu là giá trị, GTTD, tích lũy, lợi nhuận và địa tô."
+  },
+  {
+    "text": "Theo khái niệm trong slide, KTCT trước hết là loại hình nào?",
+    "choices": [
+      {"id": "a", "text": "Một môn khoa học kinh tế"},
+      {"id": "b", "text": "Một học thuyết chính trị thuần túy"},
+      {"id": "c", "text": "Một kỹ thuật quản trị doanh nghiệp"},
+      {"id": "d", "text": "Một ngành lịch sử văn hóa"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "KTCT được định nghĩa là môn khoa học kinh tế nghiên cứu các quan hệ kinh tế."
+  },
+  {
+    "text": "KTCT nghiên cứu các quan hệ kinh tế nhằm mục đích chủ yếu nào?",
+    "choices": [
+      {"id": "a", "text": "Tìm ra quy luật chi phối vận động của các hiện tượng và quá trình kinh tế"},
+      {"id": "b", "text": "Dự đoán mọi hành vi cá nhân"},
+      {"id": "c", "text": "Mô tả phong tục xã hội"},
+      {"id": "d", "text": "Xác lập hệ thống luật hình sự"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Mục tiêu là phát hiện các quy luật chi phối vận động hiện tượng, quá trình kinh tế."
+  },
+  {
+    "text": "Các quy luật KTCT chi phối hoạt động kinh tế tương ứng với điều kiện nào?",
+    "choices": [
+      {"id": "a", "text": "Những trình độ phát triển nhất định của nền sản xuất xã hội"},
+      {"id": "b", "text": "Mọi xã hội không phân biệt trình độ"},
+      {"id": "c", "text": "Chỉ trình độ công nghiệp cao nhất"},
+      {"id": "d", "text": "Chỉ nền sản xuất tự nhiên nguyên thủy"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Định nghĩa nhấn mạnh sự tương ứng với những trình độ phát triển nhất định của sản xuất xã hội."
+  },
+  {
+    "text": "Hai nhà sáng lập KTCT Mác–Lênin là ai?",
+    "choices": [
+      {"id": "a", "text": "C. Mác và Ph. Ăngghen"},
+      {"id": "b", "text": "A. Smith và D. Ricardo"},
+      {"id": "c", "text": "F. Quesnay và J. Turgot"},
+      {"id": "d", "text": "V. I. Lênin và J. Stalin"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "C. Mác (1818–1883) và Ph. Ăngghen (1820–1895) là những người sáng lập."
+  },
+  {
+    "text": "C. Mác sống trong khoảng thời gian nào?",
+    "choices": [
+      {"id": "a", "text": "1818–1883"},
+      {"id": "b", "text": "1820–1895"},
+      {"id": "c", "text": "1870–1924"},
+      {"id": "d", "text": "1723–1790"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Niên đại của C. Mác là 1818–1883."
+  },
+  {
+    "text": "Ph. Ăngghen sống trong khoảng thời gian nào?",
+    "choices": [
+      {"id": "a", "text": "1818–1883"},
+      {"id": "b", "text": "1820–1895"},
+      {"id": "c", "text": "1575–1621"},
+      {"id": "d", "text": "1870–1924"}
+    ],
+    "correctIds": ["b"],
+    "explanation": "Niên đại của Ph. Ăngghen là 1820–1895."
+  },
+  {
+    "text": "Ai đã bổ sung và phát triển KTCT Mác–Lênin cùng với các đảng cộng sản?",
+    "choices": [
+      {"id": "a", "text": "V. I. Lênin"},
+      {"id": "b", "text": "A. Montchretien"},
+      {"id": "c", "text": "J. Turgot"},
+      {"id": "d", "text": "T. Mun"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "V. I. Lênin (1870–1924) và các đảng cộng sản tiếp tục bổ sung, phát triển lý luận."
+  },
+  {
+    "text": "V. I. Lênin sống trong khoảng thời gian nào?",
+    "choices": [
+      {"id": "a", "text": "1818–1883"},
+      {"id": "b", "text": "1820–1895"},
+      {"id": "c", "text": "1870–1924"},
+      {"id": "d", "text": "1723–1790"}
+    ],
+    "correctIds": ["c"],
+    "explanation": "Niên đại của V. I. Lênin là 1870–1924."
+  },
+  {
+    "text": "Kết luận nào đúng về vị trí của KTCT Mác–Lênin trong tư tưởng kinh tế nhân loại?",
+    "choices": [
+      {"id": "a", "text": "Là lý thuyết duy nhất trong lịch sử kinh tế"},
+      {"id": "b", "text": "Là một trong những lý thuyết KTCT trong dòng chảy tư tưởng kinh tế nhân loại"},
+      {"id": "c", "text": "Không thuộc hệ thống khoa học kinh tế"},
+      {"id": "d", "text": "Chỉ là tư tưởng kinh tế thời cổ đại"}
+    ],
+    "correctIds": ["b"],
+    "explanation": "Slide xác định đây là một trong những lý thuyết KTCT của dòng chảy tư tưởng nhân loại."
+  },
+  {
+    "text": "KTCT Mác–Lênin được xác định như thế nào trong hệ thống khoa học?",
+    "choices": [
+      {"id": "a", "text": "Một môn khoa học trong hệ thống khoa học kinh tế nhân loại"},
+      {"id": "b", "text": "Một môn nghệ thuật biểu diễn"},
+      {"id": "c", "text": "Một bộ phận của khoa học tự nhiên"},
+      {"id": "d", "text": "Một phương pháp toán học thuần túy"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "KTCT Mác–Lênin là môn khoa học thuộc hệ thống khoa học kinh tế nhân loại."
+  },
+  {
+    "text": "Chức năng nhận thức của KTCT cung cấp tri thức lý luận về vấn đề nào?",
+    "choices": [
+      {"id": "a", "text": "Sự vận động của quan hệ xã hội về sản xuất và trao đổi"},
+      {"id": "b", "text": "Cấu tạo vật chất của tự nhiên"},
+      {"id": "c", "text": "Lịch sử nghệ thuật thế giới"},
+      {"id": "d", "text": "Kỹ thuật quân sự hiện đại"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Chức năng nhận thức cung cấp tri thức về vận động QHXH của sản xuất và trao đổi."
+  },
+  {
+    "text": "Một nội dung của chức năng nhận thức là cung cấp tri thức mở về gì?",
+    "choices": [
+      {"id": "a", "text": "Các quy luật chi phối sản xuất và trao đổi"},
+      {"id": "b", "text": "Các quy tắc ngữ pháp"},
+      {"id": "c", "text": "Các định luật vật lý"},
+      {"id": "d", "text": "Các nghi lễ tôn giáo"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "KTCT cung cấp tri thức mở về quy luật chi phối sản xuất và trao đổi."
+  },
+  {
+    "text": "Chức năng nhận thức dẫn từ hiện tượng bề mặt đến điều gì?",
+    "choices": [
+      {"id": "a", "text": "Nhận thức các quy luật kinh tế"},
+      {"id": "b", "text": "Phán đoán đạo đức cá nhân"},
+      {"id": "c", "text": "Mô tả địa lý tự nhiên"},
+      {"id": "d", "text": "Bỏ qua bản chất kinh tế"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Thông qua các phạm trù kinh tế, nhận thức đi từ hiện tượng bề mặt đến quy luật."
+  },
+  {
+    "text": "Chức năng thực tiễn hình thành năng lực vận dụng gì vào lao động và quản trị quốc gia?",
+    "choices": [
+      {"id": "a", "text": "Các quy luật kinh tế"},
+      {"id": "b", "text": "Các quy luật ngữ âm học"},
+      {"id": "c", "text": "Các nguyên lý sinh học"},
+      {"id": "d", "text": "Các kỹ thuật hội họa"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Chức năng thực tiễn rèn năng lực, kỹ năng vận dụng quy luật kinh tế."
+  },
+  {
+    "text": "Mục tiêu của chức năng thực tiễn đối với quan hệ lợi ích là gì?",
+    "choices": [
+      {"id": "a", "text": "Cải tạo thực tiễn và giải quyết hài hòa quan hệ lợi ích"},
+      {"id": "b", "text": "Xóa bỏ mọi quan hệ lợi ích"},
+      {"id": "c", "text": "Chỉ đặt lợi ích cá nhân tuyệt đối lên hàng đầu"},
+      {"id": "d", "text": "Chỉ duy trì lợi ích của bộ máy nhà nước"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Chức năng thực tiễn hướng tới cải tạo thực tiễn và giải quyết hài hòa quan hệ lợi ích."
+  },
+  {
+    "text": "Đối với sinh viên, chức năng thực tiễn của KTCT cung cấp điều gì?",
+    "choices": [
+      {"id": "a", "text": "Cơ sở khoa học lý luận để nhận diện, định vị vai trò và trách nhiệm sáng tạo"},
+      {"id": "b", "text": "Bằng cấp được cấp tự động"},
+      {"id": "c", "text": "Kỹ năng thay thế mọi môn học khác"},
+      {"id": "d", "text": "Công thức kinh doanh cố định, bất biến"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "KTCT là cơ sở lý luận giúp sinh viên nhận diện, định vị vai trò và trách nhiệm sáng tạo."
+  },
+  {
+    "text": "Chức năng tư tưởng hướng tới xây dựng nền tảng nào cho người lao động tiến bộ?",
+    "choices": [
+      {"id": "a", "text": "Nền tảng tư tưởng mới"},
+      {"id": "b", "text": "Nền tảng kỹ thuật máy móc"},
+      {"id": "c", "text": "Nền tảng tín dụng ngân hàng"},
+      {"id": "d", "text": "Nền tảng địa lý chiến lược"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Chức năng tư tưởng xây dựng nền tảng tư tưởng mới cho người lao động tiến bộ."
+  },
+  {
+    "text": "Chức năng tư tưởng xây dựng lý tưởng khoa học cho nhóm chủ thể nào?",
+    "choices": [
+      {"id": "a", "text": "Những người muốn xây dựng chế độ xã hội tốt đẹp"},
+      {"id": "b", "text": "Chỉ thương nhân làm ngoại thương"},
+      {"id": "c", "text": "Chỉ địa chủ phong kiến"},
+      {"id": "d", "text": "Chỉ nhà đầu tư tài chính"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Lý tưởng khoa học dành cho chủ thể mong muốn xây dựng một chế độ xã hội tốt đẹp."
+  },
+  {
+    "text": "Chức năng phương pháp luận của KTCT là nền tảng lý luận cho việc nhận diện điều gì?",
+    "choices": [
+      {"id": "a", "text": "Nội hàm khoa học của các khoa học kinh tế chuyên ngành"},
+      {"id": "b", "text": "Nội dung của văn học nghệ thuật"},
+      {"id": "c", "text": "Cấu trúc tế bào sinh vật"},
+      {"id": "d", "text": "Lịch sử quân sự thế giới"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "KTCT cung cấp nền tảng lý luận khoa học để nhận diện nội hàm khoa học của các ngành kinh tế chuyên ngành."
+  },
+  {
+    "text": "Phương án nào liệt kê đúng và đủ bốn chức năng cơ bản của KTCT Mác–Lênin?",
+    "choices": [
+      {"id": "a", "text": "Nhận thức, thực tiễn, tư tưởng, phương pháp luận"},
+      {"id": "b", "text": "Sản xuất, phân phối, trao đổi, tiêu dùng"},
+      {"id": "c", "text": "Giá trị, tiền tệ, tư bản, lợi nhuận"},
+      {"id": "d", "text": "Lịch sử, địa lý, chính trị, pháp luật"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Slide tổng kết bốn chức năng: nhận thức, thực tiễn, tư tưởng và phương pháp luận."
+  },
+  {
+    "text": "Điểm khác biệt chính giữa chủ nghĩa trọng thương và chủ nghĩa trọng nông là gì?",
+    "choices": [
+      {"id": "a", "text": "Trọng thương đề cao ngoại thương, trọng nông đề cao nông nghiệp"},
+      {"id": "b", "text": "Cả hai đều chỉ nghiên cứu công nghiệp hiện đại"},
+      {"id": "c", "text": "Trọng thương nghiên cứu địa tô, trọng nông nghiên cứu tiền tệ"},
+      {"id": "d", "text": "Trọng thương ra đời sau cổ điển Anh"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Trọng thương tập trung thương mại/ngoại thương, còn trọng nông hướng vào sản xuất và nông nghiệp."
+  },
+  {
+    "text": "Trình tự phát triển các trường phái kinh tế nào sau đây phù hợp với slide?",
+    "choices": [
+      {"id": "a", "text": "Cổ-trung đại → trọng thương → trọng nông → cổ điển Anh → Mác–Lênin"},
+      {"id": "b", "text": "Trọng nông → cổ-trung đại → Mác–Lênin → trọng thương"},
+      {"id": "c", "text": "Cổ điển Anh → trọng thương → cổ-trung đại → trọng nông"},
+      {"id": "d", "text": "Mác–Lênin → trọng nông → trọng thương → cổ-trung đại"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Đây là trình tự các trường phái theo hai giai đoạn được trình bày trong slide."
+  },
+  {
+    "text": "Phát biểu nào mô tả đúng mối quan hệ giữa phạm trù và quy luật trong chức năng nhận thức?",
+    "choices": [
+      {"id": "a", "text": "Phạm trù giúp đi từ biểu hiện bề mặt đến nhận thức quy luật"},
+      {"id": "b", "text": "Phạm trù thay thế hoàn toàn quy luật kinh tế"},
+      {"id": "c", "text": "Quy luật chỉ mô tả hiện tượng bề mặt"},
+      {"id": "d", "text": "Phạm trù không có liên quan đến nhận thức"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "Slide nêu việc cung cấp phạm trù kinh tế cơ bản để chuyển từ hiện tượng bề mặt tới nhận thức quy luật."
+  },
+  {
+    "text": "Niên đại của A. Montchretien là gì?",
+    "choices": [
+      {"id": "a", "text": "1575–1621"},
+      {"id": "b", "text": "1723–1790"},
+      {"id": "c", "text": "1818–1883"},
+      {"id": "d", "text": "1870–1924"}
+    ],
+    "correctIds": ["a"],
+    "explanation": "A. Montchretien sống từ 1575 đến 1621."
+  },
+  {
+    "text": "Niên đại của Adam Smith là gì?",
+    "choices": [
+      {"id": "a", "text": "1575–1621"},
+      {"id": "b", "text": "1723–1790"},
+      {"id": "c", "text": "1818–1883"},
+      {"id": "d", "text": "1820–1895"}
+    ],
+    "correctIds": ["b"],
+    "explanation": "Adam Smith sống từ 1723 đến 1790."
+  }
+]

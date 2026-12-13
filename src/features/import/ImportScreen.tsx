@@ -1,286 +1,258 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useAppData } from '../../app/AppData';
 import { navigate } from '../../app/route';
 import { newSeedItems, seedItems, SEED_TITLE } from '../../data/seed';
+import { EXPANDED_TITLE, expandedItems, newExpandedItems } from '../../data/expanded';
 import { todayString } from '../../domain/dates';
-import { questionFingerprint } from '../../domain/normalize';
-import type { Question } from '../../domain/types';
-import { parseLmsText, type ParsedQuestion } from '../../importer/lmsParser';
-import { planImport } from '../../importer/plan';
-import { reviseParsed } from '../../importer/revise';
-import { addQuestions, mergeDuplicateQuestions } from '../../storage/repo';
-import { Button, Card, Chip } from '../../ui/Clay';
+import { addQuestions } from '../../storage/repo';
+import { Button, Card } from '../../ui/Clay';
 import { Confetti } from '../../ui/Confetti';
 import { Icon } from '../../ui/Icon';
 import { ModalArt } from '../../ui/ModalArt';
-import { cx } from '../../ui/cx';
-import { QuestionEditor } from '../shared/QuestionEditor';
 
-type Stage = 'input' | 'preview' | 'done';
+const CHAPTERS = [
+  'Nhập môn Kinh tế chính trị',
+  'Hàng hoá, thị trường và vai trò của tiền tệ',
+  'Giá trị thặng dư trong nền kinh tế thị trường',
+  'Cạnh tranh và độc quyền trong nền kinh tế thị trường',
+  'Kinh tế thị trường định hướng XHCN và các quan hệ lợi ích kinh tế',
+  'Công nghiệp hoá, hiện đại hoá và hội nhập quốc tế',
+];
+
+const STUDY_DOCS = CHAPTERS.map((title, i) => ({
+  id: i + 1,
+  title: `Chương ${i + 1} – ${title}`,
+  url: `docs/chuong-${i + 1}.pdf`,
+}));
+
+const SLIDES = CHAPTERS.map((title, i) => ({
+  id: i + 1,
+  title: `Slide Chương ${i + 1} – ${title}`,
+  url: `docs/slide-${i + 1}.pdf`,
+}));
+
+function DocRow({ title, url }: { title: string; url: string }) {
+  return (
+    <li>
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="clay clay-press flex items-center gap-3 bg-surface p-4"
+      >
+        <div className="grid size-10 shrink-0 place-items-center rounded-2xl bg-surface-2">
+          <Icon name="book" className="size-5 text-primary" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="font-bold text-sm text-ink">{title}</p>
+          <p className="text-xs font-extrabold text-ink-soft">PDF · Bấm để mở</p>
+        </div>
+        <Icon name="download" className="size-5 shrink-0 text-ink-soft" />
+      </a>
+    </li>
+  );
+}
 
 export function ImportScreen() {
   const { db, questions, loading, error: dataError, refresh } = useAppData();
-  const [stage, setStage] = useState<Stage>('input');
-  const [raw, setRaw] = useState('');
-  const [parsed, setParsed] = useState<ParsedQuestion[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState({ added: 0, merged: 0, wrong: 0 });
-  const [onlyIssues, setOnlyIssues] = useState(false);
-  const [editing, setEditing] = useState<number | null>(null);
-  const [dupMode, setDupMode] = useState<'skip' | 'merge'>('skip');
 
-  const existing = useMemo(() => new Set(questions.map((q) => q.fingerprint)), [questions]);
-  const plan = useMemo(() => planImport(parsed, existing), [parsed, existing]);
+  // Seed state
+  const [seedLoading, setSeedLoading] = useState(false);
+  const [seedDone, setSeedDone] = useState(false);
+  const [seedError, setSeedError] = useState<string | null>(null);
+  const [addedCount, setAddedCount] = useState(0);
 
-  function analyze() {
-    const result = parseLmsText(raw);
-    if (result.length === 0) {
-      setError('Không tìm thấy câu hỏi nào. Hãy dán cả đoạn có dòng "Câu hỏi 1", "Câu hỏi 2"… từ trang xem lại bài làm.');
-      return;
-    }
-    setError(null);
-    setParsed(result);
-    setOnlyIssues(false);
-    setDupMode('skip');
-    setEditing(null);
-    setStage('preview');
-  }
+  // Expanded state
+  const [extLoading, setExtLoading] = useState(false);
+  const [extDone, setExtDone] = useState(false);
+  const [extError, setExtError] = useState<string | null>(null);
+  const [extAddedCount, setExtAddedCount] = useState(0);
 
-  async function pasteFromClipboard() {
-    try {
-      setRaw(await navigator.clipboard.readText());
-      setError(null);
-    } catch {
-      setError('Trình duyệt không cho đọc bộ nhớ tạm. Hãy dán thủ công vào ô bên dưới.');
-    }
-  }
+  const existing = new Set(questions.map((q) => q.fingerprint));
+  const existingIds = new Set(questions.map((q) => q.id));
+  const seedLoaded = seedItems().every((i) => existingIds.has(i.question.id));
+  const extLoaded = expandedItems().every((i) => existingIds.has(i.question.id));
 
   async function loadSeed() {
-    setSaving(true);
-    setError(null);
+    setSeedLoading(true);
+    setSeedError(null);
     try {
-      const items = newSeedItems(existing, new Set(questions.map((q) => q.id)));
+      const items = newSeedItems(existing, existingIds);
       if (items.length === 0) {
-        setError('Bộ đề mẫu đã có đầy đủ trong thư viện.');
+        setSeedError('Bộ đề thi đã có đầy đủ trong thư viện.');
         return;
       }
       await addQuestions(db, items, todayString());
       await refresh();
-      setSaved({
-        added: items.length,
-        merged: 0,
-        wrong: items.filter((i) => i.previousResult === 'wrong').length,
-      });
-      setStage('done');
+      setAddedCount(items.length);
+      setSeedDone(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Không nạp được bộ đề mẫu.');
+      setSeedError(e instanceof Error ? e.message : 'Không nạp được bộ đề.');
     } finally {
-      setSaving(false);
+      setSeedLoading(false);
     }
   }
 
-  async function save() {
-    setSaving(true);
-    setError(null);
+  async function loadExpanded() {
+    setExtLoading(true);
+    setExtError(null);
     try {
-      const today = todayString();
-      let merged = 0;
-      if (dupMode === 'merge' && plan.duplicates.length > 0) {
-        const incoming: Question[] = plan.duplicates.map((p) => ({
-          id: '',
-          type: p.type,
-          text: p.text,
-          choices: p.choices,
-          correctIds: p.correctIds,
-          acceptedAnswers: p.acceptedAnswers,
-          explanation: p.explanation,
-          fingerprint: questionFingerprint(p.text, p.choices.map((c) => c.text)),
-        }));
-        merged = await mergeDuplicateQuestions(db, incoming);
+      const items = newExpandedItems(existing, existingIds);
+      if (items.length === 0) {
+        setExtError('Bộ câu hỏi mở rộng đã có đầy đủ trong thư viện.');
+        return;
       }
-      // Thêm sau cùng: nếu gộp lỗi thì chưa có gì được ghi, bấm lưu lại không tạo trùng.
-      if (plan.toAdd.length > 0) await addQuestions(db, plan.toAdd, today);
+      await addQuestions(db, items, todayString());
       await refresh();
-      setSaved({
-        added: plan.toAdd.length,
-        merged,
-        wrong: plan.toAdd.filter((i) => i.previousResult === 'wrong').length,
-      });
-      setStage('done');
+      setExtAddedCount(items.length);
+      setExtDone(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Không lưu được, hãy thử lại.');
+      setExtError(e instanceof Error ? e.message : 'Không nạp được bộ câu hỏi mở rộng.');
     } finally {
-      setSaving(false);
+      setExtLoading(false);
     }
   }
-
-  function reset() {
-    setRaw('');
-    setParsed([]);
-    setOnlyIssues(false);
-    setDupMode('skip');
-    setEditing(null);
-    setError(null);
-    setStage('input');
-  }
-
-  if (stage === 'done') {
-    return (
-      <Card className="mt-4 space-y-4 text-center">
-        {saved.added > 0 && <Confetti />}
-        <ModalArt keyword="thanks" />
-        <h1 className="text-2xl font-black">Đã nhập {saved.added} câu</h1>
-        {saved.wrong > 0 && (
-          <p className="text-ink-soft">{saved.wrong} câu bạn từng làm sai đã vào lịch ôn ngay hôm nay.</p>
-        )}
-        {saved.merged > 0 && (
-          <p className="text-ink-soft">Đã gộp cập nhật {saved.merged} câu trùng và giữ nguyên tiến độ cũ.</p>
-        )}
-        <div className="flex flex-wrap justify-center gap-3">
-          <Button variant="orange" onClick={() => navigate('/practice')}>Luyện tập ngay</Button>
-          <Button variant="soft" onClick={reset}>Nhập thêm</Button>
-        </div>
-      </Card>
-    );
-  }
-
-  if (stage === 'input') {
-    return (
-      <div className="space-y-4">
-        <h1 className="text-2xl font-black">Nhập đề</h1>
-        <p className="text-ink-soft">
-          Mở trang xem lại bài làm trên LMS, chọn toàn bộ văn bản, sao chép rồi dán vào đây.
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="blue" size="sm" onClick={() => void pasteFromClipboard()}>
-            <Icon name="paste" className="size-4" /> Dán từ bộ nhớ tạm
-          </Button>
-          <Button variant="soft" size="sm" disabled={saving || loading || !!dataError} onClick={() => void loadSeed()}>
-            Nạp bộ đề {SEED_TITLE} ({seedItems().length} câu)
-          </Button>
-        </div>
-        <label className="block space-y-1">
-          <span className="text-sm font-extrabold text-ink-soft">Văn bản đề</span>
-          <textarea
-            className="clay-inset min-h-64 w-full bg-surface p-4 text-base font-semibold text-ink"
-            value={raw}
-            onChange={(e) => setRaw(e.target.value)}
-            placeholder="Câu hỏi 1 …"
-          />
-        </label>
-        {error && <p role="alert" className="rounded-2xl bg-bad-bg p-3 font-bold">{error}</p>}
-        <Button size="lg" className="w-full" disabled={raw.trim() === ''} onClick={analyze}>
-          Phân tích đề
-        </Button>
-      </div>
-    );
-  }
-
-  const issueCount = parsed.filter((p) => p.issues.length > 0).length;
-  const shown = parsed
-    .map((p, i) => ({ p, i }))
-    .filter(
-      ({ p, i }) =>
-        !onlyIssues || editing === i || p.issues.length > 0 || p.warnings.length > 0 || plan.duplicates.includes(p),
-    );
 
   return (
-    <div className="space-y-4 pb-24">
-      <h1 className="text-2xl font-black">Xem trước</h1>
-      <div className="flex flex-wrap gap-2" aria-label="Tóm tắt">
-        <span className="rounded-full bg-ok-bg px-3 py-1 text-sm font-extrabold">{plan.toAdd.length} câu sẽ nhập</span>
-        {issueCount > 0 && (
-          <span className="rounded-full bg-bad-bg px-3 py-1 text-sm font-extrabold">{issueCount} câu lỗi cần sửa</span>
-        )}
-        {plan.duplicates.length > 0 && (
-          <span className="rounded-full bg-surface-2 px-3 py-1 text-sm font-extrabold">
-            {plan.duplicates.length} câu trùng ({dupMode === 'merge' ? 'sẽ gộp' : 'bỏ qua'})
-          </span>
-        )}
-      </div>
-      {plan.duplicates.length > 0 && (
-        <div role="group" aria-label="Cách xử lý câu trùng" className="flex flex-wrap gap-2">
-          <Chip selected={dupMode === 'skip'} onClick={() => setDupMode('skip')}>
-            Bỏ qua câu trùng
-          </Chip>
-          <Chip selected={dupMode === 'merge'} onClick={() => setDupMode('merge')}>
-            Gộp câu trùng (giữ tiến độ)
-          </Chip>
+    <div className="space-y-6 pb-8">
+      {(seedDone || extDone) && <Confetti />}
+      <h1 className="text-2xl font-black">Tài nguyên học tập</h1>
+
+      {/* ── Bộ câu hỏi thi ── */}
+      <section className="space-y-3">
+        <div className="flex items-center gap-2">
+          <Icon name="timer" className="size-5 text-primary" />
+          <h2 className="text-lg font-black">Bộ câu hỏi thi</h2>
         </div>
-      )}
-      <Chip selected={onlyIssues} onClick={() => setOnlyIssues((v) => !v)}>Chỉ hiện câu cần chú ý</Chip>
+        <Card className="space-y-3">
+          <div className="flex items-start justify-between gap-2">
+            <div className="space-y-0.5">
+              <p className="font-black">{SEED_TITLE}</p>
+              <p className="text-sm font-bold text-ink-soft">{seedItems().length} câu trắc nghiệm · 6 chương</p>
+            </div>
+            <span
+              className={`shrink-0 rounded-full px-3 py-1 text-xs font-extrabold ${
+                seedLoaded ? 'bg-ok-bg' : 'bg-surface-2 text-ink-soft'
+              }`}
+            >
+              {seedLoaded ? '✓ Đã nạp' : 'Chưa nạp'}
+            </span>
+          </div>
 
-      <ul className="space-y-3">
-        {shown.map(({ p, i }) => {
-          const dup = plan.duplicates.includes(p);
-          const bad = p.issues.length > 0;
-          return (
-            <li key={`${p.number}-${i}`}>
-              <Card className={cx('space-y-2 p-4', bad && 'ring-4 ring-red', dup && 'border-2 border-dashed border-ink-soft')}>
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="font-black">Câu {p.number}</h2>
-                  <span className="text-sm font-extrabold text-ink-soft">
-                    {bad ? 'Có lỗi' : dup ? 'Trùng' : p.previousResult === 'wrong' ? 'Từng sai' : 'Hợp lệ'}
-                  </span>
-                </div>
-                <p className="whitespace-pre-line">{p.text}</p>
-                {p.issues.map((m) => (
-                  <p key={m} className="flex items-start gap-2 font-bold text-red">
-                    <Icon name="x" className="mt-0.5 size-4" /> {m}
-                  </p>
-                ))}
-                {p.warnings.map((m) => (
-                  <p key={m} className="flex items-start gap-2 font-bold text-ink-soft"><Icon name="alert" className="mt-0.5 size-4" /> {m}</p>
-                ))}
-                <Button
-                  variant="soft"
-                  size="sm"
-                  aria-expanded={editing === i}
-                  aria-label={`${editing === i ? 'Đóng' : 'Sửa'} câu ${p.number}`}
-                  onClick={() => setEditing(editing === i ? null : i)}
-                >
-                  <Icon name="pencil" className="size-4" /> {editing === i ? 'Đóng' : 'Sửa câu này'}
-                </Button>
-                {editing === i && (
-                  <QuestionEditor
-                    key={`${p.number}-${i}`}
-                    value={p}
-                    onChange={(next) =>
-                      setParsed((list) =>
-                        list.map((x, idx) => (idx === i ? reviseParsed(x, next) : x)),
-                      )
-                    }
-                  />
-                )}
-              </Card>
-            </li>
-          );
-        })}
-      </ul>
+          {seedDone ? (
+            <div className="space-y-2">
+              <ModalArt keyword="thanks" />
+              <p className="text-center font-black">Đã thêm {addedCount} câu vào thư viện!</p>
+              <Button variant="primary" className="w-full" onClick={() => navigate('/practice')}>
+                Luyện tập ngay
+              </Button>
+            </div>
+          ) : seedLoaded ? (
+            <Button variant="soft" className="w-full" onClick={() => navigate('/library')}>
+              <Icon name="book" className="size-4" /> Xem trong thư viện
+            </Button>
+          ) : (
+            <>
+              <Button
+                variant="orange"
+                className="w-full"
+                disabled={seedLoading || loading || !!dataError}
+                onClick={() => void loadSeed()}
+              >
+                <Icon name="download" className="size-4" />
+                {seedLoading ? 'Đang nạp…' : `Nạp ${seedItems().length} câu vào thư viện`}
+              </Button>
+              {seedError && (
+                <p role="alert" className="rounded-2xl bg-bad-bg p-3 text-sm font-bold">
+                  {seedError}
+                </p>
+              )}
+            </>
+          )}
+        </Card>
+      </section>
 
-      {(error ?? dataError) && (
-        <p role="alert" className="rounded-2xl bg-bad-bg p-3 font-bold">{error ?? dataError}</p>
-      )}
-      <div className="fixed inset-x-0 bottom-[var(--nav-h)] z-20 mx-auto flex max-w-xl gap-3 bg-bg/90 p-3 backdrop-blur md:max-w-3xl">
-        <Button variant="soft" disabled={saving} onClick={() => setStage('input')}>Quay lại</Button>
-        <Button
-          className="flex-1"
-          disabled={
-            saving ||
-            loading ||
-            !!dataError ||
-            (plan.toAdd.length === 0 && (dupMode !== 'merge' || plan.duplicates.length === 0))
-          }
-          onClick={() => void save()}
-        >
-          {dupMode === 'merge' && plan.duplicates.length > 0
-            ? plan.toAdd.length > 0
-              ? `Lưu ${plan.toAdd.length} câu và gộp ${plan.duplicates.length} câu`
-              : `Gộp ${plan.duplicates.length} câu trùng`
-            : `Lưu ${plan.toAdd.length} câu vào thư viện`}
-        </Button>
-      </div>
+      {/* ── Bộ câu hỏi mở rộng ── */}
+      <section className="space-y-3">
+        <div className="flex items-center gap-2">
+          <Icon name="plus" className="size-5 text-primary" />
+          <h2 className="text-lg font-black">Bộ câu hỏi mở rộng</h2>
+        </div>
+        <Card className="space-y-3">
+          <div className="flex items-start justify-between gap-2">
+            <div className="space-y-0.5">
+              <p className="font-black">{EXPANDED_TITLE}</p>
+              <p className="text-sm font-bold text-ink-soft">{expandedItems().length} câu · 6 chương · từ slide bài giảng</p>
+            </div>
+            <span
+              className={`shrink-0 rounded-full px-3 py-1 text-xs font-extrabold ${
+                extLoaded ? 'bg-ok-bg' : 'bg-surface-2 text-ink-soft'
+              }`}
+            >
+              {extLoaded ? '✓ Đã nạp' : 'Chưa nạp'}
+            </span>
+          </div>
+
+          {extDone ? (
+            <div className="space-y-2">
+              <ModalArt keyword="thanks" />
+              <p className="text-center font-black">Đã thêm {extAddedCount} câu vào thư viện!</p>
+              <Button variant="primary" className="w-full" onClick={() => navigate('/practice')}>
+                Luyện tập ngay
+              </Button>
+            </div>
+          ) : extLoaded ? (
+            <Button variant="soft" className="w-full" onClick={() => navigate('/library')}>
+              <Icon name="book" className="size-4" /> Xem trong thư viện
+            </Button>
+          ) : (
+            <>
+              <Button
+                variant="primary"
+                className="w-full"
+                disabled={extLoading || loading || !!dataError}
+                onClick={() => void loadExpanded()}
+              >
+                <Icon name="download" className="size-4" />
+                {extLoading ? 'Đang nạp…' : `Nạp ${expandedItems().length} câu mở rộng`}
+              </Button>
+              {extError && (
+                <p role="alert" className="rounded-2xl bg-bad-bg p-3 text-sm font-bold">
+                  {extError}
+                </p>
+              )}
+            </>
+          )}
+        </Card>
+      </section>
+
+      {/* ── Tài liệu ── */}
+      <section className="space-y-3">
+        <div className="flex items-center gap-2">
+          <Icon name="book" className="size-5 text-primary" />
+          <h2 className="text-lg font-black">Tài liệu học tập</h2>
+        </div>
+        <p className="text-sm font-bold text-ink-soft">6 chương · bấm để mở PDF</p>
+        <ul className="space-y-2">
+          {STUDY_DOCS.map((doc) => (
+            <DocRow key={doc.id} title={doc.title} url={doc.url} />
+          ))}
+        </ul>
+      </section>
+
+      {/* ── Slide ── */}
+      <section className="space-y-3">
+        <div className="flex items-center gap-2">
+          <Icon name="grid" className="size-5 text-primary" />
+          <h2 className="text-lg font-black">Slide bài giảng</h2>
+        </div>
+        <p className="text-sm font-bold text-ink-soft">6 bộ slide · bấm để mở PDF</p>
+        <ul className="space-y-2">
+          {SLIDES.map((slide) => (
+            <DocRow key={slide.id} title={slide.title} url={slide.url} />
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

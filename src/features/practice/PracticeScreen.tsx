@@ -20,7 +20,7 @@ const COUNTS: Array<{ label: string; value: number | null }> = [
 const TILES: Array<{ path: string; label: string; hint: string; icon: IconName; tone: string }> = [
   { path: '/flashcard', label: 'Flashcard', hint: 'Lật thẻ, tự chấm', icon: 'cards', tone: 'bg-pink text-night' },
   { path: '/library', label: 'Thư viện', hint: 'Tìm, xem, sửa câu', icon: 'book', tone: 'bg-blue text-on-blue' },
-  { path: '/import', label: 'Nhập đề', hint: 'Dán từ LMS', icon: 'paste', tone: 'bg-orange text-night' },
+  { path: '/import', label: 'Tài nguyên', hint: 'Đề & tài liệu', icon: 'book', tone: 'bg-orange text-night' },
 ];
 
 export function PracticeScreen() {
@@ -32,8 +32,8 @@ export function PracticeScreen() {
     return (
       <EmptyState
         title="Chưa có câu hỏi"
-        body="Nhập đề trước để bắt đầu luyện tập."
-        action={<Button onClick={() => navigate('/import')}>Nhập đề</Button>}
+        body="Chưa có câu hỏi. Vào Tài nguyên để nạp bộ đề."
+        action={<Button onClick={() => navigate('/import')}>Tài nguyên</Button>}
       />
     );
   }
