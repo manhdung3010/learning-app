@@ -132,6 +132,18 @@ const itemScaleOf = (w: number) => Math.max(3, Math.min(5, Math.round(w / 300)))
 /** Cạnh cuộn len (px). */
 const BALL_PX = 32;
 
+/** Hộp của một đồ vật trong sân (px): (x giữa, y đáy) theo ô logic → góc trên-trái, kẹp để hình luôn nằm trọn trong sân. */
+function itemBox(item: PlacedItem, cw: number, ch: number) {
+  const def = artOf(item.kind, item.art);
+  if (!def) return null;
+  const scale = itemScaleOf(cw);
+  const wPx = def.w * scale;
+  const hPx = def.h * scale;
+  const left = Math.min(Math.max(0, cw - wPx), Math.max(0, (item.x / STAGE_W) * cw - wPx / 2));
+  const top = Math.min(Math.max(0, ch - hPx), Math.max(0, (item.y / STAGE_H) * ch - hPx));
+  return { def, scale, wPx, hPx, left, top };
+}
+
 function measureArea(el: HTMLElement | null): Area {
   const w = el?.clientWidth ?? 320;
   const h = el?.clientHeight ?? 200;
@@ -173,6 +185,10 @@ export function PixelStage({
   const dragRef = useRef<{ type: 'cat' | 'gif' | 'ball'; key: number | string; sx: number; sy: number; active: boolean } | null>(null);
   /** Đồ vật đang được chọn (hiện nút ✕ để xóa). */
   const [selected, setSelected] = useState<string | null>(null);
+  /** Đồ chơi đang lăn (bị đá hoặc bị mèo vồ): thời gian lăn và số lần, để chạy hiệu ứng lăn. */
+  const [rolling, setRolling] = useState<Record<string, { dur: number; n: number }>>({});
+  /** Cú bấm vào đồ vật có kèm kéo không: nếu có thì không tính là bấm để đá. */
+  const movedRef = useRef(false);
 
   // Thêm/bớt mèo mà KHÔNG reset những con đang chạy: giữ nguyên bước của con cũ, chỉ sinh bước mới cho con mới.
   useEffect(() => {
@@ -206,6 +222,65 @@ export function PixelStage({
     setGroup(next);
   }, [stageCats]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Đồ chơi chơi được như cuộn len: bấm thì lăn đi, mèo đuổi rồi vồ làm nó lăn tiếp.
+  const onMoveItemRef = useRef(onMoveItem);
+  onMoveItemRef.current = onMoveItem;
+  const stateItemsRef = useRef(state.items);
+  stateItemsRef.current = state.items;
+
+  /** Lăn đồ chơi tới điểm (bx,by) = góc trên-trái (px) trong `dur` ms; vị trí mới được lưu như khi kéo thả. */
+  const rollToy = useCallback((uid: string, bx: number, by: number, dur: number) => {
+    const el = containerRef.current;
+    const it = stateItemsRef.current.find((i) => i.uid === uid);
+    if (!el || !it) return;
+    const cw = el.clientWidth || 320;
+    const ch = el.clientHeight || 200;
+    const box = itemBox(it, cw, ch);
+    if (!box) return;
+    const x = Math.min(Math.max(0, cw - box.wPx), Math.max(0, bx));
+    const y = Math.min(Math.max(0, ch - box.hPx), Math.max(0, by));
+    onMoveItemRef.current?.(uid, ((x + box.wPx / 2) / cw) * STAGE_W, ((y + box.hPx) / ch) * STAGE_H);
+    setRolling((r) => ({ ...r, [uid]: { dur, n: (r[uid]?.n ?? 0) + 1 } }));
+    setTimeout(() => setRolling((r) => {
+      if (!r[uid] || r[uid]!.dur !== dur) return r;
+      const { [uid]: _gone, ...rest } = r;
+      return rest;
+    }), dur + 60);
+  }, []);
+
+  /** Đá một đồ chơi tới điểm ngẫu nhiên trong sân (cùng công thức với cuộn len). */
+  const kickToy = useCallback((uid: string) => {
+    const el = containerRef.current;
+    const it = stateItemsRef.current.find((i) => i.uid === uid);
+    if (!el || !it || it.kind !== 'toy') return;
+    const cw = el.clientWidth || 320;
+    const ch = el.clientHeight || 200;
+    const box = itemBox(it, cw, ch);
+    if (!box) return;
+    const kicked = kickBall({ x: box.left, y: box.top, since: 0, dur: 0, kick: 0 }, performance.now(), rng, {
+      maxX: Math.max(0, cw - box.wPx),
+      maxY: Math.max(0, ch - box.hPx),
+    });
+    rollToy(uid, kicked.x, kicked.y, kicked.dur);
+  }, [rollToy]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** Chọn ngẫu nhiên mục tiêu để mèo đuổi lần này: cuộn len (null) hoặc một đồ chơi. Không gọi `rng` khi sân không có đồ chơi. */
+  const pickToyTarget = (a: Area): { uid: string; ball: Group['ball'] } | null => {
+    const el = containerRef.current;
+    if (!el) return null;
+    const cw = el.clientWidth || 320;
+    const ch = el.clientHeight || 200;
+    const toys = stateItemsRef.current
+      .filter((i) => i.kind === 'toy')
+      .map((it) => ({ it, box: itemBox(it, cw, ch) }))
+      .filter((t): t is { it: PlacedItem; box: NonNullable<ReturnType<typeof itemBox>> } => !!t.box);
+    if (toys.length === 0) return null;
+    const k = Math.min(toys.length, Math.floor(Math.min(0.999999, Math.max(0, rng())) * (toys.length + 1)));
+    if (k === toys.length) return null; // lần này đuổi cuộn len
+    const t = toys[k]!;
+    return { uid: t.it.uid, ball: { x: Math.min(a.maxX, t.box.left), y: Math.min(a.maxY, t.box.top), since: 0, dur: 0, kick: 0 } };
+  };
+
   // Vòng hoạt động của mèo: một setTimeout cho mốc đổi trạng thái kế tiếp
   useEffect(() => {
     if (specs.length === 0) return;
@@ -220,8 +295,14 @@ export function PixelStage({
       const a = measureArea(containerRef.current);
       const cur = groupRef.current;
       if (cur.cats.length !== specs.length) return; // chưa đồng bộ xong, effect thêm/bớt sẽ chạy lại vòng này
-      const next = stepGroup(clampGroup(cur, a), specs, now, rng, a);
-      if (next !== cur) { groupRef.current = next; setGroup(next); }
+      // Mèo đuổi cuộn len HOẶC một món đồ chơi trên sân: đưa vị trí của "mục tiêu" vào `ball` rồi trả cú đá về đúng chỗ.
+      const target = pickToyTarget(a);
+      const base: Group = target ? { ...cur, ball: target.ball } : cur;
+      const clamped = clampGroup(base, a);
+      const stepped = stepGroup(clamped, specs, now, rng, a);
+      const next: Group = { cats: stepped.cats, ball: target ? cur.ball : stepped.ball };
+      if (target && stepped.ball !== clamped.ball) rollToy(target.uid, stepped.ball.x, stepped.ball.y, stepped.ball.dur);
+      if (next.cats !== cur.cats || next.ball !== cur.ball) { groupRef.current = next; setGroup(next); }
       timer = setTimeout(tick, Math.max(16, nextDueMs(groupRef.current, specs, now) + 16));
     };
     const onVis = () => { document.hidden ? clear() : tick(); };
@@ -320,8 +401,6 @@ export function PixelStage({
   }, []);
 
   // Kéo thả đồ vật — dùng ref để tránh stale closure khi onMoveItem thay đổi
-  const onMoveItemRef = useRef(onMoveItem);
-  onMoveItemRef.current = onMoveItem;
   const onRemoveItemRef = useRef(onRemoveItem);
   onRemoveItemRef.current = onRemoveItem;
   const onKickBallRef = useRef(onKickBall);
@@ -329,9 +408,7 @@ export function PixelStage({
   const onMeowCatRef = useRef(onMeowCat);
   onMeowCatRef.current = onMeowCat;
 
-  const dragging = useRef<{ uid: string; ox: number; oy: number } | null>(null);
-  const stateItemsRef = useRef(state.items);
-  stateItemsRef.current = state.items;
+  const dragging = useRef<{ uid: string; ox: number; oy: number; sx: number; sy: number } | null>(null);
   const toLogical = (e: { clientX: number; clientY: number }) => {
     const rect = containerRef.current!.getBoundingClientRect();
     return {
@@ -346,7 +423,14 @@ export function PixelStage({
     // Nhớ độ lệch giữa chỗ nắm và neo của vật để vật không giật nhảy tới con trỏ
     const it = stateItemsRef.current.find((i) => i.uid === uid);
     const { lx, ly } = toLogical(e);
-    dragging.current = { uid, ox: it ? it.x - lx : 0, oy: it ? it.y - ly : 0 };
+    dragging.current = { uid, ox: it ? it.x - lx : 0, oy: it ? it.y - ly : 0, sx: e.clientX, sy: e.clientY };
+    movedRef.current = false;
+    // Đang lăn mà bị nắm thì thôi lăn: vật bám theo con trỏ ngay
+    setRolling((r) => {
+      if (!r[uid]) return r;
+      const { [uid]: _gone, ...rest } = r;
+      return rest;
+    });
   }, []);
 
   /** Bấm xuống mèo/nhân vật: chưa kéo (để cú click vẫn hoạt động), chỉ nhớ điểm bắt đầu. */
@@ -358,6 +442,7 @@ export function PixelStage({
     const el = containerRef.current;
     if (!el) return;
     if (dragging.current) {
+      if (Math.hypot(e.clientX - dragging.current.sx, e.clientY - dragging.current.sy) > 4) movedRef.current = true;
       const { lx, ly } = toLogical(e);
       onMoveItemRef.current?.(dragging.current.uid, lx + dragging.current.ox, ly + dragging.current.oy);
       return;
@@ -476,25 +561,31 @@ export function PixelStage({
 
       {/* Đồ vật đặt sẵn */}
       {state.items.map((item: PlacedItem) => {
-        const def = artOf(item.kind, item.art);
-        if (!def) return null;
-        const wPx = def.w * itemScale;
-        const hPx = def.h * itemScale;
-        // (x giữa, y đáy) theo ô logic → px; kẹp để hình luôn nằm trọn trong sân
-        const left = Math.min(Math.max(0, cw - wPx), Math.max(0, (item.x / STAGE_W) * cw - wPx / 2));
-        const top = Math.min(Math.max(0, ch - hPx), Math.max(0, (item.y / STAGE_H) * ch - hPx));
+        const box = itemBox(item, cw, ch);
+        if (!box) return null;
+        const { def, left, top } = box;
+        const isToy = item.kind === 'toy';
+        const roll = rolling[item.uid];
         const isSel = selected === item.uid;
         return (
           <div
             key={item.uid}
             className="play-item"
             data-selected={isSel ? '1' : '0'}
-            style={{ position: 'absolute', left, top, cursor: 'grab', touchAction: 'none', zIndex: isSel ? 8 : 3 }}
+            data-toy={isToy ? '1' : undefined}
+            style={{
+              position: 'absolute', left, top, cursor: 'grab', touchAction: 'none', zIndex: isSel ? 8 : 3,
+              // đang lăn thì trượt tới chỗ mới cùng đường cong với cuộn len
+              ...(roll ? { transition: `left ${roll.dur}ms cubic-bezier(.2,.7,.3,1), top ${roll.dur}ms cubic-bezier(.2,.7,.3,1)` } : {}),
+            }}
             onPointerDown={(e) => { setSelected(item.uid); onItemPointerDown(e, item.uid); }}
+            onClick={isToy ? () => { if (!movedRef.current) kickToy(item.uid); } : undefined}
             onDoubleClick={() => onRemoveItemRef.current?.(item.uid)}
-            title={`${def.name} — kéo để di chuyển`}
+            title={isToy ? `${def.name} — bấm để đá · kéo để di chuyển` : `${def.name} — kéo để di chuyển`}
           >
-            <PixelArt def={def} scale={itemScale} />
+            <div key={roll?.n ?? 0} style={roll ? { animation: `toy-roll ${roll.dur}ms ease-out` } : undefined}>
+              <PixelArt def={def} scale={itemScale} />
+            </div>
             {isSel && (
               <button
                 type="button"

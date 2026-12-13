@@ -48,6 +48,14 @@ export function PixelCat({ show, rng = Math.random, interactive = false, onCatCl
   /** Đặt lại hẹn giờ của vòng lặp ngay (sau khi click đổi trạng thái từ ngoài vòng lặp). */
   const rescheduleRef = useRef<(() => void) | null>(null);
 
+  /** Đang kéo một con mèo hoặc cuộn len; chỉ `active` sau khi con trỏ đi quá ngưỡng nhỏ để cú click thường vẫn hoạt động. */
+  const dragRef = useRef<{
+    kind: 'cat' | 'ball'; idx: number; sx: number; sy: number; ox: number; oy: number;
+    active: boolean; el: HTMLElement; pid: number;
+  } | null>(null);
+  /** Vừa kéo xong: bỏ qua cú click sinh ra khi nhả chuột (không để mèo kêu / cuộn len bị đá sau khi thả). */
+  const suppressClick = useRef(false);
+
   useEffect(() => {
     if (!ok) return;
     let area = measureArea(layerRef.current);
@@ -60,6 +68,8 @@ export function PixelCat({ show, rng = Math.random, interactive = false, onCatCl
     const tick = () => {
       clear();
       if (document.hidden) return;
+      // Đang kéo mèo/cuộn len thì đứng yên, kiểm tra lại sau
+      if (dragRef.current?.active) { timer = setTimeout(tick, 150); return; }
       const now = performance.now();
       const cur = groupRef.current;
       const next = stepGroup(clampGroup(cur, area), specs, now, rng, area);
@@ -86,7 +96,7 @@ export function PixelCat({ show, rng = Math.random, interactive = false, onCatCl
 
   // Click mèo → mèo kêu ngay tại chỗ đang đứng
   const handleCatClick = useCallback((idx: number, e: React.MouseEvent<HTMLElement>) => {
-    if (!interactive) return;
+    if (!interactive || suppressClick.current) return;
     onCatClick?.(idx);
     const cur = groupRef.current;
     const c = cur.cats[idx];
@@ -105,7 +115,7 @@ export function PixelCat({ show, rng = Math.random, interactive = false, onCatCl
 
   // Click cuộn len → đá tới điểm ngẫu nhiên (dùng đúng công thức của cả nhóm)
   const handleBallClick = useCallback((e: React.MouseEvent<HTMLElement>) => {
-    if (!interactive) return;
+    if (!interactive || suppressClick.current) return;
     onBallClick?.();
     const cur = groupRef.current;
     groupRef.current = { ...cur, ball: kickBall(cur.ball, performance.now(), rng, measureArea(layerRef.current)) };
@@ -113,6 +123,54 @@ export function PixelCat({ show, rng = Math.random, interactive = false, onCatCl
     tapReact(e.clientX, e.clientY, rng, ['🧶', '✨', '💫']);
     rescheduleRef.current?.();
   }, [interactive, onBallClick, rng]);
+
+  // Kéo thả mèo / cuộn len: bấm xuống chỉ ghi nhớ điểm đầu; đi quá 5 px mới thật sự kéo.
+  const startDrag = useCallback((kind: 'cat' | 'ball', idx: number, e: React.PointerEvent<HTMLElement>) => {
+    if (!interactive || e.button > 0) return;
+    const box = kind === 'cat' ? e.currentTarget.closest('.pcat-pos') : e.currentTarget;
+    const r = (box ?? e.currentTarget).getBoundingClientRect();
+    dragRef.current = {
+      kind, idx, sx: e.clientX, sy: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top,
+      active: false, el: e.currentTarget, pid: e.pointerId,
+    };
+  }, [interactive]);
+
+  const moveDrag = useCallback((e: React.PointerEvent<HTMLElement>) => {
+    const d = dragRef.current;
+    if (!d || e.pointerId !== d.pid) return;
+    if (!d.active) {
+      if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 5) return;
+      d.active = true;
+      // từ đây mọi sự kiện đi thẳng vào phần tử đang kéo, kể cả khi con trỏ rời khỏi thân mèo
+      try { d.el.setPointerCapture(e.pointerId); } catch { /* con trỏ đã hết hiệu lực */ }
+    }
+    const layer = layerRef.current?.getBoundingClientRect();
+    if (!layer) return;
+    const area = measureArea(layerRef.current);
+    const x = Math.min(area.maxX, Math.max(0, e.clientX - layer.left - d.ox));
+    const y = Math.min(area.maxY, Math.max(0, e.clientY - layer.top - d.oy));
+    const cur = groupRef.current;
+    if (d.kind === 'cat') {
+      const c = cur.cats[d.idx];
+      if (!c) return;
+      const step: typeof c = { state: 'idle', since: performance.now(), x, y, face: x > c.x ? 1 : x < c.x ? -1 : c.face };
+      groupRef.current = { ...cur, cats: cur.cats.map((cat, i) => (i === d.idx ? step : cat)) };
+    } else {
+      // dur 0 = đặt ngay tại con trỏ, không trượt; các mèo đuổi theo chỗ mới khi rảnh
+      groupRef.current = { ...cur, ball: { ...cur.ball, x, y, since: performance.now(), dur: 0 } };
+    }
+    setGroup(groupRef.current);
+  }, []);
+
+  const endDrag = useCallback((e: React.PointerEvent<HTMLElement>) => {
+    const d = dragRef.current;
+    if (!d || e.pointerId !== d.pid) return;
+    dragRef.current = null;
+    if (!d.active) return;
+    suppressClick.current = true;
+    setTimeout(() => { suppressClick.current = false; }, 0);
+    rescheduleRef.current?.();
+  }, []);
 
   if (!ok) return null;
   const { ball } = group;
@@ -133,10 +191,15 @@ export function PixelCat({ show, rng = Math.random, interactive = false, onCatCl
           transitionDuration: `${ball.dur}ms`,
           // lớp phủ không bắt chuột; chỉ cuộn len và thân mèo (`.pcat-hit`) nhận click, nên không chắn nút phía sau
           pointerEvents: interactive ? 'auto' : undefined,
-          cursor: interactive ? 'pointer' : undefined,
+          cursor: interactive ? 'grab' : undefined,
+          touchAction: interactive ? 'none' : undefined,
         } as CSSProperties}
         onClick={interactive ? handleBallClick : undefined}
-        title={interactive ? 'Đá cuộn len!' : undefined}
+        onPointerDown={interactive ? (e) => startDrag('ball', 0, e) : undefined}
+        onPointerMove={interactive ? moveDrag : undefined}
+        onPointerUp={interactive ? endDrag : undefined}
+        onPointerCancel={interactive ? endDrag : undefined}
+        title={interactive ? 'Click để đá cuộn len · kéo để thả chỗ khác' : undefined}
       >
         <YarnBall key={ball.kick} moving={ball.kick > 0} travelMs={ball.dur} />
       </div>
@@ -162,7 +225,11 @@ export function PixelCat({ show, rng = Math.random, interactive = false, onCatCl
                     <span
                       className="pcat-hit"
                       onClick={(e) => handleCatClick(i, e)}
-                      title="Click để mèo kêu!"
+                      onPointerDown={(e) => startDrag('cat', i, e)}
+                      onPointerMove={moveDrag}
+                      onPointerUp={endDrag}
+                      onPointerCancel={endDrag}
+                      title="Click để mèo kêu · kéo để di chuyển"
                     />
                   )}
                 </div>

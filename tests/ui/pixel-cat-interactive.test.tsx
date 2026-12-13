@@ -71,3 +71,52 @@ describe('tapReact', () => {
     expect(document.body.children).toHaveLength(0);
   });
 });
+
+describe('PixelCat kéo thả (mèo và cuộn len ở các màn khác)', () => {
+  const pos = (c: HTMLElement) => (c.querySelector('.pcat-pos') as HTMLElement).style.transform;
+
+  it('kéo mèo: bám theo con trỏ (giữ nguyên điểm nắm, không giật), đứng yên (idle), và thả ra không bị tính là click (không meow)', () => {
+    const { container } = render(<PixelCat rng={() => 0} interactive />);
+    const hit = container.querySelector('.pcat-hit') as HTMLElement;
+    fireEvent.pointerDown(hit, { clientX: 5, clientY: 5, pointerId: 1 });
+    fireEvent.pointerMove(hit, { clientX: 300, clientY: 200, pointerId: 1 });
+    expect(pos(container)).toBe('translate(295px, 195px)');
+    expect(states(container)[0]).toBe('idle');
+    wait(1000); // vòng lặp không được kéo con mèo đang bị giữ đi chỗ khác
+    expect(pos(container)).toBe('translate(295px, 195px)');
+    fireEvent.pointerUp(hit, { clientX: 300, clientY: 200, pointerId: 1 });
+    fireEvent.click(hit);
+    expect(states(container)[0]).toBe('idle');
+  });
+
+  it('di chuyển dưới 5 px vẫn là click thường: mèo kêu', () => {
+    const { container } = render(<PixelCat rng={() => 0} interactive />);
+    const hit = container.querySelector('.pcat-hit') as HTMLElement;
+    fireEvent.pointerDown(hit, { clientX: 5, clientY: 5, pointerId: 1 });
+    fireEvent.pointerMove(hit, { clientX: 7, clientY: 6, pointerId: 1 });
+    fireEvent.pointerUp(hit, { clientX: 7, clientY: 6, pointerId: 1 });
+    fireEvent.click(hit);
+    expect(states(container)[0]).toBe('meow');
+  });
+
+  it('kéo cuộn len: đặt tại con trỏ, không bị đá khi thả', () => {
+    const { container } = render(<PixelCat rng={() => 0.5} interactive />);
+    const ball = container.querySelector('.pcat-ball') as HTMLElement;
+    fireEvent.pointerDown(ball, { clientX: 10, clientY: 10, pointerId: 2 });
+    fireEvent.pointerMove(ball, { clientX: 250, clientY: 150, pointerId: 2 });
+    expect(ball.style.transform).toBe('translate(240px, 140px)');
+    expect(ball.dataset.moving).toBe('0');
+    fireEvent.pointerUp(ball, { clientX: 250, clientY: 150, pointerId: 2 });
+    fireEvent.click(ball);
+    expect(ball.dataset.kick).toBe('0');
+  });
+
+  it('con trỏ khác (pointerId) không điều khiển lần kéo đang diễn ra', () => {
+    const { container } = render(<PixelCat rng={() => 0} interactive />);
+    const hit = container.querySelector('.pcat-hit') as HTMLElement;
+    const before = pos(container);
+    fireEvent.pointerDown(hit, { clientX: 5, clientY: 5, pointerId: 1 });
+    fireEvent.pointerMove(hit, { clientX: 400, clientY: 300, pointerId: 9 });
+    expect(pos(container)).toBe(before);
+  });
+});

@@ -292,7 +292,7 @@ export function PlayScreen() {
     switch (tab) {
       case 'char': return renderCharTab();
       case 'cat':  return renderCatTab();
-      case 'toy':  return renderItemGrid(TOYS, 'toy', 'Chọn đồ chơi để thả vào sân — kéo để đổi chỗ, chạm để chọn rồi bấm ✕ để xóa.');
+      case 'toy':  return renderItemGrid(TOYS, 'toy', 'Thả đồ chơi vào sân là chơi được ngay: bấm vào để đá, mèo sẽ đuổi theo và vồ. Kéo để đổi chỗ; nút ✕ hiện khi chọn để xóa.');
       case 'accessory':
         return (
           <div className="space-y-3">
