@@ -5,6 +5,11 @@ import {
   PRACTICE_SOURCES, SOURCE_LABEL, buildPracticeQueue, countBySource, practiceConfigToParams,
   type PracticeConfig,
 } from '../../domain/session';
+import {
+  AUTO_NEXT_OPTIONS, GOAL_OPTIONS, MODE_HINT, MODE_LABEL, STUDY_MODES, TIMER_OPTIONS,
+  hidesQuestionCount, loadStudyConfig, saveStudyConfig, studyConfigToParams,
+  type StudyModeConfig,
+} from '../../domain/studyMode';
 import { Button, Card, Chip } from '../../ui/Clay';
 import { EmptyState } from '../../ui/EmptyState';
 import { Icon, type IconName } from '../../ui/Icon';
@@ -23,9 +28,13 @@ const TILES: Array<{ path: string; label: string; hint: string; icon: IconName; 
   { path: '/import', label: 'Tài nguyên', hint: 'Đề & tài liệu', icon: 'book', tone: 'bg-orange text-night' },
 ];
 
+const autoLabel = (ms: number | null) => (ms === null ? 'Tắt' : `${String(ms / 1000).replace('.', ',')}s`);
+
 export function PracticeScreen() {
   const { questions, progress } = useAppData();
   const [cfg, setCfg] = useState<PracticeConfig>({ source: 'all', order: 'sequential', count: 20 });
+  const [study, setStudy] = useState<StudyModeConfig>(loadStudyConfig);
+  const hideCount = hidesQuestionCount(study);
   const counts = countBySource(questions, progress);
 
   if (questions.length === 0) {
@@ -38,13 +47,64 @@ export function PracticeScreen() {
     );
   }
 
-  const available = buildPracticeQueue(questions, progress, { ...cfg, order: 'sequential' }).length;
+  const runCfg = { ...cfg, count: hideCount ? null : cfg.count };
+  const available = buildPracticeQueue(questions, progress, { ...runCfg, order: 'sequential' }).length;
+
+  function start() {
+    saveStudyConfig(study);
+    navigate('/practice/run', studyConfigToParams(study, practiceConfigToParams(runCfg)));
+  }
 
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-black">Luyện tập</h1>
       <Card className="space-y-4">
         <DecorSticker />
+        <div role="group" aria-label="Chế độ học" className="space-y-2">
+          <h2 className="text-sm font-extrabold text-ink-soft">Chế độ học</h2>
+          <div className="flex flex-wrap gap-2">
+            {STUDY_MODES.map((m) => (
+              <Chip key={m} selected={study.mode === m} onClick={() => setStudy({ ...study, mode: m })}>
+                {MODE_LABEL[m]}
+              </Chip>
+            ))}
+          </div>
+          <p className="text-sm font-semibold text-ink-soft">{MODE_HINT[study.mode]}</p>
+        </div>
+        <div role="group" aria-label="Tự chuyển câu" className="space-y-2">
+          <h2 className="text-sm font-extrabold text-ink-soft">Tự chuyển câu (khi đúng)</h2>
+          <div className="flex flex-wrap gap-2">
+            {AUTO_NEXT_OPTIONS.map((ms) => (
+              <Chip key={String(ms)} selected={study.autoNextMs === ms} onClick={() => setStudy({ ...study, autoNextMs: ms })}>
+                {autoLabel(ms)}
+              </Chip>
+            ))}
+          </div>
+        </div>
+        {study.mode === 'timed' && (
+          <div role="group" aria-label="Giờ mỗi câu" className="space-y-2">
+            <h2 className="text-sm font-extrabold text-ink-soft">Giờ mỗi câu</h2>
+            <div className="flex flex-wrap gap-2">
+              {TIMER_OPTIONS.map((s) => (
+                <Chip key={s} selected={study.timerSec === s} onClick={() => setStudy({ ...study, timerSec: s })}>
+                  {s}s
+                </Chip>
+              ))}
+            </div>
+          </div>
+        )}
+        {study.mode === 'streak' && (
+          <div role="group" aria-label="Mục tiêu chuỗi" className="space-y-2">
+            <h2 className="text-sm font-extrabold text-ink-soft">Mục tiêu chuỗi</h2>
+            <div className="flex flex-wrap gap-2">
+              {GOAL_OPTIONS.map((g) => (
+                <Chip key={g} selected={study.streakGoal === g} onClick={() => setStudy({ ...study, streakGoal: g })}>
+                  {g} câu
+                </Chip>
+              ))}
+            </div>
+          </div>
+        )}
         <div role="group" aria-label="Nguồn câu hỏi" className="space-y-2">
           <h2 className="text-sm font-extrabold text-ink-soft">Câu hỏi lấy từ</h2>
           <div className="flex flex-wrap gap-2">
@@ -62,23 +122,22 @@ export function PracticeScreen() {
             <Chip selected={cfg.order === 'shuffle'} onClick={() => setCfg({ ...cfg, order: 'shuffle' })}>Xáo trộn</Chip>
           </div>
         </div>
-        <div role="group" aria-label="Số câu" className="space-y-2">
-          <h2 className="text-sm font-extrabold text-ink-soft">Số câu</h2>
-          <div className="flex flex-wrap gap-2">
-            {COUNTS.map((c) => (
-              <Chip key={c.label} selected={cfg.count === c.value} onClick={() => setCfg({ ...cfg, count: c.value })}>
-                {c.label}
-              </Chip>
-            ))}
+        {!hideCount && (
+          <div role="group" aria-label="Số câu" className="space-y-2">
+            <h2 className="text-sm font-extrabold text-ink-soft">Số câu</h2>
+            <div className="flex flex-wrap gap-2">
+              {COUNTS.map((c) => (
+                <Chip key={c.label} selected={cfg.count === c.value} onClick={() => setCfg({ ...cfg, count: c.value })}>
+                  {c.label}
+                </Chip>
+              ))}
+            </div>
           </div>
-        </div>
-        <Button
-          size="lg"
-          className="w-full"
-          disabled={available === 0}
-          onClick={() => navigate('/practice/run', practiceConfigToParams(cfg))}
-        >
-          Bắt đầu ({cfg.count === null ? available : Math.min(cfg.count, available)} câu)
+        )}
+        <Button size="lg" className="w-full" disabled={available === 0} onClick={start}>
+          {study.mode === 'streak'
+            ? `Bắt đầu (chuỗi ${study.streakGoal} câu)`
+            : `Bắt đầu (${hideCount || cfg.count === null ? available : Math.min(cfg.count, available)} câu)`}
         </Button>
       </Card>
 
