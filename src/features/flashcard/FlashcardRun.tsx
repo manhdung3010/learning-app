@@ -33,7 +33,7 @@ function FlashcardRunLoaded({ params, recordProgress = true }: { params: URLSear
   // Hàng đợi chỉ dựng một lần để refresh() sau mỗi thẻ không làm xáo lại.
   const [cards, setCards] = useState<Question[]>(() => {
     const cfg = flashConfigFromParams(params);
-    return buildFlashcardQueue(questions, progress, today, cfg.scope, cfg.count);
+    return buildFlashcardQueue(questions, progress, today, cfg.scope, cfg.count, Math.random, cfg.decks ?? null);
   });
   const [runKey, setRunKey] = useState(0);
   if (cards.length === 0) {

@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { filterByDecks } from '../../domain/decks';
+import { DeckPicker } from '../shared/DeckPicker';
 import { useAppData } from '../../app/AppData';
 import { navigate } from '../../app/route';
 import {
@@ -35,7 +37,8 @@ export function PracticeScreen() {
   const [cfg, setCfg] = useState<PracticeConfig>({ source: 'all', order: 'sequential', count: 20 });
   const [study, setStudy] = useState<StudyModeConfig>(loadStudyConfig);
   const hideCount = hidesQuestionCount(study);
-  const counts = countBySource(questions, progress);
+  const scoped = filterByDecks(questions, cfg.decks);
+  const counts = countBySource(scoped, progress);
 
   if (questions.length === 0) {
     return (
@@ -105,6 +108,11 @@ export function PracticeScreen() {
             </div>
           </div>
         )}
+        <DeckPicker
+          questions={questions}
+          selected={cfg.decks ?? null}
+          onChange={(decks) => setCfg({ ...cfg, decks })}
+        />
         <div role="group" aria-label="Nguồn câu hỏi" className="space-y-2">
           <h2 className="text-sm font-extrabold text-ink-soft">Câu hỏi lấy từ</h2>
           <div className="flex flex-wrap gap-2">

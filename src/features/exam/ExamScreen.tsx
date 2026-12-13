@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { filterByDecks, type Deck } from '../../domain/decks';
+import { DeckPicker } from '../shared/DeckPicker';
 import { useAppData } from '../../app/AppData';
 import { hrefFor, navigate } from '../../app/route';
 import { newId } from '../../domain/ids';
@@ -19,6 +21,7 @@ export function ExamScreen() {
   const [attempts, setAttempts] = useState<AttemptRecord[] | null>(null);
   const [count, setCount] = useState<number | null>(20);
   const [minutes, setMinutes] = useState(30);
+  const [decks, setDecks] = useState<Deck[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<'one' | 'stale' | null>(null);
@@ -64,13 +67,14 @@ export function ExamScreen() {
   const resumable = inProgress[0];
   const stale = inProgress.slice(1);
   const finished = exams.filter((a) => !a.inProgress).slice(0, 5);
-  const total = count === null ? questions.length : Math.min(count, questions.length);
+  const poolSize = filterByDecks(questions, decks).length;
+  const total = count === null ? poolSize : Math.min(count, poolSize);
 
   async function start() {
     if (starting.current) return;
     starting.current = true;
     setError(null);
-    const picked = buildExamQueue(questions, total);
+    const picked = buildExamQueue(questions, total, Math.random, decks);
     const t = Date.now();
     const attempt: AttemptRecord = {
       id: newId(), mode: 'exam', startedAt: t, finishedAt: null, durationMs: 0,
@@ -122,12 +126,13 @@ export function ExamScreen() {
 
       <Card className="space-y-4">
         <DecorSticker />
+        <DeckPicker questions={questions} selected={decks} onChange={setDecks} />
         <div role="group" aria-label="Số câu" className="space-y-2">
           <h2 className="text-sm font-extrabold text-ink-soft">Số câu</h2>
           <div className="flex flex-wrap gap-2">
             {COUNTS.map((c) => (
               <Chip key={String(c)} selected={count === c} onClick={() => setCount(c)}>
-                {c === null ? `Tất cả (${questions.length})` : c}
+                {c === null ? `Tất cả (${poolSize})` : c}
               </Chip>
             ))}
           </div>
@@ -144,7 +149,7 @@ export function ExamScreen() {
         </div>
         {resumable && <p className="text-sm font-bold text-ink-soft">Hãy làm tiếp hoặc bỏ bài đang dở trước khi tạo bài mới.</p>}
         {error && <p role="alert" className="rounded-2xl bg-bad-bg p-3 font-bold">{error}</p>}
-        <Button size="lg" className="w-full" disabled={!!resumable || attempts === null} onClick={() => void start()}>
+        <Button size="lg" className="w-full" disabled={!!resumable || attempts === null || total === 0} onClick={() => void start()}>
           Bắt đầu thi ({total} câu · {minutes} phút)
         </Button>
       </Card>

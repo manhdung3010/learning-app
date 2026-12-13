@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AppDataProvider, useAppData } from './app/AppData';
 import { Shell } from './app/Shell';
 import { renderRoute } from './app/routes';
+import { useAutoLoadDocSet } from './data/autoload';
 import { useRoute } from './app/useRoute';
 import { EmptyState } from './ui/EmptyState';
 import { ModalArt } from './ui/ModalArt';
@@ -10,6 +11,7 @@ import { scrollToTop } from './ui/scroll';
 function Screens() {
   const route = useRoute();
   const { loading, error } = useAppData();
+  useAutoLoadDocSet();
   const everLoaded = useRef(false);
   if (!loading && error === null) everLoaded.current = true;
   const routeKey = `${route.path}?${route.params.toString()}`;

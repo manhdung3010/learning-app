@@ -49,8 +49,8 @@ describe('WelcomeScreen (khi chưa có dữ liệu)', () => {
     expect(screen.getByText(/90 câu trắc nghiệm/)).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: /Bắt đầu học ngay/ }));
     await waitFor(() => expect(window.location.hash).toMatch(/^#\/practice\/run/));
-    expect(await db.questions.count()).toBe(90);
-    expect(await db.progress.count()).toBe(90);
+    expect(await db.questions.count()).toBe(90 + 294); // đề cũ + bộ từ PDF
+    expect(await db.progress.count()).toBe(90 + 294);
   });
 
   it('vẫn có đường vào màn Nhập đề', async () => {
@@ -59,7 +59,7 @@ describe('WelcomeScreen (khi chưa có dữ liệu)', () => {
         <HomeScreen />
       </AppDataProvider>,
     );
-    await userEvent.click(await screen.findByRole('button', { name: /Nhập bộ đề khác/ }));
+    await userEvent.click(await screen.findByRole('button', { name: /Xem tài nguyên học tập/ }));
     expect(window.location.hash).toBe('#/import');
   });
 });

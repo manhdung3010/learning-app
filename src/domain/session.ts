@@ -1,3 +1,4 @@
+import { decksFromParam, decksToParam, filterByDecks, type Deck } from './decks';
 import { gradeQuestion } from './grading';
 import { isDue } from './leitner';
 import type { AttemptItem, ExamInfo, ProgressRecord, Question, UserAnswer } from './types';
@@ -27,6 +28,8 @@ export interface PracticeConfig {
   order: 'sequential' | 'shuffle';
   /** null = tất cả */
   count: number | null;
+  /** Chỉ lấy câu thuộc các bộ này; null/rỗng = trộn mọi bộ. */
+  decks?: Deck[] | null;
 }
 
 export function matchesSource(p: ProgressRecord | undefined, source: PracticeSource): boolean {
@@ -61,27 +64,32 @@ export function buildPracticeQueue(
   cfg: PracticeConfig,
   rng: Rng = Math.random,
 ): Question[] {
-  const pool = questions.filter((q) => matchesSource(progress.get(q.id), cfg.source));
+  const pool = filterByDecks(questions, cfg.decks).filter((q) => matchesSource(progress.get(q.id), cfg.source));
   const ordered = cfg.order === 'shuffle' ? shuffle(pool, rng) : pool;
   return cfg.count === null ? ordered : ordered.slice(0, Math.max(0, cfg.count));
 }
 
 export function practiceConfigToParams(cfg: PracticeConfig): URLSearchParams {
-  return new URLSearchParams({
+  const params = new URLSearchParams({
     src: cfg.source,
     order: cfg.order,
     n: cfg.count === null ? 'all' : String(cfg.count),
   });
+  const decks = decksToParam(cfg.decks);
+  if (decks) params.set('decks', decks);
+  return params;
 }
 
 export function practiceConfigFromParams(p: URLSearchParams): PracticeConfig {
   const src = p.get('src');
   const n = p.get('n');
   const num = Number(n);
+  const decks = decksFromParam(p.get('decks'));
   return {
     source: PRACTICE_SOURCES.includes(src as PracticeSource) ? (src as PracticeSource) : 'all',
     order: p.get('order') === 'shuffle' ? 'shuffle' : 'sequential',
     count: n === 'all' ? null : Number.isInteger(num) && num > 0 ? num : 20,
+    ...(decks ? { decks } : {}),
   };
 }
 
@@ -110,16 +118,23 @@ export function buildFlashcardQueue(
   scope: FlashScope,
   count: number | null,
   rng: Rng = Math.random,
+  decks: Deck[] | null = null,
 ): Question[] {
+  const scoped = filterByDecks(questions, decks);
   let pool: Question[];
-  if (scope === 'due') pool = buildReviewQueue(questions, progress, today);
-  else if (scope === 'new') pool = shuffle(questions.filter((q) => matchesSource(progress.get(q.id), 'unseen')), rng);
-  else pool = shuffle(questions, rng);
+  if (scope === 'due') pool = buildReviewQueue(scoped, progress, today);
+  else if (scope === 'new') pool = shuffle(scoped.filter((q) => matchesSource(progress.get(q.id), 'unseen')), rng);
+  else pool = shuffle(scoped, rng);
   return count === null ? pool : pool.slice(0, Math.max(0, count));
 }
 
-export function buildExamQueue(questions: Question[], count: number, rng: Rng = Math.random): Question[] {
-  return shuffle(questions, rng).slice(0, Math.max(0, count));
+export function buildExamQueue(
+  questions: Question[],
+  count: number,
+  rng: Rng = Math.random,
+  decks: Deck[] | null = null,
+): Question[] {
+  return shuffle(filterByDecks(questions, decks), rng).slice(0, Math.max(0, count));
 }
 
 export function newExamInfo(questionIds: string[], minutes: number, now: number): ExamInfo {

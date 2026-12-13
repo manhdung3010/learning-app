@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { filterByDecks, type Deck } from '../../domain/decks';
+import { DeckPicker } from '../shared/DeckPicker';
 import { useAppData } from '../../app/AppData';
 import { navigate } from '../../app/route';
 import { buildFlashcardQueue, countBySource, type FlashScope } from '../../domain/session';
@@ -22,6 +24,7 @@ export function FlashcardScreen() {
   const { questions, progress, today } = useAppData();
   const [picked, setScope] = useState<FlashScope | null>(null);
   const [count, setCount] = useState<number | null>(20);
+  const [decks, setDecks] = useState<Deck[] | null>(null);
 
   if (questions.length === 0) {
     return (
@@ -31,10 +34,11 @@ export function FlashcardScreen() {
       />
     );
   }
+  const scoped = filterByDecks(questions, decks);
   const sizes: Record<FlashScope, number> = {
-    due: buildFlashcardQueue(questions, progress, today, 'due', null).length,
-    new: countBySource(questions, progress).unseen,
-    all: questions.length,
+    due: buildFlashcardQueue(scoped, progress, today, 'due', null).length,
+    new: countBySource(scoped, progress).unseen,
+    all: scoped.length,
   };
   // Mặc định: 'Đến hạn' nếu có thẻ, nếu không thì nguồn đầu tiên còn thẻ.
   const scope: FlashScope = picked ?? SCOPES.find((s) => sizes[s.scope] > 0)?.scope ?? 'due';
@@ -45,6 +49,7 @@ export function FlashcardScreen() {
       <h1 className="text-2xl font-black">Flashcard</h1>
       <Card className="space-y-4">
         <DecorSticker />
+        <DeckPicker questions={questions} selected={decks} onChange={setDecks} />
         <div role="group" aria-label="Nguồn thẻ" className="flex flex-wrap gap-2">
           {SCOPES.map((s) => (
             <Chip key={s.scope} selected={scope === s.scope} disabled={sizes[s.scope] === 0} onClick={() => setScope(s.scope)}>
@@ -62,7 +67,7 @@ export function FlashcardScreen() {
           variant="pink"
           className="w-full"
           disabled={available === 0}
-          onClick={() => navigate('/flashcard/run', flashConfigToParams({ scope, count }))}
+          onClick={() => navigate('/flashcard/run', flashConfigToParams({ scope, count, decks }))}
         >
           Bắt đầu ({available} thẻ)
         </Button>

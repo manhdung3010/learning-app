@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useAppData } from '../../app/AppData';
 import { navigate } from '../../app/route';
+import { markDocLoaded } from '../../data/autoload';
+import { newDocItems } from '../../data/doc';
 import { seedItems, newSeedItems, SEED_TITLE } from '../../data/seed';
 import { todayString } from '../../domain/dates';
 import { practiceConfigToParams } from '../../domain/session';
@@ -21,11 +23,11 @@ export function WelcomeScreen() {
     setBusy(true);
     setError(null);
     try {
-      const items = newSeedItems(
-        new Set(questions.map((q) => q.fingerprint)),
-        new Set(questions.map((q) => q.id)),
-      );
+      const fps = new Set(questions.map((q) => q.fingerprint));
+      const ids = new Set(questions.map((q) => q.id));
+      const items = [...newSeedItems(fps, ids), ...newDocItems(fps, ids)];
       if (items.length > 0) await addQuestions(db, items, todayString());
+      markDocLoaded();
       await refresh();
       navigate('/practice/run', practiceConfigToParams({ source: 'all', order: 'sequential', count: null }));
     } catch (e) {
