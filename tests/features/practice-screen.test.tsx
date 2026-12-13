@@ -90,4 +90,19 @@ describe('PracticeScreen: chế độ học', () => {
     expect(chip('2s').getAttribute('aria-pressed')).toBe('true');
     expect(chip('30s').getAttribute('aria-pressed')).toBe('true');
   });
+  it('Ôn thông minh ẩn nhóm "Thứ tự" vì không dùng đến', async () => {
+    await open();
+    expect(screen.getByRole('group', { name: 'Thứ tự' })).toBeTruthy();
+    await userEvent.click(chip('Ôn thông minh'));
+    expect(screen.queryByRole('group', { name: 'Thứ tự' })).toBeNull();
+    await userEvent.click(chip('Học nhanh'));
+    expect(screen.getByRole('group', { name: 'Thứ tự' })).toBeTruthy();
+  });
+  it('Chuỗi đúng cảnh báo khi số câu có sẵn ít hơn mục tiêu', async () => {
+    await open();
+    await userEvent.click(chip('Chuỗi đúng'));
+    expect(screen.getByText(/Chỉ có 3 câu nên chuỗi tối đa là 3/)).toBeTruthy();
+    await userEvent.click(chip('5 câu'));
+    expect(screen.getByText(/Chỉ có 3 câu/)).toBeTruthy();
+  });
 });

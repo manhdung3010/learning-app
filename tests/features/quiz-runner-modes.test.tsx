@@ -129,7 +129,7 @@ describe('Sửa đến khi đúng và Chuỗi đúng', () => {
     expect(screen.getByText('2/2')).toBeTruthy();
     await userEvent.click(screen.getByRole('radio', { name: /Đúng 1/ }));
     await userEvent.click(await screen.findByRole('button', { name: 'Xem kết quả' }));
-    await screen.findByText('1/2');
+    await screen.findByText('0/1');
   });
   it('Chuỗi đúng: hiển thị bộ đếm chuỗi', async () => {
     await run(['1', '2', '3'], cfg({ mode: 'streak', streakGoal: 5, autoNextMs: null }));
@@ -159,6 +159,7 @@ describe('Sửa đến khi đúng và Chuỗi đúng', () => {
     await userEvent.click(screen.getByRole('radio', { name: /Đúng 1/ }));
     await userEvent.click(await screen.findByRole('button', { name: 'Xem kết quả' }));
     await screen.findByText('Số lần phải làm lại: 2');
+    expect(screen.getByText('0/1')).toBeTruthy();
     await screen.findByText('Câu cần xem lại (1)');
   });
 });

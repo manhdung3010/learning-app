@@ -115,13 +115,15 @@ export function PracticeScreen() {
             ))}
           </div>
         </div>
-        <div role="group" aria-label="Thứ tự" className="space-y-2">
-          <h2 className="text-sm font-extrabold text-ink-soft">Thứ tự</h2>
-          <div className="flex gap-2">
-            <Chip selected={cfg.order === 'sequential'} onClick={() => setCfg({ ...cfg, order: 'sequential' })}>Tuần tự</Chip>
-            <Chip selected={cfg.order === 'shuffle'} onClick={() => setCfg({ ...cfg, order: 'shuffle' })}>Xáo trộn</Chip>
+        {study.mode !== 'smart' && (
+          <div role="group" aria-label="Thứ tự" className="space-y-2">
+            <h2 className="text-sm font-extrabold text-ink-soft">Thứ tự</h2>
+            <div className="flex gap-2">
+              <Chip selected={cfg.order === 'sequential'} onClick={() => setCfg({ ...cfg, order: 'sequential' })}>Tuần tự</Chip>
+              <Chip selected={cfg.order === 'shuffle'} onClick={() => setCfg({ ...cfg, order: 'shuffle' })}>Xáo trộn</Chip>
+            </div>
           </div>
-        </div>
+        )}
         {!hideCount && (
           <div role="group" aria-label="Số câu" className="space-y-2">
             <h2 className="text-sm font-extrabold text-ink-soft">Số câu</h2>
@@ -133,6 +135,11 @@ export function PracticeScreen() {
               ))}
             </div>
           </div>
+        )}
+        {study.mode === 'streak' && available > 0 && available < study.streakGoal && (
+          <p className="text-sm font-semibold text-ink-soft">
+            Chỉ có {available} câu nên chuỗi tối đa là {available}. Hãy chọn mục tiêu nhỏ hơn hoặc nguồn có nhiều câu hơn.
+          </p>
         )}
         <Button size="lg" className="w-full" disabled={available === 0} onClick={start}>
           {study.mode === 'streak'

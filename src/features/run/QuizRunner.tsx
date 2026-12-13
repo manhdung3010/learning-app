@@ -4,7 +4,7 @@ import { todayString } from '../../domain/dates';
 import { gradeQuestion } from '../../domain/grading';
 import { newId } from '../../domain/ids';
 import { formatClock } from '../../domain/session';
-import { MANUAL_STUDY_CONFIG, autoNextDelay, type StudyModeConfig } from '../../domain/studyMode';
+import { MANUAL_STUDY_CONFIG, autoNextDelay, summarizeByQuestion, type StudyModeConfig } from '../../domain/studyMode';
 import type { AttemptRecord, Question, UserAnswer } from '../../domain/types';
 import { recordAnswer, saveAttempt, setFlag, setNote } from '../../storage/repo';
 import { Button, ProgressBar } from '../../ui/Clay';
@@ -95,14 +95,15 @@ export function QuizRunner({
       return;
     }
     const end = finishedAt.current ?? Date.now();
+    const byQuestion = summarizeByQuestion(state.items);
     const attempt: AttemptRecord = {
       id: attemptId,
       mode,
       startedAt,
       finishedAt: end,
       durationMs: end - startedAt,
-      score: state.items.filter((i) => i.correct).length,
-      total: state.items.length,
+      score: byQuestion.correct,
+      total: byQuestion.total,
       items: state.items,
       inProgress: false,
     };

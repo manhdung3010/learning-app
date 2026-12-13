@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSmartQueue, smartOrder } from '../../src/domain/studyMode';
+import { buildSmartQueue, smartOrder, summarizeByQuestion } from '../../src/domain/studyMode';
 import type { ProgressRecord, Question } from '../../src/domain/types';
 
 const DAY = 86_400_000;
@@ -52,5 +52,16 @@ describe('buildSmartQueue', () => {
   it('count null → lấy hết', () => {
     const out = buildSmartQueue(qs, progress, { source: 'all', order: 'sequential', count: null }, NOW);
     expect(out).toHaveLength(3);
+  });
+});
+
+describe('summarizeByQuestion', () => {
+  const it1 = (questionId: string, correct: boolean) => ({ questionId, answer: ['a'], correct, ms: 1 });
+  it('mỗi câu tính một lần theo lần trả lời đầu tiên', () => {
+    const items = [it1('a', false), it1('a', true), it1('b', true), it1('b', true), it1('c', false)];
+    expect(summarizeByQuestion(items)).toEqual({ correct: 1, wrong: 2, total: 3 });
+  });
+  it('không có lượt nào → 0', () => {
+    expect(summarizeByQuestion([])).toEqual({ correct: 0, wrong: 0, total: 0 });
   });
 });

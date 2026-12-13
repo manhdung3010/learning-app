@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { correctAnswerTexts, formatClock, summarizeItems } from '../../domain/session';
+import { correctAnswerTexts, formatClock } from '../../domain/session';
+import { summarizeByQuestion } from '../../domain/studyMode';
 import type { AttemptItem, Question } from '../../domain/types';
 import { Button, Card } from '../../ui/Clay';
 import { Confetti } from '../../ui/Confetti';
@@ -32,7 +33,7 @@ export function RunSummary({
   useEffect(() => {
     headingRef.current?.focus();
   }, []);
-  const s = summarizeItems(items);
+  const s = summarizeByQuestion(items);
   const byId = new Map(questions.map((q) => [q.id, q]));
   const wrong = [...new Set(items.filter((i) => !i.correct).map((i) => i.questionId))]
     .map((id) => byId.get(id))

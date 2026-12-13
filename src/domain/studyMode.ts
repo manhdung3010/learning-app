@@ -1,5 +1,5 @@
 import { matchesSource, shuffle, type PracticeConfig, type Rng } from './session';
-import type { ProgressRecord, Question } from './types';
+import type { AttemptItem, ProgressRecord, Question } from './types';
 
 export type StudyMode = 'quick' | 'repeat' | 'timed' | 'streak' | 'smart';
 
@@ -161,4 +161,13 @@ export function buildSmartQueue(
   const pool = questions.filter((q) => matchesSource(progress.get(q.id), cfg.source));
   const ordered = smartOrder(pool, progress, now, rng);
   return cfg.count === null ? ordered : ordered.slice(0, Math.max(0, cfg.count));
+}
+
+/** Điểm theo câu hỏi, không theo lượt trả lời: mỗi câu tính một lần, đúng nếu lần trả lời đầu tiên đúng. */
+export function summarizeByQuestion(items: AttemptItem[]): { correct: number; wrong: number; total: number } {
+  const first = new Map<string, boolean>();
+  for (const i of items) if (!first.has(i.questionId)) first.set(i.questionId, i.correct);
+  let correct = 0;
+  for (const ok of first.values()) if (ok) correct++;
+  return { correct, wrong: first.size - correct, total: first.size };
 }
