@@ -77,7 +77,7 @@ Quy tắc chung:
 - Câu `multiple` và `fill` có nút xác nhận riêng, chỉ tự chuyển sau khi đã chấm.
 - Mở ghi chú hoặc đang gõ trong ô ghi chú thì tự tạm dừng để không bị chuyển câu giữa chừng.
 - `reducedMotion` (thiết bị hoặc Cài đặt) chỉ tắt animation thanh đếm ngược; tự chuyển vẫn chạy theo cấu hình.
-- Params hoặc localStorage sai giá trị thì dùng mặc định (Học nhanh, 1.5s), không báo lỗi.
+- Params hoặc localStorage sai giá trị thì dùng mặc định (Học nhanh, 1,5s), không báo lỗi.
 - Hàng đợi rỗng ngay từ đầu (không có câu phù hợp) thì nút Bắt đầu bị khoá như hiện nay.
 - Ôn thông minh khi chưa có dữ liệu tiến độ thì rơi về thứ tự xáo trộn.
 - Link `/practice/run` không có tham số `mode` (link cũ từ Thống kê, Kết quả thi) chạy kiểu bấm tay như trước; chỉ khi có `mode` mà giá trị sai mới rơi về mặc định (Học nhanh, 1,5s).

@@ -211,7 +211,7 @@ export function QuizRunner({
   const autoMs = revealed && lastItem ? autoNextDelay(cfg, lastItem.correct) : null;
   return (
     <div
-      className="space-y-4 pb-28"
+      className={`space-y-4 ${autoMs !== null ? 'pb-36' : 'pb-28'}`}
       onFocusCapture={(e) => {
         if (e.target instanceof HTMLTextAreaElement) setTyping(true);
       }}

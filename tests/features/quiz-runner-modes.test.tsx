@@ -62,30 +62,32 @@ describe('tự chuyển câu', () => {
     expect(screen.getByRole('button', { name: 'Câu tiếp' })).toBeTruthy();
   });
   it('bấm "Câu tiếp" trước thì huỷ timer, không nhảy cóc', async () => {
-    await run(['1', '2', '3'], cfg({ autoNextMs: 300 }));
+    await run(['1', '2', '3'], cfg({ autoNextMs: 1000 }));
     await userEvent.click(await screen.findByRole('radio', { name: /Đúng 1/ }));
     await userEvent.click(await screen.findByRole('button', { name: 'Câu tiếp' }));
     await heading('Câu 2?');
-    await sleep(600);
+    await sleep(1300);
     expect(screen.getByText('Câu 2?', { selector: 'h2' })).toBeTruthy();
+    expect(screen.queryByText('Câu 3?', { selector: 'h2' })).toBeNull();
+    expect(screen.queryByText('Kết quả', { exact: false, selector: 'h1,h2' })).toBeNull();
   });
   it('Tạm dừng giữ nguyên câu, Tiếp tục thì chạy lại', async () => {
-    await run(['1', '2'], cfg({ autoNextMs: 300 }));
+    await run(['1', '2'], cfg({ autoNextMs: 1000 }));
     await userEvent.click(await screen.findByRole('radio', { name: /Đúng 1/ }));
     await userEvent.click(await screen.findByRole('button', { name: 'Tạm dừng' }));
-    await sleep(600);
+    await sleep(1300);
     expect(screen.getByText('Câu 1?', { selector: 'h2' })).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
-    await heading('Câu 2?');
+    await screen.findByText('Câu 2?', { selector: 'h2' }, { timeout: 3000 });
   });
   it('đang gõ ghi chú thì tạm dừng, rời ô thì chạy tiếp', async () => {
-    await run(['1', '2'], cfg({ autoNextMs: 300 }));
+    await run(['1', '2'], cfg({ autoNextMs: 1000 }));
     await userEvent.click(await screen.findByRole('radio', { name: /Đúng 1/ }));
     await userEvent.click(await screen.findByLabelText('Ghi chú của bạn'));
-    await sleep(600);
+    await sleep(1300);
     expect(screen.getByText('Câu 1?', { selector: 'h2' })).toBeTruthy();
     await userEvent.tab();
-    await heading('Câu 2?');
+    await screen.findByText('Câu 2?', { selector: 'h2' }, { timeout: 3000 });
   });
   it('tắt tự chuyển (autoNextMs null) thì không có thanh đếm', async () => {
     await run(['1', '2'], cfg({ autoNextMs: null }));
@@ -129,11 +131,35 @@ describe('Sửa đến khi đúng và Chuỗi đúng', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Xem kết quả' }));
     await screen.findByText('1/2');
   });
-  it('Chuỗi đúng: đạt mục tiêu thì nút chuyển thành "Xem kết quả" dù còn câu', async () => {
+  it('Chuỗi đúng: hiển thị bộ đếm chuỗi', async () => {
     await run(['1', '2', '3'], cfg({ mode: 'streak', streakGoal: 5, autoNextMs: null }));
-    // goal 5 > 3 câu nên không thể đạt; kiểm tra bộ đếm chuỗi hiển thị
     await userEvent.click(await screen.findByRole('radio', { name: /Đúng 1/ }));
     expect(await screen.findByText('Chuỗi 1/5')).toBeTruthy();
+  });
+  it('Chuỗi đúng: đạt mục tiêu thì nút chuyển thành "Xem kết quả" dù còn câu', async () => {
+    await run(['1', '2', '3'], cfg({ mode: 'streak', streakGoal: 2, autoNextMs: null }));
+    await userEvent.click(await screen.findByRole('radio', { name: /Đúng 1/ }));
+    await screen.findByText('Chuỗi 1/2');
+    await userEvent.click(await screen.findByRole('button', { name: 'Câu tiếp' }));
+    await heading('Câu 2?');
+    await userEvent.click(await screen.findByRole('radio', { name: /Đúng 2/ }));
+    const done = await screen.findByRole('button', { name: 'Xem kết quả' });
+    expect(screen.queryByRole('button', { name: 'Câu tiếp' })).toBeNull();
+    await userEvent.click(done);
+    await screen.findByText('Chuỗi đúng dài nhất: 2');
+  });
+  it('Sửa đến khi đúng: tóm tắt đếm số lần làm lại và liệt kê câu sai một lần', async () => {
+    await run(['1'], cfg({ mode: 'repeat', autoNextMs: null }));
+    await userEvent.click(await screen.findByRole('radio', { name: /Sai 1/ }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Câu tiếp' }));
+    await heading('Câu 1?');
+    await userEvent.click(screen.getByRole('radio', { name: /Sai 1/ }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Câu tiếp' }));
+    await heading('Câu 1?');
+    await userEvent.click(screen.getByRole('radio', { name: /Đúng 1/ }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Xem kết quả' }));
+    await screen.findByText('Số lần phải làm lại: 2');
+    await screen.findByText('Câu cần xem lại (1)');
   });
 });
 
