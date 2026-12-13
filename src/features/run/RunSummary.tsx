@@ -12,6 +12,8 @@ export function RunSummary({
   items,
   questions,
   durationMs,
+  bestStreak,
+  repeats = 0,
   onDone,
   onRetryWrong,
 }: {
@@ -19,6 +21,10 @@ export function RunSummary({
   items: AttemptItem[];
   questions: Question[];
   durationMs: number;
+  /** Chuỗi đúng dài nhất (chỉ truyền ở chế độ Chuỗi đúng). */
+  bestStreak?: number;
+  /** Tổng số lần câu bị đưa lại hàng đợi. */
+  repeats?: number;
   onDone: () => void;
   onRetryWrong: (wrong: Question[]) => void;
 }) {
@@ -28,7 +34,9 @@ export function RunSummary({
   }, []);
   const s = summarizeItems(items);
   const byId = new Map(questions.map((q) => [q.id, q]));
-  const wrong = items.filter((i) => !i.correct).map((i) => byId.get(i.questionId)).filter((q): q is Question => !!q);
+  const wrong = [...new Set(items.filter((i) => !i.correct).map((i) => i.questionId))]
+    .map((id) => byId.get(id))
+    .filter((q): q is Question => !!q);
   const pct = s.total === 0 ? 0 : Math.round((s.correct / s.total) * 100);
   return (
     <div className="space-y-4">
@@ -38,6 +46,8 @@ export function RunSummary({
         <h1 ref={headingRef} tabIndex={-1} className="text-lg font-extrabold text-ink-soft focus:outline-none">{title} · Kết quả</h1>
         <p className="text-6xl font-black text-primary"><CountUp value={s.correct} />/{s.total}</p>
         <p className="font-bold"><CountUp value={pct} suffix="%" /> đúng · {formatClock(durationMs)}</p>
+        {bestStreak !== undefined && <p className="font-bold text-ink-soft">Chuỗi đúng dài nhất: {bestStreak}</p>}
+        {repeats > 0 && <p className="font-bold text-ink-soft">Số lần phải làm lại: {repeats}</p>}
         <Mascot
           state={s.total > 0 && pct >= 80 ? 'goal' : 'greet'}
           size="sm"

@@ -1,9 +1,10 @@
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useAppData } from '../../app/AppData';
 import { todayString } from '../../domain/dates';
 import { gradeQuestion } from '../../domain/grading';
 import { newId } from '../../domain/ids';
 import { formatClock } from '../../domain/session';
+import { MANUAL_STUDY_CONFIG, autoNextDelay, type StudyModeConfig } from '../../domain/studyMode';
 import type { AttemptRecord, Question, UserAnswer } from '../../domain/types';
 import { recordAnswer, saveAttempt, setFlag, setNote } from '../../storage/repo';
 import { Button, ProgressBar } from '../../ui/Clay';
@@ -13,8 +14,10 @@ import { useNow } from '../../ui/useNow';
 import { FeedbackBanner, FeedbackPanel } from '../shared/FeedbackPanel';
 import { QuestionView } from '../shared/QuestionView';
 import { useQuestionKeys } from '../shared/useQuestionKeys';
+import { AutoNextBar } from './AutoNextBar';
+import { QuestionTimer } from './QuestionTimer';
 import { RunSummary } from './RunSummary';
-import { initialRunState, runReducer } from './runState';
+import { initialRunState, isLastInRun, runReducer } from './runState';
 
 export function QuizRunner({
   questions,
@@ -23,6 +26,7 @@ export function QuizRunner({
   onExit,
   onRetryWrong,
   recordProgress = true,
+  studyConfig = MANUAL_STUDY_CONFIG,
 }: {
   questions: Question[];
   mode: 'practice' | 'review';
@@ -30,10 +34,15 @@ export function QuizRunner({
   onExit: () => void;
   onRetryWrong: (wrong: Question[]) => void;
   recordProgress?: boolean;
+  studyConfig?: StudyModeConfig;
 }) {
   const { db, progress, refresh } = useAppData();
-  const total = questions.length;
-  const [state, dispatch] = useReducer(runReducer, undefined, initialRunState);
+  const byId = useMemo(() => new Map(questions.map((x) => [x.id, x])), [questions]);
+  const [state, dispatch] = useReducer(runReducer, null, () =>
+    initialRunState(questions.map((x) => x.id), studyConfig),
+  );
+  const [paused, setPaused] = useState(false);
+  const [typing, setTyping] = useState(false);
   const [flags, setFlags] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(questions.map((q) => [q.id, progress.get(q.id)?.flagged ?? false])),
   );
@@ -50,7 +59,8 @@ export function QuizRunner({
   const mounted = useRef(true);
   const writes = useRef<Array<Promise<unknown>>>([]);
 
-  const q = questions[state.index];
+  const q = byId.get(state.queue[state.index] ?? '');
+  const total = state.queue.length;
   const revealed = state.phase === 'revealed';
   const lastItem = state.items[state.items.length - 1];
 
@@ -63,6 +73,11 @@ export function QuizRunner({
 
   useEffect(() => {
     questionStart.current = Date.now();
+  }, [state.index]);
+
+  useEffect(() => {
+    setPaused(false);
+    setTyping(false);
   }, [state.index]);
 
   useEffect(() => {
@@ -99,12 +114,12 @@ export function QuizRunner({
       });
   }, [state.finished, state.items, db, mode, refresh, attemptId, startedAt, recordProgress]);
 
-  function commit(answer: UserAnswer) {
+  function commit(answer: UserAnswer, timedOut = false) {
     if (!q || revealed || committedIndex.current === state.index) return;
     committedIndex.current = state.index;
-    const correct = gradeQuestion(q, answer);
+    const correct = timedOut ? false : gradeQuestion(q, answer);
     const ms = Date.now() - questionStart.current;
-    dispatch({ type: 'commit', item: { questionId: q.id, answer, correct, ms } });
+    dispatch({ type: 'commit', item: { questionId: q.id, answer, correct, ms }, timedOut });
     if (recordProgress) {
       writes.current.push(
         recordAnswer(db, q.id, correct, ms, todayString(), Date.now()).catch(() => {
@@ -112,6 +127,15 @@ export function QuizRunner({
         }),
       );
     }
+  }
+
+  function expire() {
+    if (!q) return;
+    commit(q.type === 'fill' ? '' : [], true);
+  }
+
+  function goNext() {
+    dispatch({ type: 'next' });
   }
 
   function toggleFlag() {
@@ -148,7 +172,7 @@ export function QuizRunner({
   }
 
   function enter() {
-    if (revealed) dispatch({ type: 'next', total });
+    if (revealed) goNext();
     else if (q?.type === 'multiple' && Array.isArray(state.answer) && state.answer.length > 0) commit(state.answer);
     else if (q?.type === 'fill' && typeof state.answer === 'string' && state.answer.trim() !== '') commit(state.answer);
   }
@@ -160,6 +184,9 @@ export function QuizRunner({
     onPick: pickByIndex,
     onEnter: enter,
     onFlag: toggleFlag,
+    onSpace: () => {
+      if (revealed) goNext();
+    },
   });
 
   if (state.finished) {
@@ -170,6 +197,8 @@ export function QuizRunner({
         items={state.items}
         questions={questions}
         durationMs={finishedAt.current - startedAt}
+        bestStreak={state.cfg.mode === 'streak' ? state.bestStreak : undefined}
+        repeats={Object.values(state.requeues).reduce((a, b) => a + b, 0)}
         onDone={onExit}
         onRetryWrong={onRetryWrong}
       />
@@ -177,9 +206,19 @@ export function QuizRunner({
   }
   if (!q) return null;
 
-  const isLast = state.index + 1 >= total;
+  const isLast = isLastInRun(state);
+  const cfg = state.cfg;
+  const autoMs = revealed && lastItem ? autoNextDelay(cfg, lastItem.correct) : null;
   return (
-    <div className="space-y-4 pb-28">
+    <div
+      className="space-y-4 pb-28"
+      onFocusCapture={(e) => {
+        if (e.target instanceof HTMLTextAreaElement) setTyping(true);
+      }}
+      onBlurCapture={(e) => {
+        if (e.target instanceof HTMLTextAreaElement) setTyping(false);
+      }}
+    >
       <div className="flex items-center gap-3">
         <button
           type="button"
@@ -189,8 +228,15 @@ export function QuizRunner({
         >
           <Icon name="x" />
         </button>
-        <ProgressBar value={state.index + (revealed ? 1 : 0)} max={total} label="Tiến độ làm bài" className="flex-1" />
-        <span className="text-sm font-extrabold tabular-nums">{state.index + 1}/{total}</span>
+        <ProgressBar
+          value={cfg.mode === 'streak' ? state.streak : state.index + (revealed ? 1 : 0)}
+          max={cfg.mode === 'streak' ? cfg.streakGoal : total}
+          label="Tiến độ làm bài"
+          className="flex-1"
+        />
+        <span className="text-sm font-extrabold tabular-nums">
+          {cfg.mode === 'streak' ? `Chuỗi ${state.streak}/${cfg.streakGoal}` : `${state.index + 1}/${total}`}
+        </span>
         <span className="flex items-center gap-1 text-sm font-extrabold tabular-nums text-ink-soft">
           <Icon name="timer" className="size-4" />
           <RunClock startedAt={startedAt} />
@@ -206,16 +252,23 @@ export function QuizRunner({
         </button>
       </div>
 
+      {cfg.mode === 'timed' && !revealed && (
+        <div className="flex justify-end">
+          <QuestionTimer key={state.index} seconds={cfg.timerSec} active onExpire={expire} />
+        </div>
+      )}
+
       <QuestionView
         question={q}
         answer={state.answer}
         revealed={revealed}
         instant
         onChange={(a) => dispatch({ type: 'change', answer: a })}
-        onCommit={commit}
+        onCommit={(a) => commit(a)}
       />
 
       <div role="status">
+        {revealed && state.timedOut && <p className="mb-2 text-lg font-black text-red">Hết giờ!</p>}
         {revealed && lastItem && <FeedbackBanner question={q} correct={lastItem.correct} />}
       </div>
       {revealed && lastItem && (
@@ -233,13 +286,22 @@ export function QuizRunner({
       {error && <p role="alert" className="rounded-2xl bg-bad-bg p-3 font-bold">{error}</p>}
 
       {revealed && (
-        <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-xl bg-bg/90 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:max-w-3xl">
+        <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-xl space-y-2 bg-bg/90 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:max-w-3xl">
+          {autoMs !== null && (
+            <AutoNextBar
+              key={state.index}
+              ms={autoMs}
+              paused={paused || typing}
+              onElapsed={goNext}
+              onTogglePause={() => setPaused((p) => !p)}
+            />
+          )}
           <Button
             ref={nextRef}
             size="lg"
             className="w-full"
             variant={lastItem?.correct ? 'green' : 'orange'}
-            onClick={() => dispatch({ type: 'next', total })}
+            onClick={goNext}
           >
             {isLast ? 'Xem kết quả' : 'Câu tiếp'}
           </Button>
