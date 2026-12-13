@@ -1,3 +1,6 @@
+import { matchesSource, shuffle, type PracticeConfig, type Rng } from './session';
+import type { ProgressRecord, Question } from './types';
+
 export type StudyMode = 'quick' | 'repeat' | 'timed' | 'streak' | 'smart';
 
 export const STUDY_MODES: readonly StudyMode[] = ['quick', 'repeat', 'timed', 'streak', 'smart'];
@@ -119,4 +122,43 @@ export function goalReached(cfg: StudyModeConfig, streak: number): boolean {
 /** Chế độ kết thúc theo điều kiện riêng nên không hỏi "Số câu". */
 export function hidesQuestionCount(cfg: StudyModeConfig): boolean {
   return cfg.mode === 'streak' || cfg.mode === 'repeat';
+}
+
+const DAY_MS = 86_400_000;
+
+/** Điểm ưu tiên: cao = nên ôn trước. Chưa học = 1; câu thuộc và vừa làm ≈ 0. */
+export function smartPriority(p: ProgressRecord | undefined, now: number): number {
+  if (!p || p.answered === 0) return 1;
+  const total = p.correct + p.wrong;
+  const wrongRate = total === 0 ? 0 : p.wrong / total;
+  const recentWrong = p.streak === 0 && p.wrong > 0 ? 1 : 0;
+  const days = p.lastAnswerAt === null ? 0 : Math.max(0, (now - p.lastAnswerAt) / DAY_MS);
+  return wrongRate * 3 + recentWrong * 2 + Math.min(days / 7, 1) * 1.5;
+}
+
+/** Xếp theo ưu tiên giảm dần (ổn định); chưa có dữ liệu tiến độ nào thì xáo trộn. */
+export function smartOrder(
+  questions: Question[],
+  progress: Map<string, ProgressRecord>,
+  now: number,
+  rng: Rng = Math.random,
+): Question[] {
+  const hasData = questions.some((q) => (progress.get(q.id)?.answered ?? 0) > 0);
+  if (!hasData) return shuffle(questions, rng);
+  return questions
+    .map((q, i) => ({ q, i, s: smartPriority(progress.get(q.id), now) }))
+    .sort((a, b) => b.s - a.s || a.i - b.i)
+    .map((x) => x.q);
+}
+
+export function buildSmartQueue(
+  questions: Question[],
+  progress: Map<string, ProgressRecord>,
+  cfg: PracticeConfig,
+  now: number,
+  rng: Rng = Math.random,
+): Question[] {
+  const pool = questions.filter((q) => matchesSource(progress.get(q.id), cfg.source));
+  const ordered = smartOrder(pool, progress, now, rng);
+  return cfg.count === null ? ordered : ordered.slice(0, Math.max(0, cfg.count));
 }
