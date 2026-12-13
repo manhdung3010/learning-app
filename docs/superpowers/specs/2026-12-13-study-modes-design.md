@@ -42,7 +42,7 @@ Quy tắc chung:
 
 - Hàng chip "Chế độ học" ở đầu thẻ cấu hình.
 - Tuỳ chỉnh theo chế độ:
-  - Tự chuyển (mọi chế độ): Tắt / 1s / 2s / 4s, mặc định 1.5s.
+  - Tự chuyển (mọi chế độ): Tắt / 1s / 1,5s / 2s / 4s, mặc định 1,5s.
   - Bấm giờ: 10s / 15s / 30s.
   - Chuỗi đúng: mục tiêu 5 / 10 / 20.
 - "Số câu" ẩn ở Chuỗi đúng và Sửa đến khi đúng (kết thúc theo điều kiện riêng).
@@ -59,7 +59,7 @@ Quy tắc chung:
 - Hàm đọc/ghi params và giá trị lưu localStorage, có kiểm tra giá trị hợp lệ và rơi về mặc định.
 
 `src/features/run/runState.ts`:
-- Thay `index` cố định bằng `queue` (hàng đợi động), thêm `streak`, `attempts` theo câu, và action `timeout`.
+- Thay `index` cố định bằng `queue` (hàng đợi động), thêm `streak`, `attempts` theo câu, và cờ `timedOut` trên action `commit` (hết giờ được chấm sai bằng chính action commit).
 - `next` lấy câu kế từ hàng đợi, đẩy lại cuối hàng đợi khi `requeueOnWrong` và chưa quá 3 lần.
 
 `src/features/run/QuizRunner.tsx`:
@@ -80,6 +80,7 @@ Quy tắc chung:
 - Params hoặc localStorage sai giá trị thì dùng mặc định (Học nhanh, 1.5s), không báo lỗi.
 - Hàng đợi rỗng ngay từ đầu (không có câu phù hợp) thì nút Bắt đầu bị khoá như hiện nay.
 - Ôn thông minh khi chưa có dữ liệu tiến độ thì rơi về thứ tự xáo trộn.
+- Link `/practice/run` không có tham số `mode` (link cũ từ Thống kê, Kết quả thi) chạy kiểu bấm tay như trước; chỉ khi có `mode` mà giá trị sai mới rơi về mặc định (Học nhanh, 1,5s).
 
 ## Test
 
